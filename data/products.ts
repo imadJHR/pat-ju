@@ -202,7 +202,7 @@ export const products: Product[] = [
     id: "5",
     name: {
       en: "",
-      fr: "7alwa loz ",
+      fr: "Petits Fours Beldi",
       ar: "",
     },
     description: {
@@ -233,7 +233,7 @@ export const products: Product[] = [
     id: "6",
     name: {
       en: "",
-      fr: "m7ancha",
+      fr: "Mhancha au Praliné aux Amandes",
       ar: "",
     },
     description: {
