@@ -230,11 +230,7 @@ export function QuickViewModal({
               <span className="text-2xl font-bold text-[#d0a84b]">
                 {product.price} MAD <span className="text-sm font-normal">/{t.perKg}</span>
               </span>
-              {product.originalPrice && (
-                <span className="text-lg text-muted-foreground line-through">
-                  {product.originalPrice} MAD
-                </span>
-              )}
+              
             </div>
 
             {/* Quantity Selector */}
