@@ -210,7 +210,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price:170,
     originalPrice: 0,
     images: [pat5.src],
     category: {
@@ -241,7 +241,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 170,
     originalPrice: 0,
     images: [pat6.src],
     category: {
@@ -272,7 +272,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 170,
     originalPrice: 0,
     images: [pat7.src],
     category: {
@@ -303,7 +303,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 170,
     originalPrice: 0,
     images: [pat8.src],
     category: {
@@ -334,7 +334,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 170,
     originalPrice: 0,
     images: [pat9.src],
     category: {
@@ -365,7 +365,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 120,
     originalPrice: 0,
     images: [pat10.src],
     category: {
@@ -396,7 +396,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 90,
     originalPrice: 0,
     images: [pat11.src],
     category: {
@@ -427,7 +427,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 90,
     originalPrice: 0,
     images: [pat12.src],
     category: {
@@ -458,7 +458,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 90,
     originalPrice: 0,
     images: [pat13.src],
     category: {
@@ -489,7 +489,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 120,
     originalPrice: 0,
     images: [pat14.src],
     category: {
@@ -520,7 +520,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price:120,
     originalPrice: 0,
     images: [pat15.src],
     category: {
@@ -551,7 +551,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 120,
     originalPrice: 0,
     images: [pat16.src],
     category: {
@@ -582,7 +582,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 120,
     originalPrice: 0,
     images: [pat17.src],
     category: {
@@ -613,7 +613,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 120,
     originalPrice: 0,
     images: [pat18.src],
     category: {
@@ -644,7 +644,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 120,
     originalPrice: 0,
     images: [pat19.src],
     category: {
@@ -667,7 +667,7 @@ export const products: Product[] = [
     id: "20",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Tarte Aux Amandes",
       ar: "",
     },
     description: {
@@ -675,7 +675,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 15,
     originalPrice: 0,
     images: [pat20.src],
     category: {
@@ -698,7 +698,7 @@ export const products: Product[] = [
     id: "21",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Fondo Chocolat",
       ar: "",
     },
     description: {
@@ -706,7 +706,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 18,
     originalPrice: 0,
     images: [pat21.src],
     category: {
@@ -729,7 +729,7 @@ export const products: Product[] = [
     id: "22",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Cake Dame",
       ar: "",
     },
     description: {
@@ -737,7 +737,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 15,
     originalPrice: 0,
     images: [pat22.src],
     category: {
@@ -768,7 +768,7 @@ export const products: Product[] = [
       fr: "Succombez à l'élégance carrée de ce gâteau aux saveurs intenses. Il marie une onctueuse crème pralinée avec des textures croquantes, le tout sur un biscuit léger, et une surface généreusement saupoudrée d'éclats de noisettes et de mini-touches de coulis. Le décor final : un délicat macaron posé sur le dessus. Un délice riche et nuancé.",
       ar: "",
     },
-    price: 259.9,
+    price: 170,
     originalPrice: 0,
     images: [pat24.src],
     category: {
@@ -799,7 +799,7 @@ export const products: Product[] = [
       fr: "Un délice pour les puristes du chocolat ! Cet entremets Trois Chocolats offre un voyage sensoriel à travers des couches parfaitement équilibrées de mousse au chocolat noir, chocolat au lait et chocolat blanc, le tout sur un biscuit fondant. Son glaçage miroir éclatant et ses élégantes décorations en chocolat en font une expérience à la fois riche et légère.",
       ar: "",
     },
-    price: 259.9,
+    price: 170,
     originalPrice: 0,
     images: [pat25.src],
     category: {
@@ -822,7 +822,7 @@ export const products: Product[] = [
     id: "26",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Tarte Citron",
       ar: "",
     },
     description: {
@@ -830,7 +830,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 18,
     originalPrice: 0,
     images: [pat26.src],
     category: {
@@ -853,7 +853,7 @@ export const products: Product[] = [
     id: "27",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Tarte Pistache",
       ar: "",
     },
     description: {
@@ -861,7 +861,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 18,
     originalPrice: 0,
     images: [pat27.src],
     category: {
@@ -884,7 +884,7 @@ export const products: Product[] = [
     id: "28",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Tarte Aux Chocolat",
       ar: "",
     },
     description: {
@@ -892,7 +892,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat28.src],
     category: {
@@ -915,7 +915,7 @@ export const products: Product[] = [
     id: "29",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Trois chocolat",
       ar: "",
     },
     description: {
@@ -923,7 +923,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat29.src],
     category: {
@@ -954,7 +954,7 @@ export const products: Product[] = [
       fr: "Cet entremets carré est une symphonie de textures et de saveurs. Il présente des couches alternées de mousses légères et de biscuits, probablement axées sur le caramel et le praliné, ou le café. Sous son glaçage miroir parfaitement lisse, le gâteau offre une base croustillante et est surmonté de délicates décorations en spirales de crème. Un délice sophistiqué pour les amateurs de notes grillées et sucrées",
       ar: "",
     },
-    price: 259.9,
+    price: 170,
     originalPrice: 0,
     images: [pat30.src],
     category: {
@@ -985,7 +985,7 @@ export const products: Product[] = [
       fr: "Élégance et douceur caractérisent ce gâteau 'Mariage'. Il offre une harmonie de textures entre des couches de biscuit léger aux fruits secs (ou amandes) et une crème onctueuse à la vanille ou au praliné. Son glaçage blanc ivoire impeccable est couronné d'une magnifique rose en chocolat blanc et de quelques amandes, symbolisant la pureté et la finesse.",
       ar: "",
     },
-    price: 259.9,
+    price: 200,
     originalPrice: 0,
     images: [pat31.src],
     category: {
@@ -1016,7 +1016,7 @@ export const products: Product[] = [
       fr: "Laissez-vous tenter par cette version moderne et raffinée de la Forêt Noire. Cet entremets carré superpose avec élégance un biscuit au chocolat, une crème légère à la vanille ou chantilly, et une mousse intense au chocolat, le tout souvent imbibé de kirsch. Son brillant glaçage cacao est généreusement garni de cerises juteuses et de superbes copeaux de chocolat pour une expérience riche et fruitée.",
       ar: "",
     },
-    price: 259.9,
+    price: 170,
     originalPrice: 0,
     images: [pat32.src],
     category: {
@@ -1047,7 +1047,7 @@ export const products: Product[] = [
       fr: "Découvrez le gâteau 'Zigzag', un entremets sophistiqué aux notes de noisettes et de chocolat. Il présente des couches superposées de biscuit riche, de crème onctueuse (peut-être pralinée ou café) et d'une base croustillante aux fruits secs. Son fini est un élégant glaçage lisse couleur caramel, joliment décoré de coques de chocolat et de noisettes entières. Un délice gourmand jouant sur les textures et les saveurs grillées.",
       ar: "",
     },
-    price: 259.9,
+    price: 180,
     originalPrice: 0,
     images: [pat33.src],
     category: {
@@ -1070,7 +1070,7 @@ export const products: Product[] = [
     id: "34",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Cheese Cake Framboise",
       ar: "",
     },
     description: {
@@ -1078,7 +1078,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat34.src],
     category: {
@@ -1101,7 +1101,7 @@ export const products: Product[] = [
     id: "35",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Carote Cake",
       ar: "",
     },
     description: {
@@ -1109,7 +1109,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 25,
     originalPrice: 0,
     images: [pat35.src],
     category: {
@@ -1132,7 +1132,7 @@ export const products: Product[] = [
     id: "36",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux Américains Velvet Rouge",
       ar: "",
     },
     description: {
@@ -1140,7 +1140,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 25,
     originalPrice: 0,
     images: [pat36.src],
     category: {
@@ -1163,7 +1163,7 @@ export const products: Product[] = [
     id: "37",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux Américains Kit kat",
       ar: "",
     },
     description: {
@@ -1171,7 +1171,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 25,
     originalPrice: 0,
     images: [pat37.src],
     category: {
@@ -1194,7 +1194,7 @@ export const products: Product[] = [
     id: "38",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux Américains Gerrero Rocher ",
       ar: "",
     },
     description: {
@@ -1202,7 +1202,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 25,
     originalPrice: 0,
     images: [pat38.src],
     category: {
@@ -1225,7 +1225,7 @@ export const products: Product[] = [
     id: "39",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux Américains Forêt Noire",
       ar: "",
     },
     description: {
@@ -1233,7 +1233,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat39.src],
     category: {
@@ -1256,7 +1256,7 @@ export const products: Product[] = [
     id: "40",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Jazz",
       ar: "",
     },
     description: {
@@ -1264,7 +1264,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat40.src],
     category: {
@@ -1287,7 +1287,7 @@ export const products: Product[] = [
     id: "41",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Zigzag",
       ar: "",
     },
     description: {
@@ -1295,7 +1295,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat41.src],
     category: {
@@ -1318,7 +1318,7 @@ export const products: Product[] = [
     id: "42",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Mariage",
       ar: "",
     },
     description: {
@@ -1326,7 +1326,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat42.src],
     category: {
@@ -1349,7 +1349,7 @@ export const products: Product[] = [
     id: "43",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Trompe-l'œil Fraise",
       ar: "",
     },
     description: {
@@ -1357,7 +1357,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 25,
     originalPrice: 0,
     images: [pat43.src],
     category: {
@@ -1380,7 +1380,7 @@ export const products: Product[] = [
     id: "44",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Mille-feuille Caramel",
       ar: "",
     },
     description: {
@@ -1388,7 +1388,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 15,
     originalPrice: 0,
     images: [pat44.src],
     category: {
@@ -1411,7 +1411,7 @@ export const products: Product[] = [
     id: "45",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Mille-feuille Chocolat",
       ar: "",
     },
     description: {
@@ -1419,7 +1419,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 15,
     originalPrice: 0,
     images: [pat45.src],
     category: {
@@ -1442,7 +1442,7 @@ export const products: Product[] = [
     id: "46",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Mille-feuille Vanille",
       ar: "",
     },
     description: {
@@ -1450,7 +1450,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 15,
     originalPrice: 0,
     images: [pat46.src],
     category: {
@@ -1473,7 +1473,7 @@ export const products: Product[] = [
     id: "47",
     name: {
       en: "",
-      fr: "test Traditionnelle",
+      fr: "Pain Aux chocolat",
       ar: "",
     },
     description: {
@@ -1481,7 +1481,7 @@ export const products: Product[] = [
       fr: "Cette viennoiserie présente une belle croûte dorée et brillante, probablement grâce à un dorage à l'œuf. Elle arbore les couches caractéristiques du feuilletage, témoignant d'une pâte levée beurrée",
       ar: "",
     },
-    price: 259.9,
+    price: 3,
     originalPrice: 0,
     images: [pat47.src],
     category: {
@@ -1504,7 +1504,7 @@ export const products: Product[] = [
     id: "48",
     name: {
       en: "",
-      fr: "test2 Traditionnelle",
+      fr: "Pain Suisse à l'amande",
       ar: "",
     },
     description: {
@@ -1512,7 +1512,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 4.5,
     originalPrice: 0,
     images: [pat48.src],
     category: {
@@ -1535,7 +1535,7 @@ export const products: Product[] = [
     id: "49",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Tarte Pomme",
       ar: "",
     },
     description: {
@@ -1543,7 +1543,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 6,
     originalPrice: 0,
     images: [pat49.src],
     category: {
@@ -1566,7 +1566,7 @@ export const products: Product[] = [
     id: "50",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Chamonix",
       ar: "",
     },
     description: {
@@ -1574,7 +1574,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat50.src],
     category: {
@@ -1597,7 +1597,7 @@ export const products: Product[] = [
     id: "51",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Macaron Praliné",
       ar: "",
     },
     description: {
@@ -1605,7 +1605,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat51.src],
     category: {
@@ -1628,7 +1628,7 @@ export const products: Product[] = [
     id: "52",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Exotique",
       ar: "",
     },
     description: {
@@ -1636,7 +1636,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat52.src],
     category: {
@@ -1659,7 +1659,7 @@ export const products: Product[] = [
     id: "53",
     name: {
       en: "",
-      fr: " Traditionnelle",
+      fr: "Mille-feuille Praliné",
       ar: "",
     },
     description: {
@@ -1667,7 +1667,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat53.src],
     category: {
@@ -1690,7 +1690,7 @@ export const products: Product[] = [
     id: "54",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "pain au fromage",
       ar: "",
     },
     description: {
@@ -1698,7 +1698,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 5,
     originalPrice: 0,
     images: [pat54.src],
     category: {
@@ -1721,7 +1721,7 @@ export const products: Product[] = [
     id: "55",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Croissant",
       ar: "",
     },
     description: {
@@ -1729,7 +1729,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 3,
     originalPrice: 0,
     images: [pat55.src],
     category: {
@@ -1752,7 +1752,7 @@ export const products: Product[] = [
     id: "56",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Pain Suisse chocolat",
       ar: "",
     },
     description: {
@@ -1760,7 +1760,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 4.5,
     originalPrice: 0,
     images: [pat56.src],
     category: {
@@ -1783,7 +1783,7 @@ export const products: Product[] = [
     id: "57",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Croissant Aux Amandes",
       ar: "",
     },
     description: {
@@ -1791,7 +1791,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 5,
     originalPrice: 0,
     images: [pat57.src],
     category: {
@@ -1814,7 +1814,7 @@ export const products: Product[] = [
     id: "58",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Pastilla Poulet",
       ar: "",
     },
     description: {
@@ -1822,7 +1822,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 20,
     originalPrice: 0,
     images: [pat58.src],
     category: {
@@ -1845,7 +1845,7 @@ export const products: Product[] = [
     id: "59",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Nems aux poulet",
       ar: "",
     },
     description: {
@@ -1853,7 +1853,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 10,
     originalPrice: 0,
     images: [pat59.src],
     category: {
@@ -1876,7 +1876,7 @@ export const products: Product[] = [
     id: "60",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "escargot",
       ar: "",
     },
     description: {
@@ -1884,7 +1884,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 4,
     originalPrice: 0,
     images: [pat60.src],
     category: {
@@ -1907,7 +1907,7 @@ export const products: Product[] = [
     id: "61",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Fourré ",
       ar: "",
     },
     description: {
@@ -1915,7 +1915,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 3,
     originalPrice: 0,
     images: [pat61.src],
     category: {
@@ -1938,7 +1938,7 @@ export const products: Product[] = [
     id: "62",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Chausson Aux pommes",
       ar: "",
     },
     description: {
@@ -1946,7 +1946,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 4,
     originalPrice: 0,
     images: [pat62.src],
     category: {
@@ -1969,7 +1969,7 @@ export const products: Product[] = [
     id: "63",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Pain Au Raisin ",
       ar: "",
     },
     description: {
@@ -1977,7 +1977,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 3,
     originalPrice: 0,
     images: [pat63.src],
     category: {
@@ -2000,7 +2000,7 @@ export const products: Product[] = [
     id: "64",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: " Mini Tartine Salée",
       ar: "",
     },
     description: {
@@ -2008,7 +2008,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 6,
     originalPrice: 0,
     images: [pat64.src],
     category: {
@@ -2031,7 +2031,7 @@ export const products: Product[] = [
     id: "65",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Pizza Viande hachée",
       ar: "",
     },
     description: {
@@ -2039,7 +2039,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 12,
     originalPrice: 0,
     images: [pat65.src],
     category: {
@@ -2062,7 +2062,7 @@ export const products: Product[] = [
     id: "66",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Briwa Fruit Mère",
       ar: "",
     },
     description: {
@@ -2070,7 +2070,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 15,
     originalPrice: 0,
     images: [pat66.src],
     category: {
@@ -2093,7 +2093,7 @@ export const products: Product[] = [
     id: "67",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Moffin Chocolat",
       ar: "",
     },
     description: {
@@ -2101,7 +2101,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 12,
     originalPrice: 0,
     images: [pat67.src],
     category: {
@@ -2124,7 +2124,7 @@ export const products: Product[] = [
     id: "68",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Brownie ",
       ar: "",
     },
     description: {
@@ -2132,7 +2132,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 15,
     originalPrice: 0,
     images: [pat68.src],
     category: {
@@ -2155,7 +2155,7 @@ export const products: Product[] = [
     id: "69",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Brookies ",
       ar: "",
     },
     description: {
@@ -2163,7 +2163,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 15,
     originalPrice: 0,
     images: [pat69.src],
     category: {
@@ -2186,7 +2186,7 @@ export const products: Product[] = [
     id: "70",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Quiche Surimi",
       ar: "",
     },
     description: {
@@ -2194,7 +2194,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 12,
     originalPrice: 0,
     images: [pat70.src],
     category: {
@@ -2225,7 +2225,7 @@ export const products: Product[] = [
       fr: "Ce gâteau propose une association fraîche et acidulée de fruits exotiques (comme la mangue ou le fruit de la passion) et de fruits rouges, le tout sur une base croustillante. Son glaçage jaune vif est magnifiquement décoré de meringues, de pistaches et de coques de chocolat, promettant une expérience à la fois légère et intense.",
       ar: "",
     },
-    price: 259.9,
+    price: 170,
     originalPrice: 0,
     images: [pat71.src],
     category: {
@@ -2248,7 +2248,7 @@ export const products: Product[] = [
     id: "72",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Hot Dog",
       ar: "",
     },
     description: {
@@ -2256,7 +2256,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 13,
     originalPrice: 0,
     images: [pat72.src],
     category: {
@@ -2279,7 +2279,7 @@ export const products: Product[] = [
     id: "73",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Briwa Viande Hachée",
       ar: "",
     },
     description: {
@@ -2287,7 +2287,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 259.9,
+    price: 12,
     originalPrice: 0,
     images: [pat73.src],
     category: {
