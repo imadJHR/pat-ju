@@ -35,13 +35,13 @@ export default function HomePage() {
     return () => window.removeEventListener("languageChanged", handleLanguageChange)
   }, [])
 
-  // --- FIX: Make `quantityInKg` optional and provide a default value ---
-  const handleAddToCart = (productId: string, quantityInKg?: number) => {
+  // 👇 CORRECTION 1 : La logique est simplifiée et le nom du paramètre est plus générique.
+  // La fonction `addItem` du hook est maintenant assez intelligente pour gérer la quantité par défaut.
+  const handleAddToCart = (productId: string, quantity?: number) => {
     const product = products.find(p => p.id === productId)
     if (product) {
-      // Use the provided quantity, or default to 0.5 if it's undefined
-      const quantityToAdd = quantityInKg ?? 0.5
-      addItem(product, quantityToAdd)
+      // On passe le produit et la quantité (optionnelle) directement au hook.
+      addItem(product, quantity)
     }
   }
 
@@ -64,8 +64,8 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Ensure all components use the dynamic language state */}
-      <HeroSection language="fr" />
+      {/* 👇 CORRECTION 2 : La HeroSection utilise maintenant la langue dynamique */}
+      <HeroSection language={language} />
       <ProductShowcase language={language} onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
       <AboutSection language={language} />
       <TestimonialsSection language={language} />
