@@ -143,16 +143,14 @@ export function CartDrawer({ language }: CartDrawerProps) {
   const getSafeProductName = (item: CartItem): string => getSafeTranslatedValue(item.name, "Product")
   const getSafeCategory = (item: CartItem): string => getSafeTranslatedValue(item.category, "")
 
-  // 👇 CORRECTION FINALE : Une logique de mise à jour plus robuste
   const handleQuantityChange = (item: CartItem, direction: 'increase' | 'decrease') => {
     const isPiece = item.unit === 'piece';
     const step = isPiece ? 1 : 0.1;
 
-    // Pour les pièces, on s'assure de travailler avec des entiers en arrondissant d'abord.
-    // Cela corrige les données incorrectes comme 0.5.
     const currentQuantity = isPiece ? Math.round(item.quantity) : item.quantity;
 
-    let newQuantity = direction === 'increase'
+    // 👇 CORRECTION : Remplacement de 'let' par 'const' comme suggéré par l'erreur.
+    const newQuantity = direction === 'increase'
       ? currentQuantity + step
       : currentQuantity - step;
 
@@ -275,7 +273,6 @@ export function CartDrawer({ language }: CartDrawerProps) {
                               className="w-12 text-center text-sm font-medium"
                               aria-live="polite"
                             >
-                              {/* On affiche un nombre entier pour les pièces */}
                               {item.unit === 'piece' ? Math.round(item.quantity) : item.quantity.toFixed(2)} {item.unit === 'kg' ? t.kg : ''}
                             </span>
                             <button
@@ -314,7 +311,6 @@ export function CartDrawer({ language }: CartDrawerProps) {
               {totalPieces > 0 && (
                 <div className="flex justify-between text-sm text-black">
                   <span>{t.totalPieces}:</span>
-                  {/* On affiche un nombre entier pour le total des pièces */}
                   <span className="font-medium">{Math.round(totalPieces)}</span>
                 </div>
               )}
