@@ -725,8 +725,8 @@ export const products: Product[] = [
     isNew: false,
     isBestseller: false,
     inStock: true,
-    rating: 4.8,
-    reviewCount: 127,
+    rating: 4.9,
+    reviewCount: 98,
   },
   {
     id: "22",

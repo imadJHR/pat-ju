@@ -35,15 +35,25 @@ export default function HomePage() {
     return () => window.removeEventListener("languageChanged", handleLanguageChange)
   }, [])
 
-  // 👇 CORRECTION 1 : La logique est simplifiée et le nom du paramètre est plus générique.
-  // La fonction `addItem` du hook est maintenant assez intelligente pour gérer la quantité par défaut.
+  // ✅ CORRECTION APPLIED HERE
   const handleAddToCart = (productId: string, quantity?: number) => {
-    const product = products.find(p => p.id === productId)
+    const product = products.find(p => p.id === productId);
+
     if (product) {
-      // On passe le produit et la quantité (optionnelle) directement au hook.
-      addItem(product, quantity)
+      // Create a new object with "flattened" properties for the current language.
+      // This is the format the useCart hook expects.
+      const productForCart = {
+        ...product,
+        name: product.name[language],
+        description: product.description[language],
+        category: product.category[language],
+        ingredients: product.ingredients[language],
+      };
+      
+      // Pass the correctly formatted product to the cart.
+      addItem(productForCart, quantity);
     }
-  }
+  };
 
   const handleQuickView = (productId: string) => {
     const product = products.find((p) => p.id === productId)
@@ -64,7 +74,6 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 👇 CORRECTION 2 : La HeroSection utilise maintenant la langue dynamique */}
       <HeroSection language={language} />
       <ProductShowcase language={language} onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
       <AboutSection language={language} />
