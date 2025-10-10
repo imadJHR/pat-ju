@@ -40,17 +40,15 @@ export default function HomePage() {
     const product = products.find(p => p.id === productId);
 
     if (product) {
-      // Create a new object with "flattened" properties for the current language.
-      // This is the format the useCart hook expects.
       const productForCart = {
-        ...product,
+        ...product, // This correctly copies the original category object
+        // Flatten only the properties that should be strings in the cart
         name: product.name[language],
         description: product.description[language],
-        category: product.category[language],
         ingredients: product.ingredients[language],
       };
       
-      // Pass the correctly formatted product to the cart.
+      // Pass the correctly formatted product to the cart
       addItem(productForCart, quantity);
     }
   };
