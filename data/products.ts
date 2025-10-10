@@ -634,6 +634,8 @@ export const products: Product[] = [
   },
   {
     id: "19",
+    quantityStep: 0.5,
+    unit:"kg",
     name: {
       en: "",
       fr: "Chebakia Traditionnelle",
@@ -696,6 +698,7 @@ export const products: Product[] = [
   },
   {
     id: "21",
+    unit: "piece",
     name: {
       en: "",
       fr: "Fondo Chocolat",

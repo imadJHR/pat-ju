@@ -19,6 +19,9 @@ export interface Product {
   reviewCount: number
   isNew?: boolean
   isBestseller?: boolean
+  // 👇 MODIFICATION 1: Add unit and quantity step to the product type
+  unit?: "kg" | "piece"
+  quantityStep?: number
 }
 
 type Language = "en" | "fr" | "ar"
@@ -37,6 +40,7 @@ const translations = {
     rating: "Rating",
     outOf5: "out of 5",
     perKg: "per kg",
+    perPiece: "per piece",
   },
   fr: {
     addToCart: "Ajouter au Panier",
@@ -51,6 +55,7 @@ const translations = {
     rating: "Note",
     outOf5: "sur 5",
     perKg: "par kg",
+    perPiece: "la pièce",
   },
   ar: {
     addToCart: "أضف للسلة",
@@ -64,14 +69,15 @@ const translations = {
     currentImage: "الصورة الحالية",
     rating: "التقييم",
     outOf5: "من 5",
-    perKg: "لكل كجم",
+    perKg: "للكجم",
+    perPiece: "للقطعة",
   },
 }
 
 interface ProductCardProps {
   product: Product
   language: Language
-  onAddToCart: (productId: string, quantityInKg?: number) => void
+  onAddToCart: (productId: string, quantity: number) => void
   onQuickView: (productId: string) => void
   isPriority?: boolean
 }
@@ -85,23 +91,29 @@ export const ProductCard = memo(function ProductCard({
 }: ProductCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
 
+  // 👇 CORRECTION 1: Définir la quantité par défaut selon l'unité
+  const { unit = "kg", quantityStep = unit === "kg" ? 0.5 : 1 } = product
+
   const isRTL = language === "ar"
   const name = product.name[language]
   const description = product.description[language]
   const category = product.category[language]
   const t = translations[language]
 
-  // --- FIX 1: Broaden the event type to accept both Mouse and Keyboard events ---
   const handleQuickView = useCallback((e: React.MouseEvent | React.KeyboardEvent) => {
     e.stopPropagation()
     onQuickView(product.id)
   }, [onQuickView, product.id])
 
+  // 👇 CORRECTION 2: Utiliser la quantité appropriée selon l'unité
   const handleAddToCart = useCallback((e: React.MouseEvent) => {
     e.stopPropagation()
-    // S'assurer de passer un nombre valide
-    onAddToCart(product.id, 0.5)
-  }, [onAddToCart, product.id])
+    
+    // Pour les pièces, ajouter 1; pour les kg, utiliser le quantityStep
+    const quantityToAdd = unit === "piece" ? 1 : quantityStep
+    
+    onAddToCart(product.id, quantityToAdd)
+  }, [onAddToCart, product.id, unit, quantityStep])
 
   const handleImageSelect = useCallback((index: number) => {
     setCurrentImageIndex(index)
@@ -120,6 +132,28 @@ export const ProductCard = memo(function ProductCard({
       currency: 'MAD',
       minimumFractionDigits: 0,
     }).format(price)
+  }
+
+  // 👇 CORRECTION 3: Ajuster le texte du bouton selon l'unité
+  const getButtonText = () => {
+    if (!product.inStock) return t.outOfStock
+    
+    if (unit === 'kg') {
+      return `${t.addToCart} (${quantityStep} kg)`
+    } else {
+      // Pour les pièces, simplement "Ajouter au Panier" sans quantité
+      return t.addToCart
+    }
+  }
+
+  const getButtonAriaLabel = () => {
+    if (!product.inStock) return t.outOfStock
+    
+    if (unit === 'kg') {
+      return `${t.addToCart} ${name} (${quantityStep} kg)`
+    } else {
+      return `${t.addToCart} ${name} (1 ${t.perPiece})`
+    }
   }
 
   return (
@@ -150,7 +184,6 @@ export const ProductCard = memo(function ProductCard({
             variant="secondary"
             className="bg-white/90 hover:bg-white text-foreground shadow-lg rounded-full px-4 py-2 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black/30"
             onClick={handleQuickView}
-            // --- FIX 2: Remove the `as any` cast ---
             onKeyDown={(e) => e.key === 'Enter' && handleQuickView(e)}
           >
             <Eye className="h-4 w-4 mr-1" aria-hidden="true" />
@@ -243,22 +276,26 @@ export const ProductCard = memo(function ProductCard({
             </span>
           </div>
 
-          {/* Price */}
+          {/* Price display */}
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-2xl font-bold text-[#d0a84b]">
-              {formatPrice(product.price)} <span className="text-sm font-normal">/{t.perKg}</span>
+              {formatPrice(product.price)}{" "}
+              <span className="text-sm font-normal">
+                {unit === 'kg' && `/${t.perKg}`}
+                {unit === 'piece' && `/${t.perPiece}`}
+              </span>
             </span>
           </div>
 
-          {/* Add to Cart Button */}
+          {/* 👇 CORRECTION 4: Bouton avec la quantité correcte */}
           <Button
             className="w-full bg-[#d0a84b] hover:bg-[#b8953a] text-primary-foreground font-medium transition-all duration-200 rounded-lg py-2 mt-2 focus:ring-2 focus:ring-[#d0a84b] focus:ring-offset-2"
             disabled={!product.inStock}
             onClick={handleAddToCart}
-            aria-label={product.inStock ? `${t.addToCart} ${name} (0.5 kg)` : t.outOfStock}
+            aria-label={getButtonAriaLabel()}
           >
             <ShoppingCart className="h-4 w-4 mr-2" aria-hidden="true" />
-            {product.inStock ? `${t.addToCart} (0.5 kg)` : t.outOfStock}
+            {getButtonText()}
           </Button>
         </div>
       </CardContent>

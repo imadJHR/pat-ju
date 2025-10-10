@@ -2,131 +2,199 @@
 
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import type { CartItem } from "@/types/cart"
-import type { Product } from "@/types/product"
 
-// --- FIX: Define the Translatable type here ---
+// FIXED: Updated CartItem type to include `unit` property
+export type CartItem = {
+  id: string
+  productId: string
+  name: string
+  price: number
+  quantity: number
+  unit: "kg" | "piece"
+  image: string
+  category: {
+    en: string
+    fr: string
+    ar: string
+  }
+}
+
 type Translatable = {
-  en: string
-  fr: string
-  ar: string
+  en: string
+  fr: string
+  ar: string
+}
+
+type Product = {
+  id: string
+  name: string
+  price: number
+  unit?: "kg" | "piece"
+  images?: string[]
+  category?: Translatable
+  quantityStep?: number
 }
 
 interface CartStore {
-  items: CartItem[]
-  isOpen: boolean
-  addItem: (product: Product, quantityInKg?: number) => void
-  removeItem: (itemId: string) => void
-  updateQuantity: (itemId: string, quantityInKg: number) => void
-  clearCart: () => void
-  openCart: () => void
-  closeCart: () => void
-  getItemCount: () => number
-  getSubtotal: () => number
-  getTotalWeight: () => number
+  items: CartItem[]
+  isOpen: boolean
+  addItem: (product: Product, quantity?: number) => void
+  removeItem: (itemId: string) => void
+  updateQuantity: (itemId: string, quantity: number) => void
+  clearCart: () => void
+  openCart: () => void
+  closeCart: () => void
+  getItemCount: () => number
+  getSubtotal: () => number
+  getWeightTotal: () => number
+  getPieceTotal: () => number
+  getTotalQuantity: () => number // NEW: Returns total quantity of all items
 }
 
 export const useCart = create<CartStore>()(
-  persist(
-    (set, get) => ({
-      items: [],
-      isOpen: false,
+  persist(
+    (set, get) => ({
+      items: [],
+      isOpen: false,
 
-      addItem: (product: Product, quantityInKg?: number) => {
-        if (!product?.id || !product.name || typeof product.price !== 'number') {
-          console.error('Invalid product data:', product)
-          return
-        }
+      addItem: (product: Product, quantity?: number) => {
+        // Input validation
+        if (!product?.id || !product.name || typeof product.price !== 'number' || product.price < 0) {
+          console.error('Invalid product data:', product)
+          return
+        }
 
-        const safeQuantity = typeof quantityInKg === 'number' && quantityInKg > 0 
-          ? parseFloat(quantityInKg.toFixed(2)) 
-          : 0.5
+        const unit = product.unit || 'kg'
+        const defaultQuantity = unit === 'kg' ? 0.5 : 1
+        const quantityToAdd = typeof quantity === 'number' && quantity > 0
+          ? quantity
+          : product.quantityStep || defaultQuantity
 
-        if (safeQuantity <= 0) {
-          console.error('Quantity must be greater than 0')
-          return
-        }
+        if (quantityToAdd <= 0) {
+          console.error('Quantity must be greater than 0')
+          return
+        }
 
-        const { items } = get()
-        const existingItem = items.find((item) => item.productId === product.id)
+        const { items } = get()
+        const existingItemIndex = items.findIndex((item) => item.productId === product.id)
 
-        if (existingItem) {
-          const newQuantity = parseFloat((existingItem.quantity + safeQuantity).toFixed(2))
-          set({
-            items: items.map((item) =>
-              item.productId === product.id 
-                ? { ...item, quantity: newQuantity } 
-                : item
-            ),
-          })
-        } else {
-          const newItem: CartItem = {
-            id: `cart-${product.id}-${crypto.randomUUID() || Date.now()}`,
-            productId: product.id,
-            name: typeof product.name === 'string'
-              ? { en: product.name, fr: product.name, ar: product.name }
-              : product.name,
-            price: product.price,
-            quantity: safeQuantity,
-            image: product.images?.[0] || '/default-image.jpg',
-            category: typeof product.category === 'string'
-              ? { en: product.category, fr: product.category, ar: product.category }
-              : product.category || { en: '', fr: '', ar: '' },
-          }
-          set({ items: [...items, newItem] })
-        }
-      },
+        // If item exists and has same unit, update quantity
+        if (existingItemIndex !== -1) {
+          const existingItem = items[existingItemIndex]
+          
+          if (existingItem.unit !== unit) {
+            console.error("Cannot add product with a different unit to an existing item.")
+            return
+          }
 
-      removeItem: (itemId: string) => {
-        set({ items: get().items.filter((item) => item.id !== itemId) })
-      },
+          const newQuantity = parseFloat((existingItem.quantity + quantityToAdd).toFixed(3))
+          const newItems = [...items]
+          newItems[existingItemIndex] = {
+            ...existingItem,
+            quantity: newQuantity
+          }
+          
+          set({ items: newItems })
+        } else {
+          // Create new cart item
+          const newItem: CartItem = {
+            id: `cart-${product.id}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            productId: product.id,
+            name: product.name,
+            price: product.price,
+            quantity: quantityToAdd,
+            unit: unit,
+            image: product.images?.[0] || '/default-image.jpg',
+            category: product.category || { en: 'Uncategorized', fr: 'Non catégorisé', ar: 'غير مصنف' },
+          }
+          set({ items: [...items, newItem] })
+        }
+      },
 
-      updateQuantity: (itemId: string, quantityInKg: number) => {
-        const safeQuantity = typeof quantityInKg === 'number' ? quantityInKg : 0.5
-        
-        if (safeQuantity <= 0) {
-          get().removeItem(itemId)
-          return
-        }
-        
-        const maxQuantity = 10
-        const actualQuantity = parseFloat(Math.min(safeQuantity, maxQuantity).toFixed(2))
-        
-        set({
-          items: get().items.map((item) => 
-            item.id === itemId ? { ...item, quantity: actualQuantity } : item
-          ),
-        })
-      },
+      removeItem: (itemId: string) => {
+        set({ items: get().items.filter((item) => item.id !== itemId) })
+      },
 
-      clearCart: () => {
-        set({ items: [] })
-      },
+      updateQuantity: (itemId: string, quantity: number) => {
+        if (quantity <= 0) {
+          get().removeItem(itemId)
+          return
+        }
 
-      openCart: () => {
-        set({ isOpen: true })
-      },
+        const maxQuantity = 1000
+        const safeQuantity = Math.min(quantity, maxQuantity)
+        
+        set({
+          items: get().items.map((item) => {
+            if (item.id === itemId) {
+              // For pieces, ensure whole number; for kg, allow decimals
+              const finalQuantity = item.unit === 'piece' 
+                ? Math.round(safeQuantity)
+                : parseFloat(safeQuantity.toFixed(3))
+              
+              return { ...item, quantity: finalQuantity }
+            }
+            return item
+          }),
+        })
+      },
 
-      closeCart: () => {
-        set({ isOpen: false })
-      },
+      clearCart: () => {
+        set({ items: [] })
+      },
 
-      getItemCount: () => {
-        // IMPROVEMENT: Use .length for efficiency
-        return get().items.length
-      },
+      openCart: () => {
+        set({ isOpen: true })
+      },
 
-      getSubtotal: () => {
-        return parseFloat(get().items.reduce((total, item) => total + item.price * item.quantity, 0).toFixed(2))
-      },
+      closeCart: () => {
+        set({ isOpen: false })
+      },
 
-      getTotalWeight: () => {
-        return parseFloat(get().items.reduce((total, item) => total + item.quantity, 0).toFixed(2))
-      },
-    }),
-    {
-      name: "cart-storage",
-      version: 1,
-    },
-  ),
+      getItemCount: () => {
+        return get().items.length
+      },
+
+      getSubtotal: () => {
+        return parseFloat(get().items
+          .reduce((total, item) => total + (item.price * item.quantity), 0)
+          .toFixed(2))
+      },
+
+      getWeightTotal: () => {
+        const kgItems = get().items.filter(item => item.unit === 'kg')
+        return parseFloat(kgItems
+          .reduce((total, item) => total + item.quantity, 0)
+          .toFixed(3))
+      },
+
+      getPieceTotal: () => {
+        const pieceItems = get().items.filter(item => item.unit === 'piece')
+        return pieceItems.reduce((total, item) => total + item.quantity, 0)
+      },
+
+      // NEW: Get total quantity of all items (useful for cart badge)
+      getTotalQuantity: () => {
+        return get().items.reduce((total, item) => total + item.quantity, 0)
+      },
+    }),
+    {
+      name: "cart-storage",
+      version: 2,
+      migrate: (persistedState: any, version: number) => {
+        // Migration logic for future version changes
+        if (version === 0 || version === 1) {
+          // Migrate from older versions if needed
+          return {
+            ...persistedState,
+            items: persistedState.items?.map((item: any) => ({
+              ...item,
+              unit: item.unit || 'kg' // Add default unit for migrated items
+            })) || []
+          }
+        }
+        return persistedState
+      },
+    },
+  ),
 )

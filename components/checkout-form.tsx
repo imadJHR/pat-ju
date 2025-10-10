@@ -14,25 +14,24 @@ import { Badge } from "@/components/ui/badge"
 import { CreditCard, Truck, MapPin, Phone, Mail, User } from "lucide-react"
 import { useCart } from "@/hooks/use-cart"
 
-// --- FIX 1: Define specific types to avoid 'any' ---
 type Translatable = {
   fr?: string
   en?: string
   ar?: string
 }
 
-// Assuming the shape of these types from their usage
 export interface CartItem {
   id: string
   name: string | Translatable
   image?: string
   price: number
   quantity: number
+  unit: "kg" | "piece"
 }
 
 export interface ShippingAddress {
   firstName: string
-  lastName:string
+  lastName: string
   email: string
   phone: string
   address: string
@@ -41,7 +40,6 @@ export interface ShippingAddress {
   country: string
   notes?: string
 }
-// --- End of FIX 1 ---
 
 interface CheckoutFormProps {
   onOrderComplete: (orderData: OrderData) => void
@@ -59,33 +57,45 @@ interface OrderData {
   createdAt: Date
 }
 
-// --- IMPROVEMENT 1: Correct WhatsApp number format ---
-// Le format international pour wa.me n'inclut pas le '+'
-const WHATSAPP_PHONE = "212666890902" // Remplacez par votre numéro Maroc
+const WHATSAPP_PHONE = "+212666890902"
 
-const WHATSAPP_MESSAGE_TEMPLATE = `
-Nouvelle commande reçue!
+const WHATSAPP_MESSAGE_TEMPLATE = `🛒 NOUVELLE COMMANDE 🛒
 
-Commande ID: {orderId}
+📋 **DÉTAILS DE LA COMMANDE**
+----------------------------------------
+ID Commande: {orderId}
 Date: {orderDate}
+Statut: En attente
 
-🛒 PRODUITS:
-{products}
-
-👤 INFORMATIONS CLIENT:
+👤 **INFORMATIONS CLIENT**
+----------------------------------------
 Nom: {firstName} {lastName}
 Email: {email}
 Téléphone: {phone}
 Adresse: {address}
 Ville: {city}
 Code Postal: {postalCode}
+Pays: Maroc
 Notes: {notes}
 
-💰 TOTAL: {total} MAD
-Méthode de paiement: Paiement à la livraison
-`.trim()
+📦 **PRODUITS COMMANDÉS**
+----------------------------------------
+{products}
 
-// --- IMPROVEMENT 2: Add more specific validation for Moroccan phone numbers ---
+💰 **RÉSUMÉ DU PAIEMENT**
+----------------------------------------
+Sous-total: {subtotal} MAD
+Livraison: {shipping} MAD
+Total: {total} MAD
+
+Méthode de paiement: Paiement à la livraison
+
+📍 **LIVRAISON**
+----------------------------------------
+Adresse de livraison: {address}, {city} {postalCode}
+
+_Commande créée le {orderDate}_`
+
 const formSchema = z.object({
   firstName: z.string().min(1, "Ce champ est requis"),
   lastName: z.string().min(1, "Ce champ est requis"),
@@ -100,6 +110,12 @@ const formSchema = z.object({
 
 type CheckoutFormData = z.infer<typeof formSchema>
 
+const SHIPPING_CONFIG = {
+  fee: 30,
+  freeThreshold: 500,
+  currency: "MAD"
+} as const
+
 export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
   const [isProcessing, setIsProcessing] = useState(false)
   const { items, getSubtotal, clearCart } = useCart()
@@ -113,98 +129,119 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
   })
 
   const subtotal = getSubtotal()
-  const shipping = 0
+  const shipping = subtotal > 0 && subtotal < SHIPPING_CONFIG.freeThreshold ? SHIPPING_CONFIG.fee : 0
   const total = subtotal + shipping
 
-  // --- FIX 2: Update function to use the `Translatable` type ---
   const getSafeProductName = (item: CartItem): string => {
     if (!item.name) return "Produit"
-    
-    // Si le nom est un objet de traductions, prendre le français
     if (typeof item.name === 'object' && item.name !== null) {
-      // Cast to our specific Translatable type, not 'any'
       const nameTranslations = item.name as Translatable
       return nameTranslations.fr || nameTranslations.en || "Produit"
     }
-    
-    // Si c'est déjà une string, la retourner directement
     return item.name.toString()
   }
-  // --- End of FIX 2 ---
 
-  // Fonction pour formater les produits dans le message
   const formatProductsMessage = (items: CartItem[]): string => {
+    if (!items || items.length === 0) {
+      return "Aucun produit dans la commande"
+    }
+
     return items.map(item => {
       const productName = getSafeProductName(item)
-      return `• ${productName} (${item.quantity} kg) - ${(item.price * item.quantity).toFixed(2)} MAD`
+      const quantityText = item.unit === 'piece'
+        ? `${Math.round(item.quantity)} pièce(s)`
+        : `${item.quantity.toFixed(2)} kg`
+      
+      const itemTotal = (item.price * item.quantity).toFixed(2)
+      return `• ${productName} - ${quantityText} × ${item.price.toFixed(2)} MAD = ${itemTotal} MAD`
     }).join('\n')
   }
 
-  // Fonction pour envoyer la commande vers WhatsApp
   const sendOrderToWhatsApp = (orderData: OrderData, formData: CheckoutFormData) => {
-    const productsText = formatProductsMessage(items)
-    const orderDate = new Date().toLocaleString('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
+    try {
+      const productsText = formatProductsMessage(items)
+      const orderDate = new Date().toLocaleString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      })
 
-    const message = WHATSAPP_MESSAGE_TEMPLATE
-      .replace('{orderId}', orderData.id)
-      .replace('{orderDate}', orderDate)
-      .replace('{products}', productsText)
-      .replace('{firstName}', formData.firstName)
-      .replace('{lastName}', formData.lastName)
-      .replace('{email}', formData.email)
-      .replace('{phone}', formData.phone)
-      .replace('{address}', formData.address)
-      .replace('{city}', formData.city)
-      .replace('{postalCode}', formData.postalCode)
-      .replace('{notes}', formData.notes || 'Aucune note')
-      .replace('{total}', total.toFixed(2))
+      const shippingText = shipping === 0 ? "Gratuite" : `${shipping.toFixed(2)} MAD`
 
-    // Encoder le message pour l'URL
-    const encodedMessage = encodeURIComponent(message)
-    // Créer l'URL WhatsApp
-    const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodedMessage}`
+      const message = WHATSAPP_MESSAGE_TEMPLATE
+        .replace(/{orderId}/g, orderData.id)
+        .replace(/{orderDate}/g, orderDate)
+        .replace(/{products}/g, productsText)
+        .replace(/{firstName}/g, formData.firstName)
+        .replace(/{lastName}/g, formData.lastName)
+        .replace(/{email}/g, formData.email)
+        .replace(/{phone}/g, formData.phone)
+        .replace(/{address}/g, formData.address)
+        .replace(/{city}/g, formData.city)
+        .replace(/{postalCode}/g, formData.postalCode)
+        .replace(/{notes}/g, formData.notes || 'Aucune note')
+        .replace(/{subtotal}/g, subtotal.toFixed(2))
+        .replace(/{shipping}/g, shippingText)
+        .replace(/{total}/g, total.toFixed(2))
 
-    // Ouvrir dans un nouvel onglet
-    window.open(whatsappUrl, '_blank')
+      const encodedMessage = encodeURIComponent(message)
+      const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodedMessage}`
+      
+      // Ouvrir WhatsApp dans un nouvel onglet
+      window.open(whatsappUrl, '_blank')
+      
+    } catch (error) {
+      console.error("Erreur lors de l'envoi vers WhatsApp:", error)
+      // Fallback: ouvrir WhatsApp sans message pré-rempli
+      const fallbackUrl = `https://wa.me/${WHATSAPP_PHONE}`
+      window.open(fallbackUrl, '_blank')
+    }
   }
 
   const onSubmit = async (data: CheckoutFormData) => {
-    setIsProcessing(true)
-
-    // Simule une requête réseau
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    const orderData: OrderData = {
-      id: `ORD-${Date.now()}`,
-      items,
-      shippingAddress: {
-        ...data,
-        country: "Morocco",
-      },
-      subtotal,
-      shipping,
-      total,
-      paymentMethod: "cod",
-      status: "pending",
-      createdAt: new Date(),
+    if (!items || items.length === 0) {
+      alert("Votre panier est vide. Veuillez ajouter des produits avant de passer commande.")
+      return
     }
 
-    // 1. Envoyer la commande vers WhatsApp
-    sendOrderToWhatsApp(orderData, data)
+    setIsProcessing(true)
 
-    // 2. Appeler la callback pour compléter la commande
-    onOrderComplete(orderData)
+    try {
+      // Simuler un traitement
+      await new Promise((resolve) => setTimeout(resolve, 1000))
 
-    // 3. Vider le panier
-    clearCart()
+      const orderData: OrderData = {
+        id: `ORD-${Date.now()}`,
+        items: [...items], // Copie des items
+        shippingAddress: { 
+          ...data, 
+          country: "Morocco" 
+        },
+        subtotal,
+        shipping,
+        total,
+        paymentMethod: "cod",
+        status: "pending",
+        createdAt: new Date(),
+      }
 
-    setIsProcessing(false)
+      // Envoyer vers WhatsApp
+      sendOrderToWhatsApp(orderData, data)
+      
+      // Notifier le parent
+      onOrderComplete(orderData)
+      
+      // Vider le panier
+      clearCart()
+
+    } catch (error) {
+      console.error("Erreur lors du traitement de la commande:", error)
+      alert("Une erreur est survenue lors du traitement de votre commande. Veuillez réessayer.")
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
   return (
@@ -215,13 +252,11 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          {/* Colonne de gauche : Livraison & Paiement */}
           <div className="space-y-8">
-            {/* Carte d'informations de livraison */}
             <Card className="bg-[#e6d7c3] border-none shadow-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-[#d4b05d] font-playfair text-xl">
-                  <MapPin className="h-6 w-6 text-[#d4b05d]" />
+                  <MapPin className="h-6 w-6" />
                   Informations de Livraison
                 </CardTitle>
               </CardHeader>
@@ -233,126 +268,98 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
                         <User className="h-4 w-4 text-[#d4b05d]" />
                         Prénom
                       </Label>
-                      <Input
-                        id="firstName"
-                        {...register("firstName")}
-                        className={`bg-white border-black/20 ${errors.firstName ? "border-red-500" : ""}`}
+                      <Input 
+                        id="firstName" 
+                        {...register("firstName")} 
+                        className={`bg-white border-black/20 ${errors.firstName ? "border-red-500" : ""}`} 
                       />
-                      {errors.firstName && (
-                        <p className="text-sm text-red-500 mt-1">{errors.firstName.message}</p>
-                      )}
+                      {errors.firstName && <p className="text-sm text-red-500 mt-1">{errors.firstName.message}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="lastName" className="text-black">
-                        Nom
-                      </Label>
-                      <Input
-                        id="lastName"
-                        {...register("lastName")}
-                        className={`bg-white border-black/20 ${errors.lastName ? "border-red-500" : ""}`}
+                      <Label htmlFor="lastName" className="text-black">Nom</Label>
+                      <Input 
+                        id="lastName" 
+                        {...register("lastName")} 
+                        className={`bg-white border-black/20 ${errors.lastName ? "border-red-500" : ""}`} 
                       />
-                      {errors.lastName && (
-                        <p className="text-sm text-red-500 mt-1">{errors.lastName.message}</p>
-                      )}
+                      {errors.lastName && <p className="text-sm text-red-500 mt-1">{errors.lastName.message}</p>}
                     </div>
                   </div>
-
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label htmlFor="email" className="text-black flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-[#d4b05d]" />
+                        <Mail className="h-4 w-4 text-[#d4b05d]" /> 
                         Adresse Email
                       </Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        {...register("email")}
-                        className={`bg-white border-black/20 ${errors.email ? "border-red-500" : ""}`}
+                      <Input 
+                        id="email" 
+                        type="email" 
+                        {...register("email")} 
+                        className={`bg-white border-black/20 ${errors.email ? "border-red-500" : ""}`} 
                       />
-                      {errors.email && (
-                        <p className="text-sm text-red-500 mt-1">{errors.email.message}</p>
-                      )}
+                      {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email.message}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone" className="text-black flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-[#d4b05d]" />
+                        <Phone className="h-4 w-4 text-[#d4b05d]" /> 
                         Numéro de Téléphone
                       </Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        {...register("phone")}
-                        className={`bg-white border-black/20 ${errors.phone ? "border-red-500" : ""}`}
+                      <Input 
+                        id="phone" 
+                        type="tel" 
+                        placeholder="0612345678"
+                        {...register("phone")} 
+                        className={`bg-white border-black/20 ${errors.phone ? "border-red-500" : ""}`} 
                       />
-                      {errors.phone && (
-                        <p className="text-sm text-red-500 mt-1">{errors.phone.message}</p>
-                      )}
+                      {errors.phone && <p className="text-sm text-red-500 mt-1">{errors.phone.message}</p>}
                     </div>
                   </div>
-
                   <div className="space-y-2">
-                    <Label htmlFor="address" className="text-black">
-                      Adresse
-                    </Label>
-                    <Input
-                      id="address"
-                      {...register("address")}
-                      className={`bg-white border-black/20 ${errors.address ? "border-red-500" : ""}`}
+                    <Label htmlFor="address" className="text-black">Adresse</Label>
+                    <Input 
+                      id="address" 
+                      {...register("address")} 
+                      className={`bg-white border-black/20 ${errors.address ? "border-red-500" : ""}`} 
                     />
-                    {errors.address && (
-                      <p className="text-sm text-red-500 mt-1">{errors.address.message}</p>
-                    )}
+                    {errors.address && <p className="text-sm text-red-500 mt-1">{errors.address.message}</p>}
                   </div>
-
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="city" className="text-black">
-                        Ville
-                      </Label>
-                      <Input
-                        id="city"
-                        {...register("city")}
-                        className={`bg-white border-black/20 ${errors.city ? "border-red-500" : ""}`}
+                      <Label htmlFor="city" className="text-black">Ville</Label>
+                      <Input 
+                        id="city" 
+                        {...register("city")} 
+                        className={`bg-white border-black/20 ${errors.city ? "border-red-500" : ""}`} 
                       />
-                      {errors.city && (
-                        <p className="text-sm text-red-500 mt-1">{errors.city.message}</p>
-                      )}
+                      {errors.city && <p className="text-sm text-red-500 mt-1">{errors.city.message}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="postalCode" className="text-black">
-                        Code Postal
-                      </Label>
-                      <Input
-                        id="postalCode"
-                        {...register("postalCode")}
-                        className={`bg-white border-black/20 ${errors.postalCode ? "border-red-500" : ""}`}
+                      <Label htmlFor="postalCode" className="text-black">Code Postal</Label>
+                      <Input 
+                        id="postalCode" 
+                        {...register("postalCode")} 
+                        className={`bg-white border-black/20 ${errors.postalCode ? "border-red-500" : ""}`} 
                       />
-                      {errors.postalCode && (
-                        <p className="text-sm text-red-500 mt-1">{errors.postalCode.message}</p>
-                      )}
+                      {errors.postalCode && <p className="text-sm text-red-500 mt-1">{errors.postalCode.message}</p>}
                     </div>
                   </div>
-
                   <div className="space-y-2">
-                    <Label htmlFor="notes" className="text-black">
-                      Notes de Commande (Optionnel)
-                    </Label>
-                    <Textarea
-                      id="notes"
-                      {...register("notes")}
-                      placeholder="Instructions spéciales pour votre commande..."
-                      className="bg-white border-black/20 min-h-[100px]"
+                    <Label htmlFor="notes" className="text-black">Notes de Commande (Optionnel)</Label>
+                    <Textarea 
+                      id="notes" 
+                      {...register("notes")} 
+                      placeholder="Instructions spéciales pour votre commande..." 
+                      className="bg-white border-black/20 min-h-[100px]" 
                     />
                   </div>
                 </form>
               </CardContent>
             </Card>
 
-            {/* Carte du mode de paiement */}
             <Card className="bg-[#e6d7c3] border-none shadow-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-[#d4b05d] font-playfair text-xl">
-                  <CreditCard className="h-6 w-6 text-[#d4b05d]" />
+                  <CreditCard className="h-6 w-6" />
                   Mode de Paiement
                 </CardTitle>
               </CardHeader>
@@ -369,7 +376,6 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
             </Card>
           </div>
 
-          {/* Colonne de droite : Résumé de la commande */}
           <div className="lg:sticky lg:top-24 h-fit">
             <Card className="bg-[#e6d7c3] border-none shadow-sm">
               <CardHeader>
@@ -378,37 +384,40 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Articles de la commande */}
                 <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2">
-                  {items.map((item) => {
-                    const productName = getSafeProductName(item)
-                    return (
-                      <div key={item.id} className="flex items-start gap-4 p-3 bg-white rounded-lg">
-                        <div className="w-14 h-14 relative flex-shrink-0">
-                          <Image
-                            src={item.image || "/placeholder.svg"}
-                            alt={productName}
-                            fill
-                            className="object-cover rounded-md"
-                          />
+                  {items && items.length > 0 ? (
+                    items.map((item) => {
+                      const productName = getSafeProductName(item)
+                      return (
+                        <div key={item.id} className="flex items-start gap-4 p-3 bg-white rounded-lg">
+                          <div className="w-14 h-14 relative flex-shrink-0">
+                            <Image 
+                              src={item.image || "/placeholder.svg"} 
+                              alt={productName} 
+                              fill 
+                              className="object-cover rounded-md" 
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-sm font-medium text-black line-clamp-1">{productName}</h4>
+                            <p className="text-xs text-black/60">
+                              {item.unit === 'piece' 
+                                ? `${Math.round(item.quantity)} pièce(s)` 
+                                : `${item.quantity.toFixed(2)} kg`
+                              } × {item.price.toFixed(2)} MAD
+                            </p>
+                          </div>
+                          <span className="text-sm font-semibold text-[#d4b05d]">
+                            {(item.price * item.quantity).toFixed(2)} MAD
+                          </span>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-sm font-medium text-black line-clamp-1">
-                            {productName}
-                          </h4>
-                          <p className="text-xs text-black/60">
-                            {item.quantity} kg × {item.price.toFixed(2)} MAD
-                          </p>
-                        </div>
-                        <span className="text-sm font-semibold text-[#d4b05d]">
-                          {(item.price * item.quantity).toFixed(2)} MAD
-                        </span>
-                      </div>
-                    )
-                  })}
+                      )
+                    })
+                  ) : (
+                    <p className="text-center text-black/60 py-4">Votre panier est vide</p>
+                  )}
                 </div>
 
-                {/* Totaux de la commande */}
                 <Separator className="bg-black/20" />
                 <div className="space-y-3">
                   <div className="flex justify-between text-black">
@@ -418,7 +427,11 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
                   <div className="flex justify-between text-black">
                     <span>Livraison</span>
                     <span className="font-medium">
-                      <span className="text-[#d4b05d]">Gratuit</span>
+                      {shipping === 0 ? (
+                        <span className="text-green-600">Gratuit</span>
+                      ) : (
+                        `${shipping.toFixed(2)} MAD`
+                      )}
                     </span>
                   </div>
                   <Separator className="bg-black/20" />
@@ -436,20 +449,10 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
 
                 <Button
                   onClick={handleSubmit(onSubmit)}
-                  disabled={isProcessing || items.length === 0}
+                  disabled={isProcessing || !items || items.length === 0}
                   className="w-full bg-[#d4b05d] hover:bg-[#b89943] text-white py-6 text-lg font-medium rounded-lg transition-colors mt-4"
                 >
-                  {isProcessing ? (
-                    <>
-                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                      Préparation de la commande...
-                    </>
-                  ) : (
-                    "Passer la Commande"
-                  )}
+                  {isProcessing ? "Préparation..." : "Passer la Commande"}
                 </Button>
               </CardContent>
             </Card>

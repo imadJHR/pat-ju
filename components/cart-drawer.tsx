@@ -9,7 +9,6 @@ import { useCart } from "@/hooks/use-cart"
 import Link from "next/link"
 import Image from "next/image"
 
-// --- FIX 1: Define specific types for translations and CartItem ---
 type Language = "en" | "fr" | "ar"
 
 type Translatable = {
@@ -23,11 +22,7 @@ export interface CartItem {
   image?: string
   price: number
   quantity: number
-}
-// --- End of FIX 1 ---
-
-interface CartDrawerProps {
-  language: Language
+  unit: "kg" | "piece"
 }
 
 const translations = {
@@ -43,14 +38,17 @@ const translations = {
     remove: "Remove",
     quantity: "Quantity",
     free: "Free",
-    decreaseQuantity: "Decrease quantity by 0.1 kg",
-    increaseQuantity: "Increase quantity by 0.1 kg",
+    decreaseQuantity: "Decrease quantity",
+    increaseQuantity: "Increase quantity",
     removeItem: "Remove item",
     items: "items",
     item: "item",
     kg: "kg",
+    piece: "piece(s)",
+    perKg: "per kg",
+    perPiece: "per piece",
     totalWeight: "Total Weight",
-    // --- IMPROVEMENT: Add free shipping message to translations ---
+    totalPieces: "Total Pieces",
     freeShippingThreshold: "Add {amount} {currency} more for free shipping",
   },
   fr: {
@@ -65,13 +63,17 @@ const translations = {
     remove: "Supprimer",
     quantity: "Quantité",
     free: "Gratuit",
-    decreaseQuantity: "Diminuer la quantité de 0.1 kg",
-    increaseQuantity: "Augmenter la quantité de 0.1 kg",
+    decreaseQuantity: "Diminuer la quantité",
+    increaseQuantity: "Augmenter la quantité",
     removeItem: "Supprimer l'article",
     items: "articles",
     item: "article",
     kg: "kg",
+    piece: "pièce(s)",
+    perKg: "par kg",
+    perPiece: "la pièce",
     totalWeight: "Poids Total",
+    totalPieces: "Total Pièces",
     freeShippingThreshold: "Ajoutez {amount} {currency} de plus pour la livraison gratuite",
   },
   ar: {
@@ -86,18 +88,21 @@ const translations = {
     remove: "إزالة",
     quantity: "الكمية",
     free: "مجاني",
-    decreaseQuantity: "تقليل الكمية بمقدار ٠.١ كجم",
-    increaseQuantity: "زيادة الكمية بمقدار ٠.١ كجم",
+    decreaseQuantity: "تقليل الكمية",
+    increaseQuantity: "زيادة الكمية",
     removeItem: "إزالة العنصر",
     items: "عناصر",
     item: "عنصر",
     kg: "كجم",
+    piece: "قطع",
+    perKg: "للكجم",
+    perPiece: "للقطعة",
     totalWeight: "الوزن الإجمالي",
+    totalPieces: "مجموع القطع",
     freeShippingThreshold: "أضف {amount} {currency} أخرى للحصول على شحن مجاني",
   },
 }
 
-// Configuration des frais de port
 const SHIPPING_CONFIG = {
   fee: 30,
   freeThreshold: 500,
@@ -105,33 +110,30 @@ const SHIPPING_CONFIG = {
 } as const
 
 export function CartDrawer({ language }: CartDrawerProps) {
-  const { items, isOpen, closeCart, removeItem, updateQuantity, getItemCount, getSubtotal, getTotalWeight } = useCart()
-  
+  const { items, isOpen, closeCart, removeItem, updateQuantity, getItemCount, getSubtotal, getWeightTotal, getPieceTotal } = useCart()
+
   const t = translations[language]
   const isRTL = language === "ar"
 
-  // Validation des données
   const safeItems: CartItem[] = Array.isArray(items) ? items : []
   const itemCount = getItemCount?.() || 0
   const subtotal = getSubtotal?.() || 0
-  const totalWeight = getTotalWeight?.() || 0
-  
-  const shipping = subtotal > SHIPPING_CONFIG.freeThreshold ? 0 : SHIPPING_CONFIG.fee
+  const totalWeight = getWeightTotal?.() || 0
+  const totalPieces = getPieceTotal?.() || 0
+
+  const shipping = subtotal > 0 && subtotal < SHIPPING_CONFIG.freeThreshold ? SHIPPING_CONFIG.fee : 0
   const total = subtotal + shipping
 
-  // Formater les prix
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat(language === 'ar' ? 'ar-MA' : language === 'fr' ? 'fr-FR' : 'en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(price)
   }
-  
-  // --- FIX 2: Replace `any` with the specific `Translatable` type ---
+
   const getSafeTranslatedValue = (value: string | Translatable | undefined, fallback: string): string => {
     if (!value) return fallback
     if (typeof value === 'object' && value !== null) {
-      // Cast to Translatable, which can be indexed by `language`
       const translations = value as Translatable
       return translations[language] || translations.fr || translations.en || fallback
     }
@@ -140,21 +142,32 @@ export function CartDrawer({ language }: CartDrawerProps) {
 
   const getSafeProductName = (item: CartItem): string => getSafeTranslatedValue(item.name, "Product")
   const getSafeCategory = (item: CartItem): string => getSafeTranslatedValue(item.category, "")
-  // --- End of FIX 2 ---
 
-  const handleQuantityDecrease = (item: CartItem) => {
-    const newQuantity = parseFloat((item.quantity - 0.1).toFixed(2))
-    if (newQuantity <= 0) {
-      removeItem(item.id)
-    } else {
-      updateQuantity(item.id, newQuantity)
+  // 👇 CORRECTION FINALE : Une logique de mise à jour plus robuste
+  const handleQuantityChange = (item: CartItem, direction: 'increase' | 'decrease') => {
+    const isPiece = item.unit === 'piece';
+    const step = isPiece ? 1 : 0.1;
+
+    // Pour les pièces, on s'assure de travailler avec des entiers en arrondissant d'abord.
+    // Cela corrige les données incorrectes comme 0.5.
+    const currentQuantity = isPiece ? Math.round(item.quantity) : item.quantity;
+
+    let newQuantity = direction === 'increase'
+      ? currentQuantity + step
+      : currentQuantity - step;
+
+    if (isPiece && newQuantity < 1) {
+      removeItem(item.id);
+      return;
     }
+    if (!isPiece && newQuantity < 0.05) {
+      removeItem(item.id);
+      return;
+    }
+
+    updateQuantity(item.id, parseFloat(newQuantity.toFixed(2)));
   }
 
-  const handleQuantityIncrease = (item: CartItem) => {
-    const newQuantity = parseFloat((item.quantity + 0.1).toFixed(2))
-    updateQuantity(item.id, newQuantity)
-  }
 
   const getItemCountText = () => {
     if (itemCount === 1) return `1 ${t.item}`
@@ -175,13 +188,12 @@ export function CartDrawer({ language }: CartDrawerProps) {
         className={`w-full sm:max-w-lg bg-[#e6d7c3] ${isRTL ? "rtl" : "ltr"} flex flex-col`}
         aria-label={t.cart}
       >
-        {/* Header */}
         <SheetHeader className="px-6 pt-6 pb-4 border-b border-[#d4b05d]/20">
           <SheetTitle className="font-playfair text-2xl font-semibold text-[#d4b05d] flex items-center gap-3">
             <ShoppingCart className="h-6 w-6 text-[#d4b05d]" aria-hidden="true" />
             {t.cart}
             {itemCount > 0 && (
-              <Badge 
+              <Badge
                 className="bg-[#d4b05d] text-white ml-2"
                 aria-label={getItemCountText()}
               >
@@ -191,9 +203,7 @@ export function CartDrawer({ language }: CartDrawerProps) {
           </SheetTitle>
         </SheetHeader>
 
-        {/* Conditional Rendering: Show empty state or cart items */}
         {safeItems.length === 0 ? (
-          // Empty Cart State
           <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 text-center">
             <ShoppingCart className="h-20 w-20 text-[#d4b05d]/30 mb-6" aria-hidden="true" />
             <h3 className="font-playfair text-xl font-semibold text-black mb-2">{t.empty}</h3>
@@ -206,10 +216,8 @@ export function CartDrawer({ language }: CartDrawerProps) {
             </Button>
           </div>
         ) : (
-          // Cart with items
           <>
-            {/* Cart Items List */}
-            <div 
+            <div
               className="flex-1 overflow-y-auto px-4 py-6 space-y-4"
               aria-live="polite"
               aria-label={`${getItemCountText()} in cart`}
@@ -217,7 +225,7 @@ export function CartDrawer({ language }: CartDrawerProps) {
               {safeItems.map((item) => {
                 const productName = getSafeProductName(item)
                 const category = getSafeCategory(item)
-                
+
                 return (
                   <div
                     key={item.id}
@@ -238,20 +246,19 @@ export function CartDrawer({ language }: CartDrawerProps) {
                       {category && (
                         <p className="text-sm text-black/60">{category}</p>
                       )}
-                      
-                      {/* Price per kg and total for quantity */}
+
                       <div className="flex justify-between items-center mt-2">
                         <div className="text-sm text-black/70">
-                          {formatPrice(item.price)} / {t.kg}
+                          {formatPrice(item.price)} / {item.unit === 'piece' ? t.perPiece : t.kg}
                         </div>
                         <div className="font-bold text-[#d4b05d]">
                           {formatPrice(item.price * item.quantity)}
                         </div>
                       </div>
-                      
+
                       <div className="flex items-center justify-between mt-3">
                         <div className="flex items-center gap-3">
-                          <div 
+                          <div
                             className="flex items-center gap-2 border border-black/20 rounded-md px-2 py-1"
                             role="group"
                             aria-label={`${t.quantity} for ${productName}`}
@@ -259,22 +266,22 @@ export function CartDrawer({ language }: CartDrawerProps) {
                             <button
                               type="button"
                               className="p-1 text-black/60 hover:text-[#d4b05d] transition-colors focus:outline-none focus:ring-2 focus:ring-[#d4b05d] focus:ring-offset-1 rounded"
-                              onClick={() => handleQuantityDecrease(item)}
+                              onClick={() => handleQuantityChange(item, 'decrease')}
                               aria-label={t.decreaseQuantity}
-                              disabled={item.quantity <= 0.1}
                             >
                               <Minus className="h-4 w-4" aria-hidden="true" />
                             </button>
-                            <span 
+                            <span
                               className="w-12 text-center text-sm font-medium"
                               aria-live="polite"
                             >
-                              {item.quantity} {t.kg}
+                              {/* On affiche un nombre entier pour les pièces */}
+                              {item.unit === 'piece' ? Math.round(item.quantity) : item.quantity.toFixed(2)} {item.unit === 'kg' ? t.kg : ''}
                             </span>
                             <button
                               type="button"
                               className="p-1 text-black/60 hover:text-[#d4b05d] transition-colors focus:outline-none focus:ring-2 focus:ring-[#d4b05d] focus:ring-offset-1 rounded"
-                              onClick={() => handleQuantityIncrease(item)}
+                              onClick={() => handleQuantityChange(item, 'increase')}
                               aria-label={t.increaseQuantity}
                               disabled={item.quantity >= 10}
                             >
@@ -297,13 +304,21 @@ export function CartDrawer({ language }: CartDrawerProps) {
               })}
             </div>
 
-            {/* Cart Summary & Checkout */}
             <div className="p-6 pt-4 border-t border-black/10 bg-[#e6d7c3] space-y-4">
-              {/* Total Weight */}
-              <div className="flex justify-between text-lg font-medium text-black">
-                <span>{t.totalWeight}:</span>
-                <span>{totalWeight.toFixed(2)} {t.kg}</span>
-              </div>
+              {totalWeight > 0 && (
+                <div className="flex justify-between text-sm text-black">
+                  <span>{t.totalWeight}:</span>
+                  <span className="font-medium">{totalWeight.toFixed(2)} {t.kg}</span>
+                </div>
+              )}
+              {totalPieces > 0 && (
+                <div className="flex justify-between text-sm text-black">
+                  <span>{t.totalPieces}:</span>
+                  {/* On affiche un nombre entier pour le total des pièces */}
+                  <span className="font-medium">{Math.round(totalPieces)}</span>
+                </div>
+              )}
+              {(totalWeight > 0 || totalPieces > 0) && <Separator className="my-1 bg-black/10" />}
 
               <div className="space-y-3">
                 <div className="flex justify-between text-lg font-medium text-black">
@@ -320,8 +335,7 @@ export function CartDrawer({ language }: CartDrawerProps) {
                     )}
                   </span>
                 </div>
-                {subtotal < SHIPPING_CONFIG.freeThreshold && (
-                  // --- IMPROVEMENT: Use translation function for dynamic message ---
+                {subtotal > 0 && subtotal < SHIPPING_CONFIG.freeThreshold && (
                   <p className="text-sm text-black/60 text-center">
                     {getFreeShippingMessage()}
                   </p>
@@ -334,9 +348,9 @@ export function CartDrawer({ language }: CartDrawerProps) {
                   </span>
                 </div>
               </div>
-              
+
               <Link href="/checkout" onClick={closeCart} className="block w-full">
-                <Button 
+                <Button
                   className="w-full bg-[#d4b05d] hover:bg-[#b89943] text-white py-6 text-lg font-semibold rounded-lg transition-colors focus:ring-2 focus:ring-[#d4b05d] focus:ring-offset-2"
                   aria-label={`${t.checkout} - ${formatPrice(total)} ${SHIPPING_CONFIG.currency}`}
                 >
@@ -350,3 +364,4 @@ export function CartDrawer({ language }: CartDrawerProps) {
     </Sheet>
   )
 }
+
