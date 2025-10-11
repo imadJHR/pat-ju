@@ -25,6 +25,11 @@ export interface CartItem {
   unit: "kg" | "piece"
 }
 
+// ✅ CORRECTION: Define the props interface for the CartDrawer component
+interface CartDrawerProps {
+  language: Language
+}
+
 const translations = {
   en: {
     cart: "Shopping Cart",
@@ -149,7 +154,6 @@ export function CartDrawer({ language }: CartDrawerProps) {
 
     const currentQuantity = isPiece ? Math.round(item.quantity) : item.quantity;
 
-    // 👇 CORRECTION : Remplacement de 'let' par 'const' comme suggéré par l'erreur.
     const newQuantity = direction === 'increase'
       ? currentQuantity + step
       : currentQuantity - step;
@@ -165,7 +169,6 @@ export function CartDrawer({ language }: CartDrawerProps) {
 
     updateQuantity(item.id, parseFloat(newQuantity.toFixed(2)));
   }
-
 
   const getItemCountText = () => {
     if (itemCount === 1) return `1 ${t.item}`
@@ -360,4 +363,3 @@ export function CartDrawer({ language }: CartDrawerProps) {
     </Sheet>
   )
 }
-
