@@ -19,6 +19,7 @@ import Link from "next/link"
 import React from "react"
 import { useSearchParams } from "next/navigation";
 import type { Product } from "@/types/product"
+import type { Language } from "@/types" // Assuming you have a shared type
 
 // --- Constants ---
 const PRODUCTS_PER_PAGE = 12;
@@ -78,7 +79,7 @@ export default function ProductsClient() {
     const searchParams = useSearchParams();
 
     // --- State Management ---
-    const [language, setLanguage] = useState<"en" | "fr" | "ar">("fr");
+    const [language, setLanguage] = useState<Language>("fr");
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
     const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
     const [showFilters, setShowFilters] = useState(false);
@@ -106,7 +107,7 @@ export default function ProductsClient() {
     }, [searchParams]);
 
     useEffect(() => {
-        const savedLanguage = localStorage.getItem("language") as "en" | "fr" | "ar";
+        const savedLanguage = localStorage.getItem("language") as Language;
         if (savedLanguage) setLanguage(savedLanguage);
         
         const handleLanguageChange = (event: CustomEvent) => {
@@ -118,13 +119,11 @@ export default function ProductsClient() {
         return () => window.removeEventListener("languageChange", handleLanguageChange as EventListener);
     }, []);
     
-    // This effect runs once on component mount to load the saved page number.
     useEffect(() => {
         const savedPage = localStorage.getItem(LOCAL_STORAGE_PAGE_KEY);
         if (savedPage) {
             try {
                 const parsedPage = JSON.parse(savedPage);
-                // Ensure the parsed value is a valid number before setting state
                 if (typeof parsedPage === 'number') {
                     setCurrentPage(parsedPage);
                 }
@@ -132,14 +131,12 @@ export default function ProductsClient() {
                 console.error("Failed to parse saved page from localStorage", e);
             }
         }
-    }, []); // The empty dependency array [] ensures this runs only once.
+    }, []);
     
-    // This effect runs whenever 'currentPage' changes to save it to localStorage.
     useEffect(() => {
         localStorage.setItem(LOCAL_STORAGE_PAGE_KEY, JSON.stringify(currentPage));
     }, [currentPage]);
     
-    // This effect resets the page to 1 whenever any filter is changed.
     useEffect(() => {
         if (isInitialMount.current) {
             isInitialMount.current = false;
@@ -200,8 +197,20 @@ export default function ProductsClient() {
     // --- Handlers ---
     const handleAddToCart = useCallback((productId: string, quantityInKg?: number) => {
         const product = products.find((p) => p.id === productId);
-        if (product) addItem(product, quantityInKg);
-    }, [addItem]);
+        if (product) {
+            // ✅ CORRECTION APPLIED HERE
+            // Create a "flattened" product object with fields translated to the current language.
+            // This ensures the object passed to the cart matches the expected type.
+            const productForCart = {
+                ...product,
+                name: product.name[language],
+                description: product.description[language],
+                // Add any other multilingual fields your cart might use
+                category: product.category ? product.category[language] : undefined,
+            };
+            addItem(productForCart, quantityInKg);
+        }
+    }, [addItem, language]); // Added `language` to the dependency array
 
     const handleQuickView = useCallback((productId: string) => {
         setSelectedProductId(productId);
@@ -222,10 +231,10 @@ export default function ProductsClient() {
     }, []);
 
     const handlePageChange = (page: number) => {
-      if (page >= 1 && page <= totalPages) {
-        setCurrentPage(page);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+        if (page >= 1 && page <= totalPages) {
+            setCurrentPage(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     };
 
     return (
@@ -288,9 +297,9 @@ export default function ProductsClient() {
                                             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                                                 <SelectTrigger className="border-[#d4b05d] text-[#d4b05d] focus:ring-[#d4b05d]"><SelectValue /></SelectTrigger>
                                                 <SelectContent>
-                                                  {Object.entries(t.categories).map(([key, value]) => (
-                                                      <SelectItem key={key} value={key}>{value}</SelectItem>
-                                                  ))}
+                                                {Object.entries(t.categories).map(([key, value]) => (
+                                                    <SelectItem key={key} value={key}>{value}</SelectItem>
+                                                ))}
                                                 </SelectContent>
                                             </Select>
                                         </div>
@@ -375,19 +384,19 @@ export default function ProductsClient() {
                                     </div>
                                     
                                     {totalPages > 1 && (
-                                      <div className="flex justify-center items-center mt-12 space-x-2">
-                                          <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} aria-label={t.pagination.previous}>
-                                              <ChevronLeft className={`h-4 w-4 ${isRTL ? 'transform rotate-180' : ''}`} />
-                                          </Button>
-                                          {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNumber => (
-                                              <Button key={pageNumber} variant={currentPage === pageNumber ? 'default' : 'outline'} size="icon" onClick={() => handlePageChange(pageNumber)} className={currentPage === pageNumber ? 'bg-[#d4b05d] hover:bg-[#c8a14a] border-[#d4b05d]' : ''} aria-label={`${t.pagination.page} ${pageNumber}`} aria-current={currentPage === pageNumber ? 'page' : undefined}>
-                                                  {pageNumber}
-                                              </Button>
-                                          ))}
-                                          <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} aria-label={t.pagination.next}>
-                                              <ChevronRight className={`h-4 w-4 ${isRTL ? 'transform rotate-180' : ''}`} />
-                                          </Button>
-                                      </div>
+                                        <div className="flex justify-center items-center mt-12 space-x-2">
+                                            <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} aria-label={t.pagination.previous}>
+                                                <ChevronLeft className={`h-4 w-4 ${isRTL ? 'transform rotate-180' : ''}`} />
+                                            </Button>
+                                            {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNumber => (
+                                                <Button key={pageNumber} variant={currentPage === pageNumber ? 'default' : 'outline'} size="icon" onClick={() => handlePageChange(pageNumber)} className={currentPage === pageNumber ? 'bg-[#d4b05d] hover:bg-[#c8a14a] border-[#d4b05d]' : ''} aria-label={`${t.pagination.page} ${pageNumber}`} aria-current={currentPage === pageNumber ? 'page' : undefined}>
+                                                    {pageNumber}
+                                                </Button>
+                                            ))}
+                                            <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} aria-label={t.pagination.next}>
+                                                <ChevronRight className={`h-4 w-4 ${isRTL ? 'transform rotate-180' : ''}`} />
+                                            </Button>
+                                        </div>
                                     )}
                                 </>
                             ) : (
@@ -441,14 +450,14 @@ export default function ProductsClient() {
             />
 
             <style jsx>{`
-              @keyframes fade-in-up {
-                from { opacity: 0; transform: translateY(20px); }
-                to { opacity: 1; transform: translateY(0); }
-              }
-              .animate-fade-in-up {
-                animation: fade-in-up 0.5s ease-out forwards;
-                opacity: 0;
-              }
+                @keyframes fade-in-up {
+                    from { opacity: 0; transform: translateY(20px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                .animate-fade-in-up {
+                    animation: fade-in-up 0.5s ease-out forwards;
+                    opacity: 0;
+                }
             `}</style>
         </div>
     );
