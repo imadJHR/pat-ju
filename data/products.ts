@@ -376,7 +376,7 @@ export const products: Product[] = [
     images: [pat10.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -407,7 +407,7 @@ export const products: Product[] = [
     images: [pat11.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -438,7 +438,7 @@ export const products: Product[] = [
     images: [pat12.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -469,7 +469,7 @@ export const products: Product[] = [
     images: [pat13.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -500,7 +500,7 @@ export const products: Product[] = [
     images: [pat14.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -531,7 +531,7 @@ export const products: Product[] = [
     images: [pat15.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -562,7 +562,7 @@ export const products: Product[] = [
     images: [pat16.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -593,7 +593,7 @@ export const products: Product[] = [
     images: [pat17.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -624,7 +624,7 @@ export const products: Product[] = [
     images: [pat18.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -657,7 +657,7 @@ export const products: Product[] = [
     images: [pat19.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -1099,7 +1099,7 @@ export const products: Product[] = [
     images: [pat34.src],
     category: {
       en: "",
-      fr: "Douceurs Traditionnelles",
+      fr: "Beldi",
       ar: "",
     },
     ingredients: {
@@ -1211,7 +1211,7 @@ export const products: Product[] = [
   },
   {
     id: "38",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Gâteaux Américains Gerrero Rocher ",
@@ -1243,7 +1243,7 @@ export const products: Product[] = [
   },
   {
     id: "39",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Gâteaux Américains Forêt Noire",
@@ -1275,7 +1275,7 @@ export const products: Product[] = [
   },
   {
     id: "40",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Jazz",
@@ -1307,7 +1307,7 @@ export const products: Product[] = [
   },
   {
     id: "41",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Zigzag",
@@ -1339,7 +1339,7 @@ export const products: Product[] = [
   },
   {
     id: "42",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Mariage",
@@ -1371,7 +1371,7 @@ export const products: Product[] = [
   },
   {
     id: "43",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Trompe-l'œil Fraise",
@@ -1403,7 +1403,7 @@ export const products: Product[] = [
   },
   {
     id: "44",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Mille-feuille Caramel",
@@ -1435,7 +1435,7 @@ export const products: Product[] = [
   },
   {
     id: "45",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Mille-feuille Chocolat",
@@ -1467,7 +1467,7 @@ export const products: Product[] = [
   },
   {
     id: "46",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Mille-feuille Vanille",
@@ -1499,7 +1499,7 @@ export const products: Product[] = [
   },
   {
     id: "47",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Pain Aux chocolat",
@@ -1531,7 +1531,7 @@ export const products: Product[] = [
   },
   {
     id: "48",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Pain Suisse à l'amande",
@@ -1563,7 +1563,7 @@ export const products: Product[] = [
   },
   {
     id: "49",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Tarte Pomme",
@@ -1595,7 +1595,7 @@ export const products: Product[] = [
   },
   {
     id: "50",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Chamonix",
@@ -1627,7 +1627,7 @@ export const products: Product[] = [
   },
   {
     id: "51",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Macaron Praliné",
@@ -1659,7 +1659,7 @@ export const products: Product[] = [
   },
   {
     id: "52",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Exotique",
@@ -1691,7 +1691,7 @@ export const products: Product[] = [
   },
   {
     id: "53",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Mille-feuille Praliné",
@@ -1723,7 +1723,7 @@ export const products: Product[] = [
   },
   {
     id: "54",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "pain au fromage",
@@ -1755,7 +1755,7 @@ export const products: Product[] = [
   },
   {
     id: "55",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Croissant",
@@ -1787,7 +1787,7 @@ export const products: Product[] = [
   },
   {
     id: "56",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Pain Suisse chocolat",
@@ -1819,7 +1819,7 @@ export const products: Product[] = [
   },
   {
     id: "57",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Croissant Aux Amandes",
@@ -1851,7 +1851,7 @@ export const products: Product[] = [
   },
   {
     id: "58",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Pastilla Poulet",
@@ -1883,7 +1883,7 @@ export const products: Product[] = [
   },
   {
     id: "59",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Nems aux poulet",
@@ -1915,7 +1915,7 @@ export const products: Product[] = [
   },
   {
     id: "60",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "escargot",
@@ -1947,7 +1947,7 @@ export const products: Product[] = [
   },
   {
     id: "61",
-    unit:"piece",
+    unit: "piece",
     name: {
       en: "",
       fr: "Fourré ",
@@ -1979,6 +1979,7 @@ export const products: Product[] = [
   },
   {
     id: "62",
+    unit: "piece",
     name: {
       en: "",
       fr: "Chausson Aux pommes",
@@ -2010,6 +2011,7 @@ export const products: Product[] = [
   },
   {
     id: "63",
+    unit:"piece",
     name: {
       en: "",
       fr: "Pain Au Raisin ",
@@ -2041,6 +2043,7 @@ export const products: Product[] = [
   },
   {
     id: "64",
+    unit:"piece",
     name: {
       en: "",
       fr: " Mini Tartine Salée",
@@ -2072,6 +2075,7 @@ export const products: Product[] = [
   },
   {
     id: "65",
+    unit:"piece",
     name: {
       en: "",
       fr: "Pizza Viande hachée",
@@ -2103,6 +2107,8 @@ export const products: Product[] = [
   },
   {
     id: "66",
+    
+    unit:"piece",
     name: {
       en: "",
       fr: "Briwa Fruit Mère",
@@ -2134,6 +2140,7 @@ export const products: Product[] = [
   },
   {
     id: "67",
+    unit:"piece",
     name: {
       en: "",
       fr: "Moffin Chocolat",
@@ -2165,6 +2172,7 @@ export const products: Product[] = [
   },
   {
     id: "68",
+    unit:"piece",
     name: {
       en: "",
       fr: "Brownie ",
@@ -2196,6 +2204,7 @@ export const products: Product[] = [
   },
   {
     id: "69",
+    unit:"piece",
     name: {
       en: "",
       fr: "Brookies ",
@@ -2227,6 +2236,7 @@ export const products: Product[] = [
   },
   {
     id: "70",
+    unit:"piece",
     name: {
       en: "",
       fr: "Quiche Surimi",
@@ -2289,6 +2299,7 @@ export const products: Product[] = [
   },
   {
     id: "72",
+    unit:"piece",
     name: {
       en: "",
       fr: "Hot Dog",
@@ -2320,6 +2331,7 @@ export const products: Product[] = [
   },
   {
     id: "73",
+    unit:"piece",
     name: {
       en: "",
       fr: "Briwa Viande Hachée",
