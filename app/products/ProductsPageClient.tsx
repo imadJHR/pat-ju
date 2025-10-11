@@ -33,15 +33,24 @@ export default function ProductsPageClient() {
     window.dispatchEvent(new CustomEvent("languageChange", { detail: { language: newLanguage } }));
   };
 
-  // --- FIX: Pass the correct 'quantity' variable to addItem ---
-  const handleAddToCart = (productId: string, quantity = 1) => {
-    const product = products.find((p) => p.id === productId);
-    if (product) {
-      // Call addItem once with the correct quantity parameter
-      addItem(product, quantity);
-    }
-  };
+const handleAddToCart = (productId: string, quantity = 1) => {
+    const product = products.find((p) => p.id === productId);
+    if (product) {
+      // ✅ CORRECTION APPLIED HERE
+      // Create a new product object with its multilingual fields "flattened"
+      // into simple strings for the cart. This matches the type addItem expects.
+      const productForCart = {
+        ...product,
+        name: product.name[language],
+        description: product.description[language],
+        // Add any other translatable fields your cart might use
+        ingredients: product.ingredients[language],
+      };
 
+      // Pass the correctly formatted product to the cart
+      addItem(productForCart, quantity);
+    }
+  };
   const handleQuickView = (productId: string) => {
     setSelectedProductId(productId);
     setIsQuickViewOpen(true);
