@@ -4,17 +4,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-// Corrected: Import the 'Variants' type from framer-motion
 import { motion, Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import a1 from "../public/a1.jpg";
 import a2 from "../public/a2.jpg";
+import type { Language } from "@/types"; // Assuming you have a shared type definition
 
 interface HeroSectionProps {
-  language: "fr"; // Set to French only
+  // ✅ CORRECTION: Updated to accept all supported languages
+  language: Language;
 }
 
+// ✅ CORRECTION: Added translations for English and Arabic
 const translations = {
+  en: {
+    headline: "The Art of Moroccan Pastry",
+    tagline:
+      "Discover authentic flavors, prepared with love using traditional recipes passed down through generations.",
+    orderNow: "Discover Our Products",
+    discover: "Our Story",
+  },
   fr: {
     headline: "L'Art de la Pâtisserie Marocaine",
     tagline:
@@ -22,9 +31,15 @@ const translations = {
     orderNow: "Découvrir Nos Produits",
     discover: "Notre Histoire",
   },
+  ar: {
+    headline: "فن الحلويات المغربية",
+    tagline:
+      "اكتشفوا النكهات الأصيلة، المحضرة بحب وفقًا لوصفات تقليدية تنتقل من جيل إلى جيل.",
+    orderNow: "اكتشفوا منتجاتنا",
+    discover: "قصتنا",
+  },
 };
 
-// Corrected: Added the 'Variants' type to each animation object
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
@@ -146,8 +161,6 @@ export function HeroSection({ language }: HeroSectionProps) {
               placeholder="blur"
             />
           </motion.div>
-          {/* Corrected: Added the missing third image back */}
-         
         </div>
       </div>
     </section>

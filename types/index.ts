@@ -1,4 +1,5 @@
 // types/index.ts
+export type Language = "en" | "fr" | "ar";
 export interface Product {
   id: string;
   name: { [key: string]: string };
