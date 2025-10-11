@@ -23,6 +23,7 @@ export interface Product {
     fr: string[]
     ar: string[]
   }
+   unit?: 'kg' | 'piece';
   isNew?: boolean
   isBestseller?: boolean
   inStock: boolean
