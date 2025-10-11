@@ -76,6 +76,8 @@ import pat73 from "@/public/pat (73).jpg"
 export const products: Product[] = [
   {
     id: "1",
+    quantityStep: 0.5,
+    unit: "kg",
     name: {
       en: "",
       fr: "Gâteau Trianon ",
@@ -107,6 +109,8 @@ export const products: Product[] = [
   },
   {
     id: "2",
+    quantityStep: 0.5,
+    unit: "kg",
     name: {
       en: "",
       fr: "Royal chocolat",
@@ -138,6 +142,8 @@ export const products: Product[] = [
   },
   {
     id: "3",
+    quantityStep: 0.5,
+    unit: "kg",
     name: {
       en: "",
       fr: "Framboise pistache",
@@ -210,7 +216,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price:170,
+    price: 170,
     originalPrice: 0,
     images: [pat5.src],
     category: {
@@ -520,7 +526,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price:120,
+    price: 120,
     originalPrice: 0,
     images: [pat15.src],
     category: {
@@ -635,7 +641,7 @@ export const products: Product[] = [
   {
     id: "19",
     quantityStep: 0.5,
-    unit:"kg",
+    unit: "kg",
     name: {
       en: "",
       fr: "Chebakia Traditionnelle",
@@ -667,6 +673,7 @@ export const products: Product[] = [
   },
   {
     id: "20",
+    unit: "piece",
     name: {
       en: "",
       fr: "Tarte Aux Amandes",
@@ -674,7 +681,7 @@ export const products: Product[] = [
     },
     description: {
       en: "",
-      fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
+      fr: "Une pâtisserie classique avec une croûte sablée pur beurre, garnie d'une riche crème d'amandes et saupoudrée d'amandes effilées.",
       ar: "",
     },
     price: 15,
@@ -687,7 +694,7 @@ export const products: Product[] = [
     },
     ingredients: {
       en: [""],
-      fr: ["Farine", "Miel", "Graines de Sésame", "Eau de Fleur d'Oranger", "Cannelle"],
+      fr: ["Farine", "Beurre", "Sucre", "Poudre d'amandes", "Oeufs", "Amandes effilées"],
       ar: [""],
     },
     isNew: false,
@@ -730,6 +737,7 @@ export const products: Product[] = [
   },
   {
     id: "22",
+    unit: "piece",
     name: {
       en: "",
       fr: "Cake Dame",
@@ -823,6 +831,7 @@ export const products: Product[] = [
   },
   {
     id: "26",
+    unit: "piece",
     name: {
       en: "",
       fr: "Tarte Citron",
@@ -854,6 +863,7 @@ export const products: Product[] = [
   },
   {
     id: "27",
+    unit: "piece",
     name: {
       en: "",
       fr: "Tarte Pistache",
@@ -885,6 +895,7 @@ export const products: Product[] = [
   },
   {
     id: "28",
+    unit: "piece",
     name: {
       en: "",
       fr: "Tarte Aux Chocolat",
@@ -916,6 +927,7 @@ export const products: Product[] = [
   },
   {
     id: "29",
+    unit: "piece",
     name: {
       en: "",
       fr: "Trois chocolat",
@@ -1071,6 +1083,7 @@ export const products: Product[] = [
   },
   {
     id: "34",
+    unit: "piece",
     name: {
       en: "",
       fr: "Cheese Cake Framboise",
@@ -1102,6 +1115,7 @@ export const products: Product[] = [
   },
   {
     id: "35",
+    unit: "piece",
     name: {
       en: "",
       fr: "Carote Cake",
@@ -1133,6 +1147,7 @@ export const products: Product[] = [
   },
   {
     id: "36",
+    unit: "piece",
     name: {
       en: "",
       fr: "Gâteaux Américains Velvet Rouge",
@@ -1164,6 +1179,7 @@ export const products: Product[] = [
   },
   {
     id: "37",
+    unit: "piece",
     name: {
       en: "",
       fr: "Gâteaux Américains Kit kat",
@@ -1195,6 +1211,7 @@ export const products: Product[] = [
   },
   {
     id: "38",
+    unit:"piece",
     name: {
       en: "",
       fr: "Gâteaux Américains Gerrero Rocher ",
@@ -1226,6 +1243,7 @@ export const products: Product[] = [
   },
   {
     id: "39",
+    unit:"piece",
     name: {
       en: "",
       fr: "Gâteaux Américains Forêt Noire",
@@ -1257,6 +1275,7 @@ export const products: Product[] = [
   },
   {
     id: "40",
+    unit:"piece",
     name: {
       en: "",
       fr: "Jazz",
@@ -1288,6 +1307,7 @@ export const products: Product[] = [
   },
   {
     id: "41",
+    unit:"piece",
     name: {
       en: "",
       fr: "Zigzag",
@@ -1319,6 +1339,7 @@ export const products: Product[] = [
   },
   {
     id: "42",
+    unit:"piece",
     name: {
       en: "",
       fr: "Mariage",
@@ -1350,6 +1371,7 @@ export const products: Product[] = [
   },
   {
     id: "43",
+    unit:"piece",
     name: {
       en: "",
       fr: "Trompe-l'œil Fraise",
@@ -1381,6 +1403,7 @@ export const products: Product[] = [
   },
   {
     id: "44",
+    unit:"piece",
     name: {
       en: "",
       fr: "Mille-feuille Caramel",
@@ -1412,6 +1435,7 @@ export const products: Product[] = [
   },
   {
     id: "45",
+    unit:"piece",
     name: {
       en: "",
       fr: "Mille-feuille Chocolat",
@@ -1443,6 +1467,7 @@ export const products: Product[] = [
   },
   {
     id: "46",
+    unit:"piece",
     name: {
       en: "",
       fr: "Mille-feuille Vanille",
@@ -1474,6 +1499,7 @@ export const products: Product[] = [
   },
   {
     id: "47",
+    unit:"piece",
     name: {
       en: "",
       fr: "Pain Aux chocolat",
@@ -1505,6 +1531,7 @@ export const products: Product[] = [
   },
   {
     id: "48",
+    unit:"piece",
     name: {
       en: "",
       fr: "Pain Suisse à l'amande",
@@ -1536,6 +1563,7 @@ export const products: Product[] = [
   },
   {
     id: "49",
+    unit:"piece",
     name: {
       en: "",
       fr: "Tarte Pomme",
@@ -1567,6 +1595,7 @@ export const products: Product[] = [
   },
   {
     id: "50",
+    unit:"piece",
     name: {
       en: "",
       fr: "Chamonix",
@@ -1598,6 +1627,7 @@ export const products: Product[] = [
   },
   {
     id: "51",
+    unit:"piece",
     name: {
       en: "",
       fr: "Macaron Praliné",
@@ -1629,6 +1659,7 @@ export const products: Product[] = [
   },
   {
     id: "52",
+    unit:"piece",
     name: {
       en: "",
       fr: "Exotique",
@@ -1660,6 +1691,7 @@ export const products: Product[] = [
   },
   {
     id: "53",
+    unit:"piece",
     name: {
       en: "",
       fr: "Mille-feuille Praliné",
@@ -1691,6 +1723,7 @@ export const products: Product[] = [
   },
   {
     id: "54",
+    unit:"piece",
     name: {
       en: "",
       fr: "pain au fromage",
@@ -1722,6 +1755,7 @@ export const products: Product[] = [
   },
   {
     id: "55",
+    unit:"piece",
     name: {
       en: "",
       fr: "Croissant",
@@ -1753,6 +1787,7 @@ export const products: Product[] = [
   },
   {
     id: "56",
+    unit:"piece",
     name: {
       en: "",
       fr: "Pain Suisse chocolat",
@@ -1784,6 +1819,7 @@ export const products: Product[] = [
   },
   {
     id: "57",
+    unit:"piece",
     name: {
       en: "",
       fr: "Croissant Aux Amandes",
@@ -1815,6 +1851,7 @@ export const products: Product[] = [
   },
   {
     id: "58",
+    unit:"piece",
     name: {
       en: "",
       fr: "Pastilla Poulet",
@@ -1846,6 +1883,7 @@ export const products: Product[] = [
   },
   {
     id: "59",
+    unit:"piece",
     name: {
       en: "",
       fr: "Nems aux poulet",
@@ -1877,6 +1915,7 @@ export const products: Product[] = [
   },
   {
     id: "60",
+    unit:"piece",
     name: {
       en: "",
       fr: "escargot",
@@ -1908,6 +1947,7 @@ export const products: Product[] = [
   },
   {
     id: "61",
+    unit:"piece",
     name: {
       en: "",
       fr: "Fourré ",
