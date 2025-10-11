@@ -19,7 +19,7 @@ import Link from "next/link"
 import React from "react"
 import { useSearchParams } from "next/navigation";
 import type { Product } from "@/types/product"
-import type { Language } from "@/types" // Assuming you have a shared type
+import type { Language } from "@/types"
 
 // --- Constants ---
 const PRODUCTS_PER_PAGE = 12;
@@ -199,18 +199,20 @@ export default function ProductsClient() {
         const product = products.find((p) => p.id === productId);
         if (product) {
             // ✅ CORRECTION APPLIED HERE
-            // Create a "flattened" product object with fields translated to the current language.
-            // This ensures the object passed to the cart matches the expected type.
+            // The cart needs some fields flattened (name, description) but
+            // others to remain as Translatable objects (category).
             const productForCart = {
-                ...product,
+                ...product, // Copies the original category object correctly.
+                // Now, flatten only the properties that should be strings/arrays for the cart.
                 name: product.name[language],
                 description: product.description[language],
-                // Add any other multilingual fields your cart might use
-                category: product.category ? product.category[language] : undefined,
+                ingredients: product.ingredients[language],
             };
+            // The `category` property is not overwritten, so it remains a Translatable object,
+            // satisfying the type expected by the `addItem` function.
             addItem(productForCart, quantityInKg);
         }
-    }, [addItem, language]); // Added `language` to the dependency array
+    }, [addItem, language]);
 
     const handleQuickView = useCallback((productId: string) => {
         setSelectedProductId(productId);
