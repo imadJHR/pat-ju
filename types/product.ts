@@ -24,6 +24,7 @@ export interface Product {
     ar: string[]
   }
    unit?: 'kg' | 'piece';
+    quantityStep?: number;
   isNew?: boolean
   isBestseller?: boolean
   inStock: boolean
