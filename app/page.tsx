@@ -76,7 +76,6 @@ export default function HomePage() {
       <ProductShowcase language={language} onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
       <AboutSection language={language} />
       <TestimonialsSection language={language} />
-
       <QuickViewModal
         product={selectedProduct}
         isOpen={isQuickViewOpen}

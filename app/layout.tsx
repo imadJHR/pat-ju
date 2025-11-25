@@ -135,7 +135,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="fr"
       className={`${poppins.variable} ${greatVibes.variable} ${playfairDisplay.variable} antialiased`}
     >
       <body>

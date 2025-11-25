@@ -301,7 +301,7 @@ export const products: Product[] = [
     id: "8",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -332,7 +332,7 @@ export const products: Product[] = [
     id: "9",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -363,7 +363,7 @@ export const products: Product[] = [
     id: "10",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -394,7 +394,7 @@ export const products: Product[] = [
     id: "11",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -425,7 +425,7 @@ export const products: Product[] = [
     id: "12",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -456,7 +456,7 @@ export const products: Product[] = [
     id: "13",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -487,7 +487,7 @@ export const products: Product[] = [
     id: "14",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -518,7 +518,7 @@ export const products: Product[] = [
     id: "15",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -549,7 +549,7 @@ export const products: Product[] = [
     id: "16",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -580,7 +580,7 @@ export const products: Product[] = [
     id: "17",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -611,7 +611,7 @@ export const products: Product[] = [
     id: "18",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
@@ -644,7 +644,7 @@ export const products: Product[] = [
     unit: "kg",
     name: {
       en: "",
-      fr: "Chebakia Traditionnelle",
+      fr: "Gâteaux marocains",
       ar: "",
     },
     description: {
