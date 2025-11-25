@@ -30,24 +30,30 @@ const playfairDisplay = Playfair_Display({
   display: "swap",
 });
 
-// 3. ENHANCE the Metadata object for full SEO coverage
+// 3. ENHANCED Metadata (SEO optimized)
 export const metadata: Metadata = {
-  // Use a template for dynamic page titles
   title: {
     template: "%s | Pâtisserie Marocaine",
     default: "Pâtisserie Marocaine | Authentic Moroccan Pastries",
   },
   description:
     "Discover the finest authentic Moroccan pastries crafted with traditional recipes and premium ingredients. Order online with cash on delivery.",
-  // Keywords are largely ignored by Google but can be kept for other search engines.
-  keywords: ["Moroccan pastries", "pâtisserie marocaine", "traditional sweets", "baklava", "chebakia", "authentic desserts"],
+  keywords: [
+    "Moroccan pastries",
+    "pâtisserie marocaine",
+    "traditional sweets",
+    "baklava",
+    "chebakia",
+    "authentic desserts",
+    "Moroccan cakes",
+    "Moroccan bakery",
+  ],
   authors: [{ name: "Pâtisserie Marocaine", url: "https://www.lesjumeaux.ma" }],
   creator: "Pâtisserie Marocaine",
-  
-  // CORRECTED: The URL is now valid.
+  publisher: "Pâtisserie Marocaine",
+
   metadataBase: new URL("https://www.lesjumeaux.ma"),
 
-  // ADDED: Control over search engine crawlers.
   robots: {
     index: true,
     follow: true,
@@ -60,26 +66,23 @@ export const metadata: Metadata = {
     },
   },
 
-  // ADDED: Favicon and app icon configuration.
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon-16x16.png",
     apple: "/apple-touch-icon.png",
   },
-  
-  // ADDED: Path to the manifest file for PWA capabilities.
+
   manifest: "/site.webmanifest",
 
-  // ENHANCED: Open Graph for better social sharing on Facebook, LinkedIn, etc.
   openGraph: {
     title: "Pâtisserie Marocaine | Authentic Moroccan Pastries",
-    description: "Discover the finest authentic Moroccan pastries crafted with traditional recipes and premium ingredients.",
+    description:
+      "Discover the finest authentic Moroccan pastries crafted with traditional recipes and premium ingredients.",
     url: "https://www.lesjumeaux.ma",
     siteName: "Pâtisserie Marocaine",
-    // ADDED: A representative image is crucial for engagement.
     images: [
       {
-        url: "/og-image.png", // Must be an absolute URL, metadataBase handles this
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "A collection of authentic Moroccan pastries",
@@ -90,29 +93,39 @@ export const metadata: Metadata = {
     alternateLocale: ["fr_FR", "ar_MA"],
   },
 
-  // ADDED: Twitter Card for better sharing on Twitter.
   twitter: {
     card: "summary_large_image",
     title: "Pâtisserie Marocaine | Authentic Moroccan Pastries",
     description: "Discover the finest authentic Moroccan pastries, crafted with tradition.",
-    images: ["/og-image.png"], // Must be an absolute URL, metadataBase handles this
-    creator: "@YourTwitterHandle", // Optional: Add your Twitter handle
+    images: ["/og-image.png"],
+    creator: "@YourTwitterHandle",
+  },
+
+  // ✅ Additional SEO meta tags, including Google verification
+  other: {
+    "google-site-verification": "jBKfBDJBGbTvabo1H9e0ABvPm2Ix088d87xmeS7F1Yo",
+    "bingbot-verification": "ADD_YOUR_BING_CODE", // Optional
+    "revisit-after": "7 days",
+    "rating": "General",
+    "referrer": "origin-when-cross-origin",
+    "theme-color": "#ffffff",
+    "canonical": "https://www.lesjumeaux.ma",
+    "category": "Food",
   },
 };
 
-// 4. ADD Structured Data (JSON-LD) for Rich Snippets
+// 4. ADD Structured Data (JSON-LD)
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "Pâtisserie Marocaine",
-  "url": "https://www.lesjumeaux.ma",
-  "potentialAction": {
+  name: "Pâtisserie Marocaine",
+  url: "https://www.lesjumeaux.ma",
+  potentialAction: {
     "@type": "SearchAction",
-    "target": "https://www.lesjumeaux.ma/search?q={search_term_string}",
+    target: "https://www.lesjumeaux.ma/search?q={search_term_string}",
     "query-input": "required name=search_term_string",
   },
 };
-
 
 export default function RootLayout({
   children,
@@ -120,11 +133,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // 5. COMBINE all font variables for global access
-    <html lang="en" className={`${poppins.variable} ${greatVibes.variable} ${playfairDisplay.variable} antialiased`}>
-      {/* The <head> tag is automatically managed by Next.js using the Metadata object. No need to add it manually. */}
+    <html
+      lang="en"
+      className={`${poppins.variable} ${greatVibes.variable} ${playfairDisplay.variable} antialiased`}
+    >
       <body>
-        {/* ADDED: Inject JSON-LD structured data script */}
+        {/* Inject JSON-LD Structured Data */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
