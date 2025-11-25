@@ -123,7 +123,7 @@ export function ProductShowcase({ language, onAddToCart, onQuickView }: ProductS
         </div>
 
         {/* Product Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 mb-12">
           {displayedProducts.map((product, index) => (
             <div
               key={product.id}
