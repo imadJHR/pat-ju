@@ -1,5 +1,7 @@
 import type React from "react";
 import type { Metadata } from "next";
+import Script from "next/script"; // <== AJOUT ICI
+
 // 1. IMPORT all fonts from next/font/google
 import { Poppins, Great_Vibes, Playfair_Display } from "next/font/google";
 import "./globals.css";
@@ -101,10 +103,9 @@ export const metadata: Metadata = {
     creator: "@YourTwitterHandle",
   },
 
-  // ✅ Additional SEO meta tags, including Google verification
   other: {
     "google-site-verification": "jBKfBDJBGbTvabo1H9e0ABvPm2Ix088d87xmeS7F1Yo",
-    "bingbot-verification": "ADD_YOUR_BING_CODE", // Optional
+    "bingbot-verification": "ADD_YOUR_BING_CODE",
     "revisit-after": "7 days",
     "rating": "General",
     "referrer": "origin-when-cross-origin",
@@ -143,6 +144,23 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+
+        {/* ------------------------------------------------------ */}
+        {/* ✅ Google Analytics (Next.js way) */}
+        {/* ------------------------------------------------------ */}
+        <Script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=G-MY1ZY4KYZ0"
+        />
+        <Script id="google-analytics">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-MY1ZY4KYZ0');
+          `}
+        </Script>
+
         <NavigationWrapper />
         <main>{children}</main>
         <FooterWrapper />
