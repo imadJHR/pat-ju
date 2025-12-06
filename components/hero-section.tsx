@@ -8,37 +8,6 @@ import { motion, Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import a1 from "../public/a1.jpg";
 import a2 from "../public/a2.jpg";
-import type { Language } from "@/types"; // Assuming you have a shared type definition
-
-interface HeroSectionProps {
-  // ✅ CORRECTION: Updated to accept all supported languages
-  language: Language;
-}
-
-// ✅ CORRECTION: Added translations for English and Arabic
-const translations = {
-  en: {
-    headline: "The Art of Moroccan Pastry",
-    tagline:
-      "Discover authentic flavors, prepared with love using traditional recipes passed down through generations.",
-    orderNow: "Discover Our Products",
-    discover: "Our Story",
-  },
-  fr: {
-    headline: "L'Art de la Pâtisserie Marocaine",
-    tagline:
-      "Découvrez des saveurs authentiques, préparées avec amour selon des recettes traditionnelles transmises de génération en génération.",
-    orderNow: "Découvrir Nos Produits",
-    discover: "Notre Histoire",
-  },
-  ar: {
-    headline: "فن الحلويات المغربية",
-    tagline:
-      "اكتشفوا النكهات الأصيلة، المحضرة بحب وفقًا لوصفات تقليدية تنتقل من جيل إلى جيل.",
-    orderNow: "اكتشفوا منتجاتنا",
-    discover: "قصتنا",
-  },
-};
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -76,13 +45,12 @@ const imageVariants: Variants = {
   }),
 };
 
-export function HeroSection({ language }: HeroSectionProps) {
-  const t = translations[language];
-
+export function HeroSection() {
   return (
     <section id="home" className="min-h-screen w-full bg-background">
       <div className="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center min-h-screen px-4 sm:px-6 lg:px-8 py-20 lg:py-0">
-        {/* Left Side: Content */}
+        
+        {/* Left Side */}
         <motion.div
           className="flex flex-col justify-center text-center lg:text-left"
           variants={containerVariants}
@@ -93,14 +61,14 @@ export function HeroSection({ language }: HeroSectionProps) {
             className="font-great-vibes text-5xl sm:text-6xl md:text-7xl text-amber-500 mb-4"
             variants={itemVariants}
           >
-            {t.headline}
+            L'Art de la Pâtisserie Marocaine
           </motion.h1>
 
           <motion.p
             className="font-playfair text-lg sm:text-xl text-foreground/80 mb-8 max-w-lg mx-auto lg:mx-0"
             variants={itemVariants}
           >
-            {t.tagline}
+            Découvrez des saveurs authentiques, préparées avec amour selon des recettes traditionnelles transmises de génération en génération.
           </motion.p>
 
           <motion.div
@@ -112,23 +80,24 @@ export function HeroSection({ language }: HeroSectionProps) {
                 size="lg"
                 className="bg-amber-500 hover:bg-amber-500/90 text-primary-foreground px-8 py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 w-full sm:w-auto"
               >
-                {t.orderNow}
+                Découvrir Nos Produits
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
+
             <Link href="/about">
               <Button
                 variant="ghost"
                 size="lg"
                 className="text-amber-500 hover:text-amber-500/90 hover:bg-amber-500/10 px-8 py-3 text-lg font-semibold transition-colors duration-300 w-full sm:w-auto"
               >
-                {t.discover}
+                Notre Histoire
               </Button>
             </Link>
           </motion.div>
         </motion.div>
 
-        {/* Right Side: Image Grid */}
+        {/* Right Side Images */}
         <div className="relative h-[300px] sm:h-[450px] lg:h-[600px] w-full">
           <motion.div
             custom={1}
@@ -139,13 +108,14 @@ export function HeroSection({ language }: HeroSectionProps) {
           >
             <Image
               src={a1}
-              alt="Assortment of Moroccan Pastries"
+              alt="Assortiment de pâtisseries marocaines"
               fill
               className="object-cover"
               priority
               placeholder="blur"
             />
           </motion.div>
+
           <motion.div
             custom={2}
             variants={imageVariants}
@@ -155,7 +125,7 @@ export function HeroSection({ language }: HeroSectionProps) {
           >
             <Image
               src={a2}
-              alt="Close-up of Kaab el Ghazal"
+              alt="Gros plan sur Kaab el Ghazal"
               fill
               className="object-cover"
               placeholder="blur"

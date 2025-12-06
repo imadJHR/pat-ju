@@ -1,16 +1,16 @@
-import type React from "react";
 import type { Metadata } from "next";
-import Script from "next/script"; // <== AJOUT ICI
-
-// 1. IMPORT all fonts from next/font/google
-import { Poppins, Great_Vibes, Playfair_Display } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
+
+import { Poppins, Great_Vibes, Playfair_Display } from "next/font/google";
 
 import { NavigationWrapper } from "@/components/navigation-wrapper";
 import { FooterWrapper } from "@/components/footer-wrapper";
 import { BackToTopWrapper } from "@/components/back-to-top-wrapper";
 
-// 2. CONFIGURE all font objects
+// =======================
+// 1. Load Google Fonts
+// =======================
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
@@ -32,14 +32,20 @@ const playfairDisplay = Playfair_Display({
   display: "swap",
 });
 
-// 3. ENHANCED Metadata (SEO optimized)
+// =======================
+// 2. METADATA (SEO)
+// =======================
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.lesjumeaux.ma"),
+
   title: {
     template: "%s | Pâtisserie Marocaine",
     default: "Pâtisserie Marocaine | Authentic Moroccan Pastries",
   },
+
   description:
     "Discover the finest authentic Moroccan pastries crafted with traditional recipes and premium ingredients. Order online with cash on delivery.",
+
   keywords: [
     "Moroccan pastries",
     "pâtisserie marocaine",
@@ -50,11 +56,10 @@ export const metadata: Metadata = {
     "Moroccan cakes",
     "Moroccan bakery",
   ],
+
   authors: [{ name: "Pâtisserie Marocaine", url: "https://www.lesjumeaux.ma" }],
   creator: "Pâtisserie Marocaine",
   publisher: "Pâtisserie Marocaine",
-
-  metadataBase: new URL("https://www.lesjumeaux.ma"),
 
   robots: {
     index: true,
@@ -62,26 +67,46 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
 
+  // =======================
+  // 🔥 Correct ICONS
+  // =======================
   icons: {
     icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-touch-icon.png",
+    shortcut: "/favicon.ico",
+    apple: "/favicon.ico",
+    other: [
+      { rel: "icon", url: "/favicon.ico", sizes: "512x512" },
+      { rel: "icon", url: "/favicon.ico", sizes: "192x192" },
+    ],
   },
 
   manifest: "/site.webmanifest",
 
+  // =======================
+  // 🔥 Canonical URL (fix)
+  // =======================
+  alternates: {
+    canonical: "https://www.lesjumeaux.ma",
+  },
+
+  // =======================
+  // OpenGraph (Meta Facebook)
+  // =======================
   openGraph: {
     title: "Pâtisserie Marocaine | Authentic Moroccan Pastries",
     description:
-      "Discover the finest authentic Moroccan pastries crafted with traditional recipes and premium ingredients.",
+      "Discover the finest authentic Moroccan pastries crafted with premium ingredients.",
+    type: "website",
     url: "https://www.lesjumeaux.ma",
     siteName: "Pâtisserie Marocaine",
+    locale: "fr_FR",
+    alternateLocale: ["ar_MA", "en_US"],
     images: [
       {
         url: "/og-image.png",
@@ -90,32 +115,35 @@ export const metadata: Metadata = {
         alt: "A collection of authentic Moroccan pastries",
       },
     ],
-    type: "website",
-    locale: "en_US",
-    alternateLocale: ["fr_FR", "ar_MA"],
   },
 
+  // =======================
+  // Twitter Cards
+  // =======================
   twitter: {
     card: "summary_large_image",
     title: "Pâtisserie Marocaine | Authentic Moroccan Pastries",
-    description: "Discover the finest authentic Moroccan pastries, crafted with tradition.",
+    description:
+      "Discover the finest authentic Moroccan pastries, crafted with tradition.",
     images: ["/og-image.png"],
-    creator: "@YourTwitterHandle",
   },
 
+  // =======================
+  // Extra Meta Tags
+  // =======================
   other: {
     "google-site-verification": "jBKfBDJBGbTvabo1H9e0ABvPm2Ix088d87xmeS7F1Yo",
     "bingbot-verification": "ADD_YOUR_BING_CODE",
-    "revisit-after": "7 days",
-    "rating": "General",
-    "referrer": "origin-when-cross-origin",
     "theme-color": "#ffffff",
-    "canonical": "https://www.lesjumeaux.ma",
+    "rating": "General",
     "category": "Food",
+    "referrer": "origin-when-cross-origin",
   },
 };
 
-// 4. ADD Structured Data (JSON-LD)
+// =======================
+// 3. JSON-LD Structured Data
+// =======================
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -128,26 +156,28 @@ const jsonLd = {
   },
 };
 
+// =======================
+// 4. Root Layout Component
+// =======================
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
     <html
       lang="fr"
       className={`${poppins.variable} ${greatVibes.variable} ${playfairDisplay.variable} antialiased`}
     >
-      <body>
-        {/* Inject JSON-LD Structured Data */}
-        <script
+      <body suppressHydrationWarning>
+        {/* ========= STRUCTURED DATA ========= */}
+        <Script
+          id="json-ld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
 
-        {/* ------------------------------------------------------ */}
-        {/* ✅ Google Analytics (Next.js way) */}
-        {/* ------------------------------------------------------ */}
+        {/* ========= GOOGLE ANALYTICS ========= */}
         <Script
           async
           src="https://www.googletagmanager.com/gtag/js?id=G-MY1ZY4KYZ0"
@@ -155,12 +185,13 @@ export default function RootLayout({
         <Script id="google-analytics">
           {`
             window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
+            function gtag(){ dataLayer.push(arguments); }
             gtag('js', new Date());
             gtag('config', 'G-MY1ZY4KYZ0');
           `}
         </Script>
 
+        {/* ========= LAYOUT STRUCTURE ========= */}
         <NavigationWrapper />
         <main>{children}</main>
         <FooterWrapper />

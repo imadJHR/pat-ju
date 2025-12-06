@@ -8,11 +8,13 @@ const quickLinks = [
   { label: "À Propos", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
+  { label: "Gâteau Personnalisé", href: "/demande-gateau-personnalise" },
 ];
 
 export function Footer() {
   const contactInfo = {
-    phone: "+212 0668-121425",
+    phone: "+212 607062207",
+    phone2: "+212 522 581 023",
     email: "csaidoussaid@gmail.com",
     address: "Lot. Elfath 2 - N° 115 - Florida Sidi Maarouf, Casablanca, Morocco",
   };
@@ -45,14 +47,16 @@ export function Footer() {
               ))}
             </ul>
           </div>
-
-          {/* Informations de Contact */}
           <div>
             <h4 className="font-sans text-lg font-semibold mb-4 text-[#d0a84b]">Informations de Contact</h4>
             <div className="space-y-3">
               <a href={`tel:${contactInfo.phone.replace(/\s/g, '')}`} className="flex items-center gap-3 group">
                 <Phone className="h-4 w-4 text-[#d0a84b] flex-shrink-0" />
                 <span className="text-white/80 group-hover:text-[#d0a84b] transition-colors">{contactInfo.phone}</span>
+              </a>
+              <a href={`tel:${contactInfo.phone.replace(/\s/g, '')}`} className="flex items-center gap-3 group">
+                <Phone className="h-4 w-4 text-[#d0a84b] flex-shrink-0" />
+                <span className="text-white/80 group-hover:text-[#d0a84b] transition-colors">{contactInfo.phone2}</span>
               </a>
               <a href={`mailto:${contactInfo.email}`} className="flex items-center gap-3 group">
                 <Mail className="h-4 w-4 text-[#d0a84b] flex-shrink-0" />
@@ -64,8 +68,6 @@ export function Footer() {
               </div>
             </div>
           </div>
-
-          {/* Réseaux Sociaux & Newsletter */}
           <div>
             <h4 className="font-sans text-lg font-semibold mb-4 text-[#d0a84b]">Suivez-Nous</h4>
             <div className="flex gap-4 mb-6">

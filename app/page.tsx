@@ -72,15 +72,15 @@ export default function HomePage() {
 
   return (
     <>
-      <HeroSection language={language} />
-      <ProductShowcase language={language} onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
-      <AboutSection language={language} />
-      <TestimonialsSection language={language} />
+      <HeroSection  />
+      <ProductShowcase onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
+      <AboutSection />
+      <TestimonialsSection  />
       <QuickViewModal
         product={selectedProduct}
         isOpen={isQuickViewOpen}
         onClose={handleCloseModal}
-        language={language}
+      
         onAddToCart={handleAddToCart}
       />
     </>

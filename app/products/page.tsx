@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import ProductsClient from "./ProductsClient"
-import { Suspense } from 'react';
+import { Suspense } from 'react'
 
 export const metadata: Metadata = {
   title: "Pâtisseries Les Jumeaux Casablanca | Produits Marocains Traditionnels",
@@ -8,13 +8,13 @@ export const metadata: Metadata = {
     "Découvrez la collection exclusive de Pâtisseries Les Jumeaux à Casablanca : Chebakia, cornes de gazelle, baklava, makroudh et autres gâteaux marocains traditionnels. Livraison rapide partout au Maroc.",
   keywords:
     "pâtisseries marocaines, pâtisseries Casablanca, Chebakia, cornes de gazelle, baklava, makroudh, gâteaux marocains, gâteaux traditionnels, pâtisserie marocaine en ligne, livraison pâtisseries Maroc",
+
   openGraph: {
     title: "Pâtisseries Les Jumeaux | Pâtisseries Marocaines Authentiques",
     description:
-      "Savourez l'authenticité des pâtisseries marocaines avec Les Jumeaux à Casablanca. Chebakia, cornes de gazelle, baklava et bien plus. Livraison au Maroc.",
+      "Savourez l'authenticité des pâtisseries marocaines avec Les Jumeaux à Casablanca : Chebakia, cornes de gazelle, baklava et bien plus.",
     type: "website",
     locale: "fr_MA",
-    alternateLocale: ["ar_MA", "en_US"],
     url: "https://lesjumeaux.ma/products",
     siteName: "Pâtisseries Les Jumeaux",
     images: [
@@ -26,26 +26,26 @@ export const metadata: Metadata = {
       },
     ],
   },
+
   twitter: {
     card: "summary_large_image",
     title: "Pâtisseries Les Jumeaux | Produits Marocains Authentiques",
     description:
-      "Découvrez les meilleures pâtisseries marocaines à Casablanca : Chebakia, cornes de gazelle, baklava, makroudh et plus. Livraison partout au Maroc.",
+      "Découvrez les meilleures pâtisseries marocaines à Casablanca : Chebakia, cornes de gazelle, baklava, makroudh et plus.",
     images: ["https://lesjumeaux.ma/images/twitter-card.jpg"],
   },
+
   alternates: {
     canonical: "https://lesjumeaux.ma/products",
     languages: {
-      fr: "/fr/products",
-      ar: "/ar/products",
-      en: "/en/products",
+      fr: "/products",
     },
   },
 }
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>Chargement...</div>}>
       <ProductsClient />
     </Suspense>
   )
