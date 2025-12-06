@@ -61,7 +61,7 @@ export function HeroSection() {
             className="font-great-vibes text-5xl sm:text-6xl md:text-7xl text-amber-500 mb-4"
             variants={itemVariants}
           >
-            L'Art de la Pâtisserie Marocaine
+            L&apos;Art de la Pâtisserie Marocaine
           </motion.h1>
 
           <motion.p
