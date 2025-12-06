@@ -133,7 +133,7 @@ export default function ProductsClient() {
 
   // --- Filtering + Sorting ---
   const filteredAndSortedProducts = useMemo(() => {
-    let filtered = products.filter((product) => {
+    const filtered = products.filter((product) => {
       if (searchQuery) {
         const s = searchQuery.toLowerCase()
         const match =
@@ -157,7 +157,7 @@ export default function ProductsClient() {
       return true
     })
 
-    let sorted = [...filtered]
+    const sorted = [...filtered]
     switch (sortBy) {
       case "priceLowHigh":
         sorted.sort((a, b) => a.price - b.price)

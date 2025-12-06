@@ -71,7 +71,7 @@ export default function CheckoutPage() {
               <div className="flex items-start gap-3">
                 <ArrowLeft className="h-5 w-5 text-[#d4b05d] mt-0.5" />
                 <p className="text-sm font-medium text-[#d4b05d]">
-                  Rappel : Le paiement s’effectue à la livraison (Paiement à la Livraison).
+                  Rappel : Le paiement s&apos;effectue à la livraison (Paiement à la Livraison).
                 </p>
               </div>
 
@@ -80,7 +80,7 @@ export default function CheckoutPage() {
             <div className="space-y-3">
               <Link href="/">
                 <Button className="w-full bg-[#d4b05d] hover:bg-[#b89943] text-white py-6 text-lg font-medium rounded-lg transition-colors">
-                  Retour à l'Accueil
+                  Retour à l&apos;Accueil
                 </Button>
               </Link>
 
@@ -119,7 +119,7 @@ export default function CheckoutPage() {
               Ajoutez des articles à votre panier avant de procéder au paiement.
             </p>
 
-            <Link href="/#products">
+            <Link href="/products">
               <Button className="bg-[#d4b05d] hover:bg-[#b89943] text-white py-6 text-lg font-medium rounded-lg transition-colors">
                 Voir les Produits
               </Button>

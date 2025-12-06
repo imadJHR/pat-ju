@@ -61,7 +61,7 @@ export function TestimonialsSection() {
             Ce Que Disent Nos Clients
           </h2>
           <p className="font-playfair text-lg md:text-xl text-white/90 max-w-2xl mx-auto">
-            Témoignages d'amateurs de pâtisseries du monde entier
+            Témoignages d&apos;amateurs de pâtisseries du monde entier
           </p>
         </div>
 

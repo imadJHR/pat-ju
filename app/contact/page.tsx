@@ -275,7 +275,7 @@ export default function ContactPage() {
             <Card className="shadow-lg border-stone-200">
               <CardHeader>
                 <CardTitle className="font-playfair text-2xl flex items-center gap-3">
-                  <Clock className="h-6 w-6 text-[#d4b05d]" /> Heures d'Ouverture
+                  <Clock className="h-6 w-6 text-[#d4b05d]" /> Heures d&apos;Ouverture
                 </CardTitle>
               </CardHeader>
 

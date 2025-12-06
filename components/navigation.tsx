@@ -128,9 +128,8 @@ export function Navigation() {
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div
-            className={`flex items-center justify-between transition-all ${
-              isScrolled ? "h-14" : "h-20"
-            }`}
+            className={`flex items-center justify-between transition-all ${isScrolled ? "h-14" : "h-20"
+              }`}
           >
             {/* LOGO */}
             <Link href="/" className="flex-shrink-0">
@@ -235,15 +234,13 @@ function DesktopLink({
   return (
     <Link
       href={href}
-      className={`relative text-sm font-medium group ${
-        active ? "text-amber-500" : "text-foreground"
-      }`}
+      className={`relative text-sm font-medium group ${active ? "text-amber-500" : "text-foreground"
+        }`}
     >
       {label}
       <span
-        className={`absolute -bottom-1 left-0 h-0.5 bg-amber-500 w-full scale-x-0 group-hover:scale-x-100 transition-transform ${
-          active ? "scale-x-100" : ""
-        }`}
+        className={`absolute -bottom-1 left-0 h-0.5 bg-amber-500 w-full scale-x-0 group-hover:scale-x-100 transition-transform ${active ? "scale-x-100" : ""
+          }`}
       ></span>
     </Link>
   );
@@ -258,7 +255,7 @@ function ProductDropdown({
   pathname,
 }: {
   item: NavItem;
-  t: any;
+  t: Record<TranslationKeys, string>;
   pathname: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -271,9 +268,8 @@ function ProductDropdown({
     >
       <Link
         href={item.href}
-        className={`text-sm font-medium flex items-center gap-1 ${
-          pathname.startsWith(item.href) ? "text-amber-500" : "text-foreground"
-        }`}
+        className={`text-sm font-medium flex items-center gap-1 ${pathname.startsWith(item.href) ? "text-amber-500" : "text-foreground"
+          }`}
       >
         {t[item.key]}
         <ChevronDown
@@ -382,17 +378,15 @@ function MobileNav({
                   <div key={item.key}>
                     <button
                       onClick={() => setOpenProducts(!openProducts)}
-                      className={`flex w-full justify-between items-center px-3 py-3 rounded-md text-left text-lg ${
-                        pathname.startsWith(item.href)
+                      className={`flex w-full justify-between items-center px-3 py-3 rounded-md text-left text-lg ${pathname.startsWith(item.href)
                           ? "bg-muted text-amber-500"
                           : "hover:bg-muted"
-                      }`}
+                        }`}
                     >
                       {t[item.key]}
                       <ChevronDown
-                        className={`h-5 w-5 transition-transform ${
-                          openProducts ? "rotate-180" : ""
-                        }`}
+                        className={`h-5 w-5 transition-transform ${openProducts ? "rotate-180" : ""
+                          }`}
                       />
                     </button>
 
@@ -452,9 +446,8 @@ function MobileLink({
     <Link
       href={href}
       onClick={onClick}
-      className={`block px-3 py-3 rounded-md text-lg transition ${
-        active ? "bg-muted text-amber-600" : "hover:bg-muted"
-      }`}
+      className={`block px-3 py-3 rounded-md text-lg transition ${active ? "bg-muted text-amber-600" : "hover:bg-muted"
+        }`}
     >
       {children}
     </Link>
@@ -467,6 +460,20 @@ function MobileLink({
 function NavActions({ language }: { language: "fr" }) {
   const { openCart, getItemCount } = useCart();
   const t = translations[language];
+  const [itemCount, setItemCount] = useState(0);
+  const [isClient, setIsClient] = useState(false);
+
+  // Set isClient to true only on the client side
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  // Update item count only on the client side
+  useEffect(() => {
+    if (isClient) {
+      setItemCount(getItemCount());
+    }
+  }, [getItemCount, isClient]);
 
   return (
     <>
@@ -477,7 +484,7 @@ function NavActions({ language }: { language: "fr" }) {
       >
         <ShoppingCart className="h-5 w-5" />
         <AnimatePresence>
-          {getItemCount() > 0 && (
+          {isClient && itemCount > 0 && (
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
@@ -485,7 +492,7 @@ function NavActions({ language }: { language: "fr" }) {
               className="absolute -top-1 -right-1"
             >
               <Badge className="h-5 w-5 p-0 flex items-center justify-center text-xs rounded-full bg-red-600 text-white">
-                {getItemCount()}
+                {itemCount}
               </Badge>
             </motion.div>
           )}
