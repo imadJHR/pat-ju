@@ -27,9 +27,19 @@ interface BlogPostClientProps {
 export default function BlogPostClient({ post }: BlogPostClientProps) {
   const [isBookmarked, setIsBookmarked] = useState(false);
 
+  // Récupérer le titre en français
+  const postTitle = typeof post.title === 'string' 
+    ? post.title 
+    : post.title?.fr || "Article sans titre";
+
+  // Récupérer l'extrait en français
+  const postExcerpt = typeof post.excerpt === 'string'
+    ? post.excerpt
+    : post.excerpt?.fr || "";
+
   const handleShare = (platform: string) => {
     const url = encodeURIComponent(window.location.href);
-    const title = encodeURIComponent(post.title);
+    const title = encodeURIComponent(postTitle);
 
     let shareUrl = "";
     switch (platform) {
@@ -42,6 +52,8 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
       case "linkedin":
         shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
         break;
+      default:
+        return;
     }
     window.open(shareUrl, "_blank", "width=600,height=400");
   };
@@ -96,7 +108,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             </Badge>
 
             <h1 className="font-great-vibes text-4xl sm:text-5xl md:text-6xl text-[#d4b05d] mb-6 leading-tight">
-              {post.title}
+              {postTitle}
             </h1>
 
             <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-6">
@@ -114,21 +126,24 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             </div>
 
             {/* Excerpt */}
-            <div className="border-l-4 border-[#d4b05d] pl-4">
-              <p className="font-playfair text-lg sm:text-xl text-muted-foreground italic">
-                {post.excerpt}
-              </p>
-            </div>
+            {postExcerpt && (
+              <div className="border-l-4 border-[#d4b05d] pl-4">
+                <p className="font-playfair text-lg sm:text-xl text-muted-foreground italic">
+                  {postExcerpt}
+                </p>
+              </div>
+            )}
           </header>
 
           {/* Featured Image */}
           <div className="relative mb-10 h-64 sm:h-80 md:h-[28rem] rounded-xl overflow-hidden shadow-lg">
             <Image
               src={post.image}
-              alt={post.title}
+              alt={postTitle}
               fill
               className="object-cover"
               priority
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 75vw, 66vw"
             />
           </div>
 
@@ -143,17 +158,19 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
           />
 
           {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-10">
-            {post.tags.map((tag) => (
-              <Badge
-                key={tag}
-                variant="secondary"
-                className="bg-[#e6d7c3] text-[#d4b05d] text-xs hover:bg-[#d4b05d] hover:text-white transition cursor-pointer"
-              >
-                #{tag}
-              </Badge>
-            ))}
-          </div>
+          {post.tags && post.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-10">
+              {post.tags.map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className="bg-[#e6d7c3] text-[#d4b05d] text-xs hover:bg-[#d4b05d] hover:text-white transition cursor-pointer"
+                >
+                  #{tag}
+                </Badge>
+              ))}
+            </div>
+          )}
 
           {/* Share Section */}
           <Card className="mb-10 bg-gradient-to-r from-[#f8f2e6] to-[#e6d7c3] border-none shadow-md">
@@ -203,6 +220,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
                   alt={post.author}
                   fill
                   className="object-cover"
+                  sizes="80px"
                 />
               </div>
 
