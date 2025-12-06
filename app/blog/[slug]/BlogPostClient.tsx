@@ -154,7 +154,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
               prose-a:text-[#d4b05d] prose-a:underline hover:prose-a:no-underline
               prose-blockquote:border-l-[#d4b05d] prose-blockquote:bg-muted/50 prose-blockquote:px-4 prose-blockquote:rounded-r
               prose-li:marker:text-[#d4b05d]"
-            dangerouslySetInnerHTML={{ __html: post.content }}
+            
           />
 
           {/* Tags */}
