@@ -4,18 +4,19 @@ import { getBlogPostBySlug } from "@/data/blog-posts"
 import BlogPostClient from "./BlogPostClient"
 
 interface BlogPostPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 /* --------------------------------------------
    MÉTADONNÉES SEO – VERSION FR-ONLY
 --------------------------------------------- */
 export async function generateMetadata(
-  { params }: BlogPostPageProps
+  props: BlogPostPageProps
 ): Promise<Metadata> {
   
+  const params = await props.params
   const post = getBlogPostBySlug(params.slug)
 
   if (!post) {
@@ -54,7 +55,8 @@ export async function generateMetadata(
 /* --------------------------------------------
    PAGE ARTICLE DU BLOG – VERSION FR-ONLY
 --------------------------------------------- */
-export default function BlogPostPage({ params }: BlogPostPageProps) {
+export default async function BlogPostPage(props: BlogPostPageProps) {
+  const params = await props.params
   const post = getBlogPostBySlug(params.slug)
 
   if (!post) {
