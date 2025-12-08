@@ -114,22 +114,27 @@ export function Navigation() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Disable scroll when menu is open
+  // Disable scroll when menu is open — FIXED CLEANUP FUNCTION
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? "hidden" : "auto";
-    return () => (document.body.style.overflow = "auto");
+
+    return () => {
+      document.body.style.overflow = "auto"; // FIX: returns void
+    };
   }, [isMobileMenuOpen]);
 
   return (
     <>
       <header
-        className={`sticky top-0 z-50 w-full transition-all duration-300 border-b 
-          ${isScrolled ? "bg-background/70 backdrop-blur-xl shadow-md" : "bg-background/95"}`}
+        className={`sticky top-0 z-50 w-full transition-all duration-300 border-b ${
+          isScrolled ? "bg-background/70 backdrop-blur-xl shadow-md" : "bg-background/95"
+        }`}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div
-            className={`flex items-center justify-between transition-all ${isScrolled ? "h-14" : "h-20"
-              }`}
+            className={`flex items-center justify-between transition-all ${
+              isScrolled ? "h-14" : "h-20"
+            }`}
           >
             {/* LOGO */}
             <Link href="/" className="flex-shrink-0">
@@ -144,10 +149,7 @@ export function Navigation() {
             {/* ACTION BUTTONS */}
             <div className="flex items-center gap-1">
               <NavActions language={language} />
-              <button
-                className="md:hidden p-2"
-                onClick={() => setIsMobileMenuOpen(true)}
-              >
+              <button className="md:hidden p-2" onClick={() => setIsMobileMenuOpen(true)}>
                 <Menu className="h-7 w-7" />
               </button>
             </div>
@@ -209,19 +211,13 @@ function DesktopNav({
             active={pathname === item.href}
           />
         ) : (
-          <ProductDropdown
-            key={item.key}
-            item={item}
-            t={t}
-            pathname={pathname}
-          />
+          <ProductDropdown key={item.key} item={item} t={t} pathname={pathname} />
         )
       )}
     </nav>
   );
 }
 
-/* SMALL DESKTOP LINK COMPONENT FOR CLEANER CODE */
 function DesktopLink({
   label,
   href,
@@ -234,13 +230,15 @@ function DesktopLink({
   return (
     <Link
       href={href}
-      className={`relative text-sm font-medium group ${active ? "text-amber-500" : "text-foreground"
-        }`}
+      className={`relative text-sm font-medium group ${
+        active ? "text-amber-500" : "text-foreground"
+      }`}
     >
       {label}
       <span
-        className={`absolute -bottom-1 left-0 h-0.5 bg-amber-500 w-full scale-x-0 group-hover:scale-x-100 transition-transform ${active ? "scale-x-100" : ""
-          }`}
+        className={`absolute -bottom-1 left-0 h-0.5 bg-amber-500 w-full scale-x-0 group-hover:scale-x-100 transition-transform ${
+          active ? "scale-x-100" : ""
+        }`}
       ></span>
     </Link>
   );
@@ -268,13 +266,12 @@ function ProductDropdown({
     >
       <Link
         href={item.href}
-        className={`text-sm font-medium flex items-center gap-1 ${pathname.startsWith(item.href) ? "text-amber-500" : "text-foreground"
-          }`}
+        className={`text-sm font-medium flex items-center gap-1 ${
+          pathname.startsWith(item.href) ? "text-amber-500" : "text-foreground"
+        }`}
       >
         {t[item.key]}
-        <ChevronDown
-          className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
-        />
+        <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </Link>
 
       <AnimatePresence>
@@ -378,15 +375,17 @@ function MobileNav({
                   <div key={item.key}>
                     <button
                       onClick={() => setOpenProducts(!openProducts)}
-                      className={`flex w-full justify-between items-center px-3 py-3 rounded-md text-left text-lg ${pathname.startsWith(item.href)
+                      className={`flex w-full justify-between items-center px-3 py-3 rounded-md text-left text-lg ${
+                        pathname.startsWith(item.href)
                           ? "bg-muted text-amber-500"
                           : "hover:bg-muted"
-                        }`}
+                      }`}
                     >
                       {t[item.key]}
                       <ChevronDown
-                        className={`h-5 w-5 transition-transform ${openProducts ? "rotate-180" : ""
-                          }`}
+                        className={`h-5 w-5 transition-transform ${
+                          openProducts ? "rotate-180" : ""
+                        }`}
                       />
                     </button>
 
@@ -430,7 +429,6 @@ function MobileNav({
   );
 }
 
-/* SMALL MOBILE LINK COMPONENT */
 function MobileLink({
   href,
   children,
@@ -446,8 +444,9 @@ function MobileLink({
     <Link
       href={href}
       onClick={onClick}
-      className={`block px-3 py-3 rounded-md text-lg transition ${active ? "bg-muted text-amber-600" : "hover:bg-muted"
-        }`}
+      className={`block px-3 py-3 rounded-md text-lg transition ${
+        active ? "bg-muted text-amber-600" : "hover:bg-muted"
+      }`}
     >
       {children}
     </Link>
@@ -463,12 +462,11 @@ function NavActions({ language }: { language: "fr" }) {
   const [itemCount, setItemCount] = useState(0);
   const [isClient, setIsClient] = useState(false);
 
-  // Set isClient to true only on the client side
+  // Ensure rendering only on client
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  // Update item count only on the client side
   useEffect(() => {
     if (isClient) {
       setItemCount(getItemCount());
@@ -483,6 +481,7 @@ function NavActions({ language }: { language: "fr" }) {
         className="relative p-2 rounded-full hover:bg-muted transition"
       >
         <ShoppingCart className="h-5 w-5" />
+
         <AnimatePresence>
           {isClient && itemCount > 0 && (
             <motion.div
