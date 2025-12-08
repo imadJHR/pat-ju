@@ -31,7 +31,10 @@ const categoriesFR = {
   viennoiserie: "Viennoiserie",
   beldi: "Beldi",
   sale: "Salé",
-}
+} as const
+
+// TYPE for valid keys
+type CategoryKey = keyof typeof categoriesFR
 
 // --- Textes FR ---
 const t = {
@@ -80,8 +83,8 @@ export default function ProductsClient() {
 
   const [showFilters, setShowFilters] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState("all")
-  const [priceRange, setPriceRange] = useState([0, 500])
+  const [selectedCategory, setSelectedCategory] = useState<CategoryKey>("all") // FIXED
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 500])
   const [showInStock, setShowInStock] = useState(false)
   const [showOutOfStock, setShowOutOfStock] = useState(false)
   const [showNew, setShowNew] = useState(false)
@@ -95,9 +98,11 @@ export default function ProductsClient() {
 
   // --- Category from URL ---
   useEffect(() => {
-    const categoryFromUrl = searchParams.get("category")
-    const validCats = Object.keys(categoriesFR)
-    if (categoryFromUrl && validCats.includes(categoryFromUrl)) setSelectedCategory(categoryFromUrl)
+    const param = searchParams.get("category") as CategoryKey | null
+
+    if (param && param in categoriesFR) {
+      setSelectedCategory(param)
+    }
   }, [searchParams])
 
   // --- Page Persistence ---
@@ -115,7 +120,7 @@ export default function ProductsClient() {
     localStorage.setItem(LOCAL_STORAGE_PAGE_KEY, JSON.stringify(currentPage))
   }, [currentPage])
 
-  // Reset page when filters change
+  // Reset page on filter change
   useEffect(() => {
     if (isInitialMount.current) isInitialMount.current = false
     else setCurrentPage(1)
@@ -134,6 +139,7 @@ export default function ProductsClient() {
   // --- Filtering + Sorting ---
   const filteredAndSortedProducts = useMemo(() => {
     const filtered = products.filter((product) => {
+      // Search
       if (searchQuery) {
         const s = searchQuery.toLowerCase()
         const match =
@@ -143,6 +149,7 @@ export default function ProductsClient() {
         if (!match) return false
       }
 
+      // FIXED CATEGORY FILTER
       if (selectedCategory !== "all") {
         if (product.category.fr !== categoriesFR[selectedCategory]) return false
       }
@@ -245,7 +252,7 @@ export default function ProductsClient() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Breadcrumb */}
+      {/* BREADCRUMB */}
       <div className="container mx-auto px-4 pt-20 md:pt-24 pb-8">
         <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-8">
           <Link href="/" className="hover:text-[#d4b05d]">Accueil</Link>
@@ -254,7 +261,7 @@ export default function ProductsClient() {
         </nav>
       </div>
 
-      {/* Header */}
+      {/* HEADER */}
       <section className="container mx-auto px-4 pb-12">
         <div className="text-center max-w-4xl mx-auto">
           <h1 className="font-great-vibes text-6xl text-[#d4b05d]">{t.title}</h1>
@@ -264,11 +271,11 @@ export default function ProductsClient() {
         </div>
       </section>
 
-      {/* Filters + Products */}
+      {/* MAIN SECTION */}
       <section className="py-12 bg-white">
         <div className="container mx-auto px-4 flex flex-col lg:flex-row gap-12">
 
-          {/* --- Sidebar Filters --- */}
+          {/* FILTERS SIDEBAR */}
           <aside className="lg:w-1/4">
             {/* Mobile toggle */}
             <div className="lg:hidden mb-4">
@@ -319,13 +326,18 @@ export default function ProductsClient() {
                   {/* Category */}
                   <div>
                     <Label className="text-sm text-[#d4b05d]">{t.filters.category}</Label>
-                    <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                    <Select
+                      value={selectedCategory}
+                      onValueChange={(v) => setSelectedCategory(v as CategoryKey)}
+                    >
                       <SelectTrigger className="border-[#d4b05d] text-[#d4b05d] mt-1">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {Object.entries(categoriesFR).map(([key, label]) => (
-                          <SelectItem key={key} value={key}>{label}</SelectItem>
+                          <SelectItem key={key} value={key}>
+                            {label}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -340,44 +352,13 @@ export default function ProductsClient() {
 
                     <Slider
                       value={priceRange}
-                      onValueChange={setPriceRange}
+                      onValueChange={(v) => setPriceRange(v as [number, number])}
                       max={500}
                       step={5}
                       className="mt-3"
                     />
                   </div>
-
-                  {/* Availability */}
-                  <div>
-                    <Label className="text-sm text-[#d4b05d] mb-2 block">{t.filters.availability}</Label>
-                    <div className="space-y-2">
-                      <label className="flex items-center gap-2">
-                        <Checkbox checked={showInStock} onCheckedChange={(v) => setShowInStock(!!v)} />
-                        <span className="text-[#d4b05d]">{t.filters.inStock}</span>
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <Checkbox checked={showOutOfStock} onCheckedChange={(v) => setShowOutOfStock(!!v)} />
-                        <span className="text-[#d4b05d]">{t.filters.outOfStock}</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  {/* New / Bestseller */}
-                  <div>
-                    <Label className="text-sm text-[#d4b05d] mb-2 block">{t.filters.special}</Label>
-                    <div className="space-y-2">
-                      <label className="flex items-center gap-2">
-                        <Checkbox checked={showNew} onCheckedChange={(v) => setShowNew(!!v)} />
-                        <span className="text-[#d4b05d]">Nouveau</span>
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <Checkbox checked={showBestseller} onCheckedChange={(v) => setShowBestseller(!!v)} />
-                        <span className="text-[#d4b05d]">Bestseller</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  {/* Rating */}
+                   {/* Rating */}
                   <div>
                     <Label className="text-sm text-[#d4b05d]">
                       {t.filters.rating} : {minRating > 0 ? `${minRating}+` : t.filters.allRatings}
@@ -387,24 +368,22 @@ export default function ProductsClient() {
                         <button
                           key={rating}
                           onClick={() => setMinRating(minRating === rating ? 0 : rating)}
-                          className={`p-1 ${
-                            minRating >= rating ? "text-yellow-400" : "text-gray-300"
-                          }`}
+                          className={`p-1 ${minRating >= rating ? "text-yellow-400" : "text-gray-300"}`}
                         >
                           <Star className="h-5 w-5 fill-current" />
                         </button>
                       ))}
                     </div>
                   </div>
+
                 </CardContent>
               </Card>
             </div>
           </aside>
 
-          {/* --- Product Grid --- */}
+          {/* PRODUCTS GRID */}
           <main className="lg:w-3/4">
-
-            {/* Sorting + Count */}
+            {/* Sorting */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
               <Badge className="bg-[#d4b05d] text-white">
                 {t.resultsCount(filteredAndSortedProducts.length)}
@@ -428,7 +407,7 @@ export default function ProductsClient() {
               </div>
             </div>
 
-            {/* Product Results */}
+            {/* Products */}
             {currentProducts.length > 0 ? (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -457,7 +436,6 @@ export default function ProductsClient() {
                       size="icon"
                       onClick={() => handlePageChange(currentPage - 1)}
                       disabled={currentPage === 1}
-                      aria-label="Précédent"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
@@ -468,9 +446,7 @@ export default function ProductsClient() {
                         variant={currentPage === n ? "default" : "outline"}
                         size="icon"
                         onClick={() => handlePageChange(n)}
-                        className={
-                          currentPage === n ? "bg-[#d4b05d] text-white" : ""
-                        }
+                        className={currentPage === n ? "bg-[#d4b05d] text-white" : ""}
                       >
                         {n}
                       </Button>
@@ -481,7 +457,6 @@ export default function ProductsClient() {
                       size="icon"
                       onClick={() => handlePageChange(currentPage + 1)}
                       disabled={currentPage === totalPages}
-                      aria-label="Suivant"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </Button>
@@ -532,9 +507,7 @@ export default function ProductsClient() {
                   "@type": "Offer",
                   price: product.price,
                   priceCurrency: "MAD",
-                  availability: product.inStock
-                    ? "InStock"
-                    : "OutOfStock",
+                  availability: product.inStock ? "InStock" : "OutOfStock",
                 },
                 aggregateRating: {
                   "@type": "AggregateRating",
@@ -547,6 +520,7 @@ export default function ProductsClient() {
         }}
       />
 
+      {/* ANIMATION STYLE */}
       <style jsx>{`
         @keyframes fade-in-up {
           from {
