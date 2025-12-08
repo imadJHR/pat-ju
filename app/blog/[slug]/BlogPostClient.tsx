@@ -28,16 +28,26 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
   const [isBookmarked, setIsBookmarked] = useState(false);
 
   // Récupérer le titre en français
-  const postTitle = typeof post.title === 'string' 
-    ? post.title 
-    : post.title?.fr || "Article sans titre";
+  const postTitle =
+    typeof post.title === "string"
+      ? post.title
+      : post.title?.fr || "Article sans titre";
 
   // Récupérer l'extrait en français
-  const postExcerpt = typeof post.excerpt === 'string'
-    ? post.excerpt
-    : post.excerpt?.fr || "";
+  const postExcerpt =
+    typeof post.excerpt === "string"
+      ? post.excerpt
+      : post.excerpt?.fr || "";
 
-  const handleShare = (platform: string) => {
+  // Récupérer le contenu en français
+  const postContent =
+    typeof post.content === "string"
+      ? post.content
+      : post.content?.fr || "";
+
+  const handleShare = (platform: "facebook" | "twitter" | "linkedin") => {
+    if (typeof window === "undefined") return;
+
     const url = encodeURIComponent(window.location.href);
     const title = encodeURIComponent(postTitle);
 
@@ -52,18 +62,23 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
       case "linkedin":
         shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
         break;
-      default:
-        return;
     }
-    window.open(shareUrl, "_blank", "width=600,height=400");
+
+    if (shareUrl) {
+      window.open(shareUrl, "_blank", "width=600,height=400");
+    }
   };
 
-  const categoryLabels: Record<string, string> = {
+  // Typage des labels de catégories
+  const categoryLabels: Partial<Record<BlogPost["category"], string>> = {
     recipes: "Recettes",
     traditions: "Traditions",
     tips: "Conseils",
     news: "Actualités",
   };
+
+  const categoryLabel =
+    categoryLabels[post.category as BlogPost["category"]] || post.category;
 
   return (
     <div className="min-h-screen bg-background">
@@ -85,9 +100,13 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setIsBookmarked(!isBookmarked)}
+              onClick={() => setIsBookmarked((prev) => !prev)}
               className="rounded-full hover:bg-[#d4b05d]/10 text-[#d4b05d]"
-              aria-label={isBookmarked ? "Retirer des favoris" : "Ajouter aux favoris"}
+              aria-label={
+                isBookmarked
+                  ? "Retirer des favoris"
+                  : "Ajouter aux favoris"
+              }
             >
               {isBookmarked ? (
                 <BookmarkCheck className="h-5 w-5 fill-[#d4b05d]" />
@@ -100,11 +119,10 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
 
         {/* MAIN ARTICLE */}
         <article className="max-w-4xl mx-auto w-full">
-
           {/* Article Header */}
           <header className="mb-10">
             <Badge className="mb-4 bg-[#d4b05d] text-white px-3 py-1 text-sm font-medium">
-              {categoryLabels[post.category] || post.category}
+              {categoryLabel}
             </Badge>
 
             <h1 className="font-great-vibes text-4xl sm:text-5xl md:text-6xl text-[#d4b05d] mb-6 leading-tight">
@@ -121,7 +139,8 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
               </div>
 
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4" /> <span>{post.readTime} min de lecture</span>
+                <Clock className="h-4 w-4" />{" "}
+                <span>{post.readTime} min de lecture</span>
               </div>
             </div>
 
@@ -154,7 +173,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
               prose-a:text-[#d4b05d] prose-a:underline hover:prose-a:no-underline
               prose-blockquote:border-l-[#d4b05d] prose-blockquote:bg-muted/50 prose-blockquote:px-4 prose-blockquote:rounded-r
               prose-li:marker:text-[#d4b05d]"
-            
+            dangerouslySetInnerHTML={{ __html: postContent }}
           />
 
           {/* Tags */}
@@ -225,11 +244,14 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2">À propos de {post.author}</h3>
+                <h3 className="text-lg font-semibold mb-2">
+                  À propos de {post.author}
+                </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Passionné(e) par la pâtisserie marocaine traditionnelle, 
-                  {post.author} partage depuis plus de 10 ans des recettes authentiques 
-                  et des techniques transmises de génération en génération.
+                  Passionné(e) par la pâtisserie marocaine traditionnelle,{" "}
+                  {post.author} partage depuis plus de 10 ans des recettes
+                  authentiques et des techniques transmises de génération en
+                  génération.
                 </p>
               </div>
             </CardContent>
