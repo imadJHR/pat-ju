@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-
 import {
   ShoppingCart,
   Menu,
@@ -114,12 +113,12 @@ export function Navigation() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Disable scroll when menu is open — FIXED CLEANUP FUNCTION
+  // Disable scroll when menu is open
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? "hidden" : "auto";
 
     return () => {
-      document.body.style.overflow = "auto"; // FIX: returns void
+      document.body.style.overflow = "auto";
     };
   }, [isMobileMenuOpen]);
 
@@ -184,7 +183,6 @@ function DesktopNav({
 
   const navItems: NavItem[] = [
     { key: "home", href: "/" },
-
     {
       key: "products",
       href: "/products",
@@ -193,7 +191,6 @@ function DesktopNav({
         href: `/products?category=${cat}`,
       })),
     },
-
     { key: "customCake", href: "/demande-gateau-personnalise" },
     { key: "about", href: "/about" },
     { key: "blog", href: "/blog" },
@@ -301,7 +298,7 @@ function ProductDropdown({
 }
 
 /* ---------------------------------------------------------
-   MOBILE NAVIGATION (FULL SCREEN SLIDE)
+   MOBILE NAVIGATION
 --------------------------------------------------------- */
 function MobileNav({
   isOpen,
@@ -359,7 +356,7 @@ function MobileNav({
               </button>
             </div>
 
-            {/* NAVIGATION */}
+            {/* NAV */}
             <div className="flex flex-col gap-y-1 p-4 overflow-y-auto">
               {navItems.map((item) =>
                 !item.dropdown ? (
@@ -414,7 +411,7 @@ function MobileNav({
               )}
             </div>
 
-            {/* ORDER NOW BUTTON */}
+            {/* ORDER NOW */}
             <div className="p-4 border-t mt-auto">
               <Link href="/products">
                 <Button className="w-full bg-amber-500 hover:bg-amber-500/90 text-white">
@@ -457,7 +454,7 @@ function MobileLink({
    NAV ACTIONS (CART + ORDER NOW)
 --------------------------------------------------------- */
 function NavActions({ language }: { language: "fr" }) {
-  const { openCart, getItemCount } = useCart();
+  const { items, openCart, getItemCount } = useCart();
   const t = translations[language];
   const [itemCount, setItemCount] = useState(0);
   const [isClient, setIsClient] = useState(false);
@@ -467,11 +464,12 @@ function NavActions({ language }: { language: "fr" }) {
     setIsClient(true);
   }, []);
 
+  // FIX: Update count when cart changes
   useEffect(() => {
     if (isClient) {
       setItemCount(getItemCount());
     }
-  }, [getItemCount, isClient]);
+  }, [items, isClient]);
 
   return (
     <>
