@@ -126,7 +126,7 @@ export default function ContactPage() {
         <section className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           <InfoItem icon={MapPin} title="Adresse">
             <p>
-              123 Rue Mohammed V
+             Lot. Elfath 2 - N° 115 - Florida Sidi Maarouf,
               <br />
               Casablanca, Maroc
             </p>
@@ -134,10 +134,18 @@ export default function ContactPage() {
 
           <InfoItem icon={Phone} title="Téléphone">
             <a
-              href="tel:+212522123456"
+              href="tel:+212522581023"
               className="hover:text-[#d4b05d] transition-colors"
             >
-              +212 522 123 456
+              +212 522 581 023
+            </a>
+          </InfoItem>
+          <InfoItem icon={Phone} title="Téléphone">
+            <a
+              href="tel:+212607062207"
+              className="hover:text-[#d4b05d] transition-colors"
+            >
+              +212 607 062 207
             </a>
           </InfoItem>
 
@@ -146,7 +154,7 @@ export default function ContactPage() {
               href="mailto:contact@patisseriemarocaine.ma"
               className="hover:text-[#d4b05d] transition-colors"
             >
-              contact@patisseriemarocaine.ma
+              csaidoussaid@gmail.com
             </a>
           </InfoItem>
         </section>
