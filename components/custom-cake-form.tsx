@@ -100,7 +100,6 @@ const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
             <SelectContent>
               <SelectItem value="anniversaire">Anniversaire</SelectItem>
               <SelectItem value="mariage">Mariage</SelectItem>
-              <SelectItem value="bapteme">Baptême</SelectItem>
               <SelectItem value="entreprise">Événement d’entreprise</SelectItem>
               <SelectItem value="autre">Autre</SelectItem>
             </SelectContent>

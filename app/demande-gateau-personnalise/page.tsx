@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     description:
       "Créez le gâteau de vos rêves avec Pâtisseries Les Jumeaux : choix de saveurs, design, taille et message personnalisé.",
     type: "website",
-    url: "https://ton-domaine.com/demande-gateau-personnalise",
+    url: "https://www.lesjumeaux.ma/demande-gateau-personnalise",
   },
   alternates: {
     canonical: "/demande-gateau-personnalise",
@@ -56,7 +56,6 @@ export default function CustomCakeRequestPage() {
               <ul className="text-sm text-muted-foreground space-y-1">
                 <li>• Anniversaires</li>
                 <li>• Mariages & Fiançailles</li>
-                <li>• Baptêmes</li>
                 <li>• Événements d’entreprise</li>
                 <li>• Autres fêtes familiales</li>
               </ul>
