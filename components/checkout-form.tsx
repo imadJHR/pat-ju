@@ -228,7 +228,29 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
       }
 
       // Envoyer vers WhatsApp
-      sendOrderToWhatsApp(orderData, data)
+      const res = await fetch("/api/checkout-order", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    orderId: orderData.id,
+    customer: data,
+    items: items.map(item => ({
+      name: getSafeProductName(item),
+      quantity: item.quantity,
+      price: item.price,
+    })),
+    subtotal,
+    shipping,
+    total,
+  }),
+})
+
+const result = await res.json()
+
+if (result.whatsappUrl) {
+  window.open(result.whatsappUrl, "_blank")
+}
+
       
       // Notifier le parent
       onOrderComplete(orderData)
