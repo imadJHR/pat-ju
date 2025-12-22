@@ -88,7 +88,7 @@ export async function POST(req: Request) {
     // ==============================
     // Attachment (image optionnelle)
     // ==============================
-    const attachments: nodemailer.Attachment[] = []
+    const attachments = []
 
     const file = formData.get("referenceImage") as File | null
     if (file && file.size > 0) {
@@ -128,37 +128,27 @@ export async function POST(req: Request) {
     </div>
 
     <div class="content">
-      <div class="section">
-        <p><span class="label">Nom :</span> ${orderData.name}</p>
-        <p><span class="label">Téléphone :</span> ${orderData.phone}</p>
-        <p><span class="label">Email :</span> ${orderData.email}</p>
-      </div>
+      <p><b>Nom :</b> ${orderData.name}</p>
+      <p><b>Téléphone :</b> ${orderData.phone}</p>
+      <p><b>Email :</b> ${orderData.email}</p>
 
-      <div class="section">
-        <p><span class="label">Date événement :</span> ${orderData.eventDate}</p>
-        <p><span class="label">Type :</span> ${orderData.eventType}</p>
-        <p><span class="label">Personnes :</span> ${orderData.guests}</p>
-      </div>
+      <p><b>Date :</b> ${orderData.eventDate}</p>
+      <p><b>Type :</b> ${orderData.eventType}</p>
+      <p><b>Personnes :</b> ${orderData.guests}</p>
 
-      <div class="section">
-        <p><span class="label">Saveur :</span> ${orderData.flavor}</p>
-        <p><span class="label">Budget :</span> ${orderData.budget} MAD</p>
-      </div>
+      <p><b>Saveur :</b> ${orderData.flavor}</p>
+      <p><b>Budget :</b> ${orderData.budget} MAD</p>
 
       <div class="highlight">
-        <h3>🎨 Design souhaité</h3>
+        <h3>🎨 Design</h3>
         <p>${orderData.design}</p>
       </div>
 
-      <div class="section">
-        <h3>✏️ Message sur le gâteau</h3>
-        <p>${orderData.cakeMessage}</p>
-      </div>
+      <h3>✏️ Message</h3>
+      <p>${orderData.cakeMessage}</p>
 
-      <div class="section">
-        <h3>📝 Notes</h3>
-        <p>${orderData.notes}</p>
-      </div>
+      <h3>📝 Notes</h3>
+      <p>${orderData.notes}</p>
     </div>
 
     <footer>
@@ -170,7 +160,7 @@ export async function POST(req: Request) {
 `
 
     const textContent = `
-Nouvelle demande de gâteau - Les Jumeaux
+Nouvelle commande gâteau
 
 Nom: ${orderData.name}
 Téléphone: ${orderData.phone}
@@ -194,7 +184,7 @@ ${orderData.notes}
 `
 
     // ==============================
-    // Send main email
+    // Send email
     // ==============================
     await transporter.sendMail({
       from: `"Les Jumeaux - Commandes" <${process.env.EMAIL_USER}>`,
@@ -206,23 +196,6 @@ ${orderData.notes}
         orderData.email !== "Non fourni" ? orderData.email : undefined,
       attachments,
     })
-
-    // ==============================
-    // Confirmation client
-    // ==============================
-    if (orderData.email !== "Non fourni") {
-      await transporter.sendMail({
-        from: `"Les Jumeaux" <${process.env.EMAIL_USER}>`,
-        to: orderData.email,
-        subject: "📬 Confirmation de votre demande",
-        html: `
-          <p>Bonjour ${orderData.name},</p>
-          <p>Nous avons bien reçu votre demande de gâteau pour le <b>${orderData.eventDate}</b>.</p>
-          <p>Notre équipe vous contactera très prochainement.</p>
-          <p>Merci pour votre confiance,<br/>Les Pâtisseries Les Jumeaux</p>
-        `,
-      })
-    }
 
     return NextResponse.json({
       success: true,
