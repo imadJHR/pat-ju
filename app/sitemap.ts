@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 // URL de base de ton site
-const baseUrl =  'https://www.lesjumeaux.ma/';
+const baseUrl =  'https://www.lesjumeaux.ma';
 
 // URLs statiques de ton site
 const staticRoutes = [
