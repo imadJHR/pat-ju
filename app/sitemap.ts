@@ -13,16 +13,12 @@ const staticRoutes = [
   '/api',
   '/checkout',
   '/demande-gateau',
-  '/explore-sitemap' // La page d'exploration de sitemap que tu viens de créer
+  '/explore-sitemap' 
 ];
 
-// Pour les routes dynamiques (si tu en as)
 async function getDynamicRoutes(): Promise<string[]> {
   try {
-    // Exemple: Récupérer les articles de blog depuis une API ou base de données
-    // const posts = await fetch('https://api.tonsite.com/posts').then(res => res.json());
-    // return posts.map((post: any) => `/blog/${post.slug}`);
-    return [];
+  return [];
   } catch (error) {
     console.error('Error fetching dynamic routes:', error);
     return [];
