@@ -154,7 +154,7 @@ export default function ContactPage() {
               href="mailto:contact@patisseriemarocaine.ma"
               className="hover:text-[#d4b05d] transition-colors"
             >
-              csaidoussaid@gmail.com
+             contact@lesjumeaux.ma
             </a>
           </InfoItem>
         </section>
