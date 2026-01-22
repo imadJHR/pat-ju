@@ -2,6 +2,15 @@ import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 
 // ==============================
+// Configuration
+// ==============================
+const TYPE_LABELS: Record<string, string> = {
+  mariage: "Mariage & Pièce Montée",
+  personnalise: "Design Personnalisé",
+  glacier: "Gâteau Glacé",
+}
+
+// ==============================
 // Types
 // ==============================
 interface CakeOrderData {
@@ -9,10 +18,11 @@ interface CakeOrderData {
   phone: string
   email: string
   eventDate: string
-  eventType: string
+  eventType: string // ID brut (mariage, etc.)
+  readableEventType: string // Libellé propre
   guests: string
   flavor: string
-  budget: string
+  totalPrice: string
   design: string
   cakeMessage: string
   notes: string
@@ -55,15 +65,19 @@ export async function POST(req: Request) {
       return value ? value.toString().trim() : "Non fourni"
     }
 
+    // Récupération et formatage des données
+    const rawEventType = extractField("eventType")
+    
     const orderData: CakeOrderData = {
       name: extractField("name"),
       phone: extractField("phone"),
       email: extractField("email"),
       eventDate: extractField("eventDate"),
-      eventType: extractField("eventType"),
+      eventType: rawEventType,
+      readableEventType: TYPE_LABELS[rawEventType] || rawEventType,
       guests: extractField("guests"),
       flavor: extractField("flavor"),
-      budget: extractField("budget"),
+      totalPrice: extractField("totalPrice"),
       design: extractField("design"),
       cakeMessage: extractField("cakeMessage"),
       notes: extractField("notes"),
@@ -75,22 +89,19 @@ export async function POST(req: Request) {
     const transporter = nodemailer.createTransport({
       host: process.env.EMAIL_HOST!,
       port: parseInt(process.env.EMAIL_PORT!, 10),
-      secure: process.env.EMAIL_PORT === "465",
+      secure: process.env.EMAIL_PORT === "465", // true pour 465, false pour les autres
       auth: {
         user: process.env.EMAIL_USER!,
         pass: process.env.EMAIL_PASS!,
       },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 10000,
     })
 
     // ==============================
     // Attachment (image optionnelle)
     // ==============================
     const attachments = []
-
     const file = formData.get("referenceImage") as File | null
+    
     if (file && file.size > 0) {
       const buffer = Buffer.from(await file.arrayBuffer())
       attachments.push({
@@ -101,7 +112,7 @@ export async function POST(req: Request) {
     }
 
     // ==============================
-    // Email HTML
+    // Email HTML (Design Or & Crème)
     // ==============================
     const htmlContent = `
 <!DOCTYPE html>
@@ -110,90 +121,134 @@ export async function POST(req: Request) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <style>
-    body { font-family: Arial, sans-serif; background:#f4f4f4; color:#333; }
-    .container { max-width:600px; margin:0 auto; background:#ffffff; }
-    .header { background:#d4b05d; color:white; padding:20px; }
-    .content { padding:20px; }
-    .label { font-weight:bold; color:#b8942c; }
-    .section { margin-bottom:15px; }
-    .highlight { background:#fff3cd; padding:15px; border-left:4px solid #d4b05d; }
-    footer { font-size:12px; color:#777; padding:15px; text-align:center; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color:#f4ead5; color:#333; margin:0; padding:0; }
+    .container { max-width:600px; margin:20px auto; background:#ffffff; border-radius:12px; overflow:hidden; box-shadow: 0 4px 15px rgba(184, 149, 58, 0.15); border: 1px solid #eaddcf; }
+    .header { background:#b8953a; color:#ffffff; padding:30px 20px; text-align:center; }
+    .header h1 { margin:0; font-size:24px; font-weight:normal; letter-spacing:1px; font-family: Georgia, serif; }
+    .header p { margin:5px 0 0 0; opacity:0.9; font-size:14px; }
+    .content { padding:30px; }
+    .price-box { background:#f4ead5; color:#b8953a; padding:15px; text-align:center; border-radius:8px; margin-bottom:25px; border:1px solid #b8953a; }
+    .price-value { font-size:28px; font-weight:bold; display:block; }
+    .section-title { color:#b8953a; border-bottom:1px solid #f4ead5; padding-bottom:5px; margin-top:20px; margin-bottom:15px; font-family: Georgia, serif; font-size:18px; }
+    .row { display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px dashed #eee; padding-bottom:10px; }
+    .label { font-weight:bold; color:#666; font-size:13px; text-transform:uppercase; }
+    .value { font-weight:bold; color:#333; }
+    .box-highlight { background:#fbf8f1; padding:15px; border-left:4px solid #b8953a; border-radius:4px; margin-top:10px; }
+    footer { font-size:11px; color:#888; padding:20px; text-align:center; background:#f9f9f9; border-top:1px solid #eee; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h2>🎂 Nouvelle demande de gâteau personnalisé</h2>
+      <h1>Nouvelle Commande</h1>
       <p>Les Pâtisseries Les Jumeaux</p>
     </div>
 
     <div class="content">
-      <p><b>Nom :</b> ${orderData.name}</p>
-      <p><b>Téléphone :</b> ${orderData.phone}</p>
-      <p><b>Email :</b> ${orderData.email}</p>
-
-      <p><b>Date :</b> ${orderData.eventDate}</p>
-      <p><b>Type :</b> ${orderData.eventType}</p>
-      <p><b>Personnes :</b> ${orderData.guests}</p>
-
-      <p><b>Saveur :</b> ${orderData.flavor}</p>
-      <p><b>Budget :</b> ${orderData.budget} MAD</p>
-
-      <div class="highlight">
-        <h3>🎨 Design</h3>
-        <p>${orderData.design}</p>
+      
+      <!-- Prix -->
+      <div class="price-box">
+        <span style="font-size:12px; text-transform:uppercase; letter-spacing:1px;">Estimation Totale</span>
+        <span class="price-value">${orderData.totalPrice} MAD</span>
+        <span style="font-size:12px;">(${orderData.readableEventType})</span>
       </div>
 
-      <h3>✏️ Message</h3>
-      <p>${orderData.cakeMessage}</p>
+      <!-- Info Client -->
+      <div class="section-title">Client</div>
+      <div class="row">
+        <span class="label">Nom</span>
+        <span class="value">${orderData.name}</span>
+      </div>
+      <div class="row">
+        <span class="label">Téléphone</span>
+        <span class="value"><a href="tel:${orderData.phone}" style="color:#b8953a; text-decoration:none;">${orderData.phone}</a></span>
+      </div>
+      <div class="row">
+        <span class="label">Email</span>
+        <span class="value">${orderData.email}</span>
+      </div>
 
-      <h3>📝 Notes</h3>
-      <p>${orderData.notes}</p>
+      <!-- Info Événement -->
+      <div class="section-title">Événement & Gâteau</div>
+      <div class="row">
+        <span class="label">Date</span>
+        <span class="value">${orderData.eventDate}</span>
+      </div>
+      <div class="row">
+        <span class="label">Invités</span>
+        <span class="value">${orderData.guests} personnes</span>
+      </div>
+      <div class="row">
+        <span class="label">Saveur</span>
+        <span class="value">${orderData.flavor}</span>
+      </div>
+
+      <!-- Design -->
+      <div class="section-title">Personnalisation</div>
+      
+      <p class="label">Description du Design :</p>
+      <div class="box-highlight">
+        ${orderData.design}
+      </div>
+
+      <p class="label" style="margin-top:15px;">Message sur le gâteau :</p>
+      <div style="font-family: Georgia, serif; font-style: italic; color:#b8953a; font-size:18px;">
+        "${orderData.cakeMessage}"
+      </div>
+
+      <!-- Notes -->
+      <div class="section-title">Notes Complémentaires</div>
+      <p style="font-size:14px; color:#555;">${orderData.notes}</p>
+
     </div>
 
     <footer>
-      Email envoyé automatiquement depuis le site Les Jumeaux
+      Cet email a été envoyé automatiquement depuis le site web.<br>
+      Une image de référence peut être attachée à ce mail.
     </footer>
   </div>
 </body>
 </html>
 `
 
+    // ==============================
+    // Version Texte Brut (Fallback)
+    // ==============================
     const textContent = `
-Nouvelle commande gâteau
+NOUVELLE COMMANDE - LES JUMEAUX
 
+CLIENT
 Nom: ${orderData.name}
-Téléphone: ${orderData.phone}
+Tél: ${orderData.phone}
 Email: ${orderData.email}
 
+COMMANDE
+Prix Estimé: ${orderData.totalPrice} MAD
+Type: ${orderData.readableEventType}
 Date: ${orderData.eventDate}
-Type: ${orderData.eventType}
-Personnes: ${orderData.guests}
-
+Invités: ${orderData.guests}
 Saveur: ${orderData.flavor}
-Budget: ${orderData.budget} MAD
 
-Design:
+DESIGN
 ${orderData.design}
 
-Message:
-${orderData.cakeMessage}
+MESSAGE SUR GÂTEAU
+"${orderData.cakeMessage}"
 
-Notes:
+NOTES
 ${orderData.notes}
 `
 
     // ==============================
-    // Send email
+    // Envoi
     // ==============================
     await transporter.sendMail({
-      from: `"Les Jumeaux - Commandes" <${process.env.EMAIL_USER}>`,
+      from: `"Web Commandes" <${process.env.EMAIL_USER}>`,
       to: process.env.RECEIVE_EMAIL!,
-      subject: `🎂 Nouvelle commande – ${orderData.eventDate}`,
+      subject: `🍰 Commande (${orderData.readableEventType}) - ${orderData.eventDate}`,
       html: htmlContent,
       text: textContent,
-      replyTo:
-        orderData.email !== "Non fourni" ? orderData.email : undefined,
+      replyTo: orderData.email !== "Non fourni" ? orderData.email : undefined,
       attachments,
     })
 
@@ -207,10 +262,7 @@ ${orderData.notes}
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Erreur lors de l'envoi",
+        error: error instanceof Error ? error.message : "Erreur interne",
       },
       { status: 500 }
     )
