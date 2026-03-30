@@ -1,85 +1,70 @@
-"use client"
-import { useState, useCallback, memo } from "react"
-import Image from "next/image"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Star, ShoppingCart, Eye } from "lucide-react"
+"use client";
 
-// --- For Type Safety: Define the Product type based on its usage ---
+import { useState, useCallback, memo } from "react";
+import Image from "next/image";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Star, ShoppingCart, Eye, Heart } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
 export interface Product {
-  id: string
-  name: { [key in Language]: string }
-  description: { [key in Language]: string }
-  category: { [key in Language]: string }
-  images: string[]
-  price: number
-  inStock: boolean
-  rating: number
-  reviewCount: number
-  isNew?: boolean
-  isBestseller?: boolean
-  // 👇 MODIFICATION 1: Add unit and quantity step to the product type
-  unit?: "kg" | "piece"
-  quantityStep?: number
+  id: string;
+  name: { [key in Language]: string };
+  description: { [key in Language]: string };
+  category: { [key in Language]: string };
+  images: string[];
+  price: number;
+  inStock: boolean;
+  rating: number;
+  reviewCount: number;
+  isNew?: boolean;
+  isBestseller?: boolean;
+  unit?: "kg" | "piece";
+  quantityStep?: number;
 }
 
-type Language = "en" | "fr" | "ar"
+type Language = "en" | "fr" | "ar";
 
 const translations = {
   en: {
-    addToCart: "Add to Cart",
+    addToCart: "Add ",
     quickView: "Quick View",
     outOfStock: "Out of Stock",
     new: "New",
     bestseller: "Bestseller",
     reviews: "reviews",
-    viewProduct: "View product details",
-    selectImage: "Select image",
-    currentImage: "Current image",
-    rating: "Rating",
-    outOf5: "out of 5",
-    perKg: "per kg",
-    perPiece: "per piece",
+    perKg: "kg",
+    perPiece: "piece",
   },
   fr: {
-    addToCart: "Ajouter au Panier",
-    quickView: "Aperçu Rapide",
-    outOfStock: "Rupture de Stock",
+    addToCart: "Ajouter ",
+    quickView: "Aperçu",
+    outOfStock: "Rupture",
     new: "Nouveau",
     bestseller: "Bestseller",
     reviews: "avis",
-    viewProduct: "Voir les détails du produit",
-    selectImage: "Sélectionner l'image",
-    currentImage: "Image actuelle",
-    rating: "Note",
-    outOf5: "sur 5",
-    perKg: "par kg",
-    perPiece: "la pièce",
+    perKg: "kg",
+    perPiece: "pièce",
   },
   ar: {
     addToCart: "أضف للسلة",
-    quickView: "عرض سريع",
-    outOfStock: "نفد المخزون",
+    quickView: "عرض",
+    outOfStock: "نفذ",
     new: "جديد",
     bestseller: "الأكثر مبيعاً",
     reviews: "تقييم",
-    viewProduct: "عرض تفاصيل المنتج",
-    selectImage: "اختر الصورة",
-    currentImage: "الصورة الحالية",
-    rating: "التقييم",
-    outOf5: "من 5",
-    perKg: "للكجم",
-    perPiece: "للقطعة",
+    perKg: "كغ",
+    perPiece: "قطعة",
   },
-}
+};
 
 interface ProductCardProps {
-  product: Product
-  language: Language
-  onAddToCart: (productId: string, quantity: number) => void
-  onQuickView: (productId: string) => void
-  isPriority?: boolean
+  product: Product;
+  language: Language;
+  onAddToCart: (productId: string, quantity: number) => void;
+  onQuickView: (productId: string) => void;
+  isPriority?: boolean;
 }
 
 export const ProductCard = memo(function ProductCard({
@@ -89,216 +74,259 @@ export const ProductCard = memo(function ProductCard({
   onQuickView,
   isPriority = false,
 }: ProductCardProps) {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0)
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
 
-  // 👇 CORRECTION 1: Définir la quantité par défaut selon l'unité
-  const { unit = "kg", quantityStep = unit === "kg" ? 0.5 : 1 } = product
+  const { unit = "kg", quantityStep = unit === "kg" ? 0.5 : 1 } = product;
+  const isRTL = language === "ar";
+  const name = product.name[language];
+  const description = product.description[language];
+  const category = product.category[language];
+  const t = translations[language];
 
-  const isRTL = language === "ar"
-  const name = product.name[language]
-  const description = product.description[language]
-  const category = product.category[language]
-  const t = translations[language]
+  // ✅ FIX: Moved inside component with access to all variables
+  const getButtonText = useCallback(() => {
+    if (!product.inStock) return t.outOfStock;
+    if (unit === "kg") return `${t.addToCart} (${quantityStep} ${t.perKg})`;
+    return t.addToCart;
+  }, [product.inStock, unit, quantityStep, t]);
 
-  const handleQuickView = useCallback((e: React.MouseEvent | React.KeyboardEvent) => {
-    e.stopPropagation()
-    onQuickView(product.id)
-  }, [onQuickView, product.id])
+  // ✅ FIX: Moved inside component with access to all variables
+  const getButtonAriaLabel = useCallback(() => {
+    if (!product.inStock) return t.outOfStock;
+    if (unit === "kg") return `${t.addToCart} ${name} (${quantityStep} ${t.perKg})`;
+    return `${t.addToCart} ${name} (1 ${t.perPiece})`;
+  }, [product.inStock, unit, quantityStep, t, name]);
 
-  // 👇 CORRECTION 2: Utiliser la quantité appropriée selon l'unité
-  const handleAddToCart = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation()
-    
-    // Pour les pièces, ajouter 1; pour les kg, utiliser le quantityStep
-    const quantityToAdd = unit === "piece" ? 1 : quantityStep
-    
-    onAddToCart(product.id, quantityToAdd)
-  }, [onAddToCart, product.id, unit, quantityStep])
+  // Detect mobile for better touch experience
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+
+  const handleQuickView = useCallback(
+    (e: React.MouseEvent | React.KeyboardEvent) => {
+      e.stopPropagation();
+      onQuickView(product.id);
+    },
+    [onQuickView, product.id]
+  );
+
+  const handleAddToCart = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      const quantityToAdd = unit === "piece" ? 1 : quantityStep;
+      onAddToCart(product.id, quantityToAdd);
+    },
+    [onAddToCart, product.id, unit, quantityStep]
+  );
 
   const handleImageSelect = useCallback((index: number) => {
-    setCurrentImageIndex(index)
-  }, [])
-
-  const handleKeyPress = useCallback((e: React.KeyboardEvent, index: number) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      setCurrentImageIndex(index)
-    }
-  }, [])
+    setCurrentImageIndex(index);
+  }, []);
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat(language === 'ar' ? 'ar-MA' : language === 'fr' ? 'fr-FR' : 'en-US', {
-      style: 'currency',
-      currency: 'MAD',
-      minimumFractionDigits: 0,
-    }).format(price)
-  }
-
-  // 👇 CORRECTION 3: Ajuster le texte du bouton selon l'unité
-  const getButtonText = () => {
-    if (!product.inStock) return t.outOfStock
-    
-    if (unit === 'kg') {
-      return `${t.addToCart} (${quantityStep} kg)`
-    } else {
-      // Pour les pièces, simplement "Ajouter au Panier" sans quantité
-      return t.addToCart
-    }
-  }
-
-  const getButtonAriaLabel = () => {
-    if (!product.inStock) return t.outOfStock
-    
-    if (unit === 'kg') {
-      return `${t.addToCart} ${name} (${quantityStep} kg)`
-    } else {
-      return `${t.addToCart} ${name} (1 ${t.perPiece})`
-    }
-  }
+    return new Intl.NumberFormat(
+      language === "ar" ? "ar-MA" : language === "fr" ? "fr-FR" : "en-US",
+      {
+        style: "currency",
+        currency: "MAD",
+        minimumFractionDigits: 0,
+      }
+    ).format(price);
+  };
 
   return (
-    <Card
-      className={`group bg-[#f4ead5] relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 rounded-xl border-none ${isRTL ? "rtl" : "ltr"}`}
-      style={{ direction: isRTL ? "rtl" : "ltr" }}
-      role="article"
-      aria-label={name}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className="h-full w-full"
     >
-      {/* Image Container */}
-      <div className="relative w-full aspect-square overflow-hidden rounded-t-xl">
-        <Image
-          src={product.images[currentImageIndex] || "/placeholder.svg"}
-          alt={name}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover rounded-xl transition-transform duration-500 group-hover:scale-105"
-          priority={isPriority}
-        />
+      <Card
+        className={`group relative h-full w-full overflow-hidden rounded-[20px] sm:rounded-[28px] border-0 bg-gradient-to-b from-white via-[#fefdfb] to-[#fff9f3] shadow-[0_8px_30px_rgba(212,176,93,0.12)] transition-all duration-500 hover:shadow-[0_20px_50px_rgba(212,176,93,0.20)] hover:-translate-y-1 sm:hover:-translate-y-2 ${
+          isRTL ? "rtl" : "ltr"
+        }`}
+        style={{ direction: isRTL ? "rtl" : "ltr" }}
+        role="article"
+        aria-label={name}
+        onMouseEnter={() => !isMobile && setIsHovered(true)}
+        onMouseLeave={() => !isMobile && setIsHovered(false)}
+        onTouchStart={() => setIsHovered(true)}
+        onTouchEnd={() => setIsHovered(false)}
+      >
+        {/* GLOW EFFECT */}
+        <div className="absolute -inset-1 bg-gradient-to-r from-amber-200/0 via-amber-300/10 to-amber-200/0 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100 pointer-events-none" />
 
-        {/* Hover Overlay with Actions */}
-        <div
-          className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2 p-4"
-          aria-hidden="true"
-        >
-          <Button
-            size="sm"
-            variant="secondary"
-            className="bg-white/90 hover:bg-white text-foreground shadow-lg rounded-full px-4 py-2 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black/30"
-            onClick={handleQuickView}
-            onKeyDown={(e) => e.key === 'Enter' && handleQuickView(e)}
-          >
-            <Eye className="h-4 w-4 mr-1" aria-hidden="true" />
-            {t.quickView}
-          </Button>
-        </div>
+        {/* IMAGE SECTION */}
+        <div className="relative overflow-hidden rounded-t-[20px] sm:rounded-t-[28px]">
+          {/* Image Container - Responsive Aspect Ratio */}
+          <div className="relative w-full overflow-hidden bg-gradient-to-br from-[#f5f0e8] to-[#ebe5dc] aspect-[4/3] sm:aspect-[4/3] md:aspect-square">
+            <Image
+              src={product.images[currentImageIndex] || "/placeholder.svg"}
+              alt={name}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover transition-all duration-700 group-hover:scale-110"
+              priority={isPriority}
+              loading={isPriority ? "eager" : "lazy"}
+            />
 
-        {/* Product Badges */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1 z-10">
-          {product.isNew && (
-            <Badge
-              className="bg-blue-100 text-blue-800 font-medium px-2 py-0.5 rounded-full text-xs"
-              aria-label={t.new}
-            >
-              {t.new}
-            </Badge>
-          )}
-          {product.isBestseller && (
-            <Badge
-              className="bg-amber-100 text-amber-800 font-medium px-2 py-0.5 rounded-full text-xs"
-              aria-label={t.bestseller}
-            >
-              {t.bestseller}
-            </Badge>
-          )}
-          {!product.inStock && (
-            <Badge
-              variant="destructive"
-              className="font-medium px-2 py-0.5 rounded-full text-xs"
-              aria-label={t.outOfStock}
-            >
-              {t.outOfStock}
-            </Badge>
-          )}
-        </div>
+            {/* Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
 
-        {/* Image Navigation Dots */}
-        {product.images.length > 1 && (
-          <div
-            className="absolute bottom-3 left-1/2 transform -translate-x-1/2 flex gap-1 z-10"
-            role="tablist"
-            aria-label={`${t.selectImage} for ${name}`}
-          >
-            {product.images.map((_, index) => (
-              <button
-                key={index}
-                className={`w-2 h-2 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black/30 ${index === currentImageIndex ? "bg-white" : "bg-white/50"
-                  }`}
-                onClick={() => handleImageSelect(index)}
-                onKeyDown={(e) => handleKeyPress(e, index)}
-                role="tab"
-                aria-selected={index === currentImageIndex}
-                aria-label={`${t.selectImage} ${index + 1} ${index === currentImageIndex ? `, ${t.currentImage}` : ''}`}
-                tabIndex={0}
-              />
-            ))}
+            {/* TOP BADGES - Responsive Positioning */}
+            <div className="absolute left-2 right-2 top-2 sm:left-3 sm:top-3 z-10 flex flex-wrap gap-1.5 sm:gap-2">
+              {product.isNew && (
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.2, type: "spring" }}
+                >
+                  <Badge className="rounded-full bg-gradient-to-r from-sky-400 to-sky-500 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-semibold text-white shadow-lg whitespace-nowrap">
+                    ✦ {t.new}
+                  </Badge>
+                </motion.div>
+              )}
+
+              {product.isBestseller && (
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.3, type: "spring" }}
+                >
+                  <Badge className="rounded-full bg-gradient-to-r from-amber-400 to-amber-500 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-semibold text-white shadow-lg whitespace-nowrap">
+                    ★ {t.bestseller}
+                  </Badge>
+                </motion.div>
+              )}
+
+              {!product.inStock && (
+                <Badge className="rounded-full bg-red-500 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-semibold text-white shadow-lg whitespace-nowrap">
+                  {t.outOfStock}
+                </Badge>
+              )}
+            </div>
+
+          
+
+            {/* QUICK ACTIONS OVERLAY - Show on hover OR touch */}
+            <AnimatePresence>
+              {(isHovered || isMobile) && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  transition={{ duration: 0.3 }}
+                  className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 bg-gradient-to-t from-black/60 to-transparent px-3 pb-3 pt-10 sm:px-4 sm:pb-4 sm:pt-12"
+                >
+                  <Button
+                    size="sm"
+                    className="rounded-full bg-white/95 px-3 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm font-medium text-foreground shadow-lg backdrop-blur-sm hover:bg-white active:scale-95 min-h-[36px] sm:min-h-[40px]"
+                    onClick={handleQuickView}
+                    aria-label={t.quickView}
+                  >
+                    <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span className="hidden sm:inline ml-1.5">{t.quickView}</span>
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* IMAGE DOTS - Responsive */}
+            {product.images.length > 1 && (
+              <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/30 px-2 py-1 sm:px-2.5 sm:py-1.5 backdrop-blur-sm">
+                {product.images.map((_, index) => (
+                  <button
+                    key={index}
+                    className={`rounded-full transition-all duration-300 active:scale-125 ${
+                      index === currentImageIndex
+                        ? "h-2 w-4 sm:h-2.5 sm:w-5 bg-white"
+                        : "h-2 w-2 sm:h-2.5 sm:w-2.5 bg-white/60 hover:bg-white/90"
+                    }`}
+                    onClick={() => handleImageSelect(index)}
+                    aria-label={`View image ${index + 1}`}
+                    aria-pressed={index === currentImageIndex}
+                  />
+                ))}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
 
-      {/* Card Content */}
-      <CardContent className="p-4 bg-white rounded-b-xl">
-        <div className="space-y-2">
-          <p className="text-sm text-[#918981] font-medium">{category}</p>
+        {/* CONTENT SECTION - Responsive Padding */}
+        <CardContent className="relative p-3.5 sm:p-5">
+          {/* CATEGORY */}
+          <div className="mb-2">
+            <span className="inline-block rounded-full bg-amber-50 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-amber-600 whitespace-nowrap">
+              {category}
+            </span>
+          </div>
 
-          <h3 className="font-playfair text-lg font-semibold text-foreground line-clamp-1">
+          {/* TITLE - Responsive Font Size */}
+          <h3 className="font-playfair text-base sm:text-lg md:text-xl font-bold leading-tight text-foreground line-clamp-1 min-h-[1.5rem] sm:min-h-[1.75rem]">
             {name}
           </h3>
 
-          <p className="text-sm text-[#918981] line-clamp-2 leading-relaxed">
+          {/* DESCRIPTION - Better Mobile Readability */}
+          <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm leading-5 sm:leading-6 text-muted-foreground line-clamp-2 sm:line-clamp-2 md:line-clamp-3">
             {description}
           </p>
 
-          {/* Rating */}
-          <div
-            className="flex items-center gap-1"
-            aria-label={`${t.rating}: ${product.rating} ${t.outOf5} from ${product.reviewCount} ${t.reviews}`}
-          >
-            <div className="flex" role="img" aria-hidden="true">
+          {/* RATING - Compact on Mobile */}
+          <div className="mt-2 sm:mt-3 flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-0.5" aria-hidden="true">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className={`h-4 w-4 ${i < Math.floor(product.rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-                    }`}
+                  className={`h-3 w-3 sm:h-3.5 sm:w-3.5 ${
+                    i < Math.floor(product.rating)
+                      ? "fill-amber-400 text-amber-400"
+                      : "text-gray-200"
+                  }`}
                 />
               ))}
             </div>
-            <span className="text-sm text-muted-foreground ml-1">
-              {product.rating} ({product.reviewCount} {t.reviews})
+            <span className="text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap">
+              {product.rating} ({product.reviewCount})
             </span>
           </div>
 
-          {/* Price display */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-2xl font-bold text-[#d0a84b]">
-              {formatPrice(product.price)}{" "}
-              <span className="text-sm font-normal">
-                {unit === 'kg' && `/${t.perKg}`}
-                {unit === 'piece' && `/${t.perPiece}`}
+          {/* PRICE & CTA - Stack on Very Small Screens */}
+          <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 sm:gap-3">
+            {/* Price */}
+            <div className="flex items-baseline gap-1">
+              <p className="text-xl sm:text-2xl font-bold text-amber-500 leading-none">
+                {formatPrice(product.price)}
+              </p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap">
+                / {unit === "kg" ? t.perKg : t.perPiece}
+              </p>
+            </div>
+
+            {/* Add to Cart Button - Full Width on Mobile */}
+            <Button
+              className={`w-full sm:w-auto rounded-full px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold shadow-md transition-all duration-300 min-h-[40px] sm:min-h-[44px] active:scale-95 ${
+                product.inStock
+                  ? "bg-gradient-to-r from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700 hover:shadow-lg"
+                  : "bg-gray-200 text-gray-400 cursor-not-allowed"
+              }`}
+              disabled={!product.inStock}
+              onClick={handleAddToCart}
+              aria-label={getButtonAriaLabel()}
+            >
+              <ShoppingCart className="h-4 w-4 sm:mr-1.5" />
+              <span className="hidden sm:inline ml-1.5">{getButtonText()}</span>
+              <span className="sm:hidden ml-1.5">
+                {unit === "kg" ? `${quantityStep} ${t.perKg}` : "1"}
               </span>
-            </span>
+            </Button>
           </div>
+        </CardContent>
 
-          {/* 👇 CORRECTION 4: Bouton avec la quantité correcte */}
-          <Button
-            className="w-full bg-[#d0a84b] hover:bg-[#b8953a] text-primary-foreground font-medium transition-all duration-200 rounded-lg py-2 mt-2 focus:ring-2 focus:ring-[#d0a84b] focus:ring-offset-2"
-            disabled={!product.inStock}
-            onClick={handleAddToCart}
-            aria-label={getButtonAriaLabel()}
-          >
-            <ShoppingCart className="h-4 w-4 mr-2" aria-hidden="true" />
-            {getButtonText()}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  )
-})
+        {/* DECORATIVE CORNER - Hide on Very Small Screens */}
+        <div className="hidden sm:block absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br from-amber-100/40 to-transparent blur-xl pointer-events-none" />
+        <div className="hidden sm:block absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-gradient-to-tr from-amber-100/40 to-transparent blur-xl pointer-events-none" />
+      </Card>
+    </motion.div>
+  );
+});

@@ -7,7 +7,6 @@ import { products } from "@/data/products";
 import { useCart } from "@/hooks/use-cart";
 import Link from "next/link";
 import { useState } from "react";
-import type { Product } from "@/types/product";
 
 export default function ProductsPageClient() {
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);

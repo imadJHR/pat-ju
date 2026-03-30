@@ -234,17 +234,7 @@ export function QuickViewModal({
                 {product.inStock ? "Ajouter au panier" : "Rupture de stock"}
               </Button>
 
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={handleToggleFavorite}
-              >
-                <Heart
-                  className={`h-5 w-5 ${
-                    isFavorited ? "fill-red-500 text-red-500" : "text-muted-foreground"
-                  }`}
-                />
-              </Button>
+              
             </div>
 
             {ingredients && (
