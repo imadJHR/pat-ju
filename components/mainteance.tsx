@@ -58,7 +58,7 @@ export default function MaintenancePage() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5, duration: 1 }}
           >
-            <span className="gold-tag">Ouverture Prochaine</span>
+            <span className="gold-tag">site en maintenance</span>
           </motion.div>
 
           <motion.h1
