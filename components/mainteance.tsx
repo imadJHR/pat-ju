@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Image from "next/image"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 
 export default function MaintenancePage() {
   const [dots, setDots] = useState("")
@@ -26,7 +26,7 @@ export default function MaintenancePage() {
       <div className="flare flare-2" />
 
       <main className="content-card">
-        {/* Animated Corner Ornaments */}
+        {/* Decorative Corner Ornaments */}
         <div className="corner-ornament top-left" />
         <div className="corner-ornament top-right" />
         <div className="corner-ornament bottom-left" />
@@ -41,7 +41,7 @@ export default function MaintenancePage() {
         >
           <div className="logo-ring">
             <Image
-              src="/logo.png" // Ensure your logo is in public/logo.png
+              src="/logo.png" 
               alt="Les Jumeaux"
               width={160}
               height={160}
@@ -62,8 +62,8 @@ export default function MaintenancePage() {
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, s: 0.9 }}
-            animate={{ opacity: 1, s: 1 }}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.7, duration: 0.8 }}
             className="main-title"
           >
@@ -73,8 +73,8 @@ export default function MaintenancePage() {
 
           <motion.div 
             className="divider-container"
-            initial={{ width: 0 }}
-            animate={{ width: "100%" }}
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: "100%", opacity: 1 }}
             transition={{ delay: 1, duration: 1.5 }}
           >
             <div className="gold-line" />
@@ -102,11 +102,17 @@ export default function MaintenancePage() {
         >
           <p className="contact-hint">Suivez nos douceurs sur instagram</p>
           <div className="social-links">
-            <a href="https://instagram.com" className="social-btn" aria-label="Instagram">
+            <a 
+              href="https://www.instagram.com/lesjumeaux.ma" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="social-btn" 
+              aria-label="Instagram"
+            >
               <InstagramIcon />
             </a>
            
-            <a href="tel:+2120000000" className="social-btn" aria-label="Phone">
+            <a href="tel:+212600000000" className="social-btn" aria-label="Phone">
               <PhoneIcon />
             </a>
           </div>
@@ -127,10 +133,9 @@ export default function MaintenancePage() {
           position: relative;
           overflow: hidden;
           color: #f4e1d2;
-          font-family: 'Playfair Display', serif;
+          font-family: serif;
         }
 
-        /* Sophisticated Background Layers */
         .bg-overlay {
           position: absolute;
           inset: 0;
@@ -155,7 +160,6 @@ export default function MaintenancePage() {
         .flare-1 { width: 300px; height: 300px; background: rgba(230, 179, 37, 0.05); top: -100px; right: -50px; }
         .flare-2 { width: 400px; height: 400px; background: rgba(209, 122, 34, 0.03); bottom: -150px; left: -100px; }
 
-        /* Content Card */
         .content-card {
           position: relative;
           z-index: 10;
@@ -168,20 +172,18 @@ export default function MaintenancePage() {
           border: 1px solid rgba(230, 179, 37, 0.15);
         }
 
-        /* Ornaments */
         .corner-ornament {
           position: absolute;
           width: 40px;
           height: 40px;
           border: 1px solid #e6b325;
-          opacity: 0.4;
+          opacity: 0.3;
         }
         .top-left { top: 15px; left: 15px; border-right: none; border-bottom: none; }
         .top-right { top: 15px; right: 15px; border-left: none; border-bottom: none; }
         .bottom-left { bottom: 15px; left: 15px; border-right: none; border-top: none; }
         .bottom-right { bottom: 15px; right: 15px; border-left: none; border-top: none; }
 
-        /* Typography */
         .logo-section { margin-bottom: 40px; }
         .logo-ring {
           display: inline-block;
@@ -190,11 +192,15 @@ export default function MaintenancePage() {
           border: 1px double rgba(230, 179, 37, 0.3);
           background: radial-gradient(circle, rgba(230,179,37,0.05) 0%, transparent 70%);
         }
+        
+        .main-logo {
+          border-radius: 50%;
+        }
 
         .gold-tag {
           text-transform: uppercase;
           letter-spacing: 4px;
-          font-size: 0.8rem;
+          font-size: 0.75rem;
           color: #e6b325;
           font-weight: 500;
           display: block;
@@ -202,8 +208,8 @@ export default function MaintenancePage() {
         }
 
         .main-title {
-          font-size: clamp(2rem, 5vw, 3.5rem);
-          line-height: 1.1;
+          font-size: clamp(1.8rem, 5vw, 3.2rem);
+          line-height: 1.2;
           margin-bottom: 25px;
           font-weight: 400;
           background: linear-gradient(to bottom, #f4e1d2, #e6b325);
@@ -213,7 +219,7 @@ export default function MaintenancePage() {
 
         .italic-serif {
           font-style: italic;
-          font-family: 'Great Vibes', cursive;
+          opacity: 0.9;
         }
 
         .divider-container {
@@ -222,7 +228,7 @@ export default function MaintenancePage() {
           justify-content: center;
           gap: 20px;
           margin: 30px auto;
-          max-width: 300px;
+          max-width: 320px;
         }
 
         .gold-line {
@@ -231,20 +237,18 @@ export default function MaintenancePage() {
           background: linear-gradient(90deg, transparent, #e6b325, transparent);
         }
 
-        .diamond-icon { color: #e6b325; font-size: 0.9rem; }
+        .diamond-icon { color: #e6b325; font-size: 0.8rem; }
 
         .description {
-          font-size: 1.1rem;
+          font-size: 1rem;
           line-height: 1.8;
           color: rgba(244, 225, 210, 0.7);
-          max-width: 500px;
+          max-width: 480px;
           margin: 0 auto 50px;
-          font-family: 'Poppins', sans-serif;
         }
 
-        /* Footer & Socials */
         .contact-hint {
-          font-size: 0.9rem;
+          font-size: 0.8rem;
           color: rgba(230, 179, 37, 0.5);
           margin-bottom: 20px;
           text-transform: uppercase;
@@ -279,35 +283,27 @@ export default function MaintenancePage() {
         }
 
         .copyright {
-          font-size: 0.75rem;
+          font-size: 0.7rem;
           color: rgba(244, 225, 210, 0.3);
           letter-spacing: 1px;
+          text-transform: uppercase;
         }
 
         @media (max-width: 640px) {
           .content-card { padding: 40px 20px; }
-          .main-title { font-size: 2rem; }
+          .main-title { font-size: 1.75rem; }
         }
       `}</style>
     </div>
   )
 }
 
-// Simple Icon Components
 function InstagramIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
       <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-    </svg>
-  )
-}
-
-function WhatsAppIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-11.2A8.38 8.38 0 0 1 16 5l5-1z" />
     </svg>
   )
 }
