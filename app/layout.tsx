@@ -192,11 +192,11 @@ export default function RootLayout({
         </Script>
 
         {/* ========= LAYOUT STRUCTURE ========= */}
-        <NavigationWrapper />
+        {/*<NavigationWrapper />*/}
         <main>{children}</main>
-        <FooterWrapper />
+        {/*<FooterWrapper />*/}
         <BackToTopWrapper />
       </body>
     </html>
   );
-}
+} 

@@ -9,6 +9,7 @@ import { QuickViewModal } from "@/components/quick-view-modal"
 import { useCart } from "@/hooks/use-cart"
 import { products } from "@/data/products"
 import type { Product } from "@/types/product"
+import MaintenancePage from "@/components/mainteance"
 
 export default function HomePage() {
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
@@ -70,19 +71,20 @@ export default function HomePage() {
     return null
   }
 
-  return (
+  return (  
     <>
-      <HeroSection  />
-      <ProductShowcase onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
-      <AboutSection />
-      <TestimonialsSection  />
-      <QuickViewModal
+    {/*<HeroSection  />*/}
+      <MaintenancePage/>
+      {/*<ProductShowcase onAddToCart={handleAddToCart} onQuickView={handleQuickView} />*/}
+      {/*<AboutSection />*/}
+      {/*<TestimonialsSection  />*/}
+      {/*<QuickViewModal
         product={selectedProduct}
         isOpen={isQuickViewOpen}
         onClose={handleCloseModal}
       
         onAddToCart={handleAddToCart}
-      />
+      />*/}
     </>
   )
 }
