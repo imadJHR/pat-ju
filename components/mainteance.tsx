@@ -50,8 +50,6 @@ export default function MaintenancePage() {
             />
           </div>
         </motion.div>
-
-        {/* Text Content */}
         <div className="text-content">
           <motion.div
             initial={{ opacity: 0 }}
@@ -103,7 +101,7 @@ export default function MaintenancePage() {
           <p className="contact-hint">Suivez nos douceurs sur instagram</p>
           <div className="social-links">
             <a 
-              href="https://www.instagram.com/lesjumeaux.ma" 
+              href="https://www.instagram.com/patisserielesjumeaux/" 
               target="_blank" 
               rel="noopener noreferrer" 
               className="social-btn" 
@@ -112,9 +110,7 @@ export default function MaintenancePage() {
               <InstagramIcon />
             </a>
            
-            <a href="tel:+212600000000" className="social-btn" aria-label="Phone">
-              <PhoneIcon />
-            </a>
+            
           </div>
           <p className="copyright">
             © {new Date().getFullYear()} Les Jumeaux — Maîtres Pâtissiers
