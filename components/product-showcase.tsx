@@ -39,7 +39,7 @@ const itemVariants = {
     y: 0,
     transition: {
       duration: 0.6,
-      ease: [0.25, 0.4, 0.25, 1],
+      ease: [0.25, 0.4, 0.25, 1] as const,
     },
   },
 };
@@ -147,11 +147,10 @@ export function ProductShowcase({
                     setSelectedCategory(category.key);
                     setDisplayCount(8);
                   }}
-                  className={`rounded-full border-2 px-5 py-2.5 font-poppins text-sm font-medium transition-all duration-300 ${
-                    isActive
+                  className={`rounded-full border-2 px-5 py-2.5 font-poppins text-sm font-medium transition-all duration-300 ${isActive
                       ? "border-[#cbad8c] bg-[#cbad8c] text-white shadow-lg shadow-[#cbad8c]/25"
                       : "border-[#cbad8c]/20 bg-white text-neutral-700 hover:border-[#cbad8c]/50 hover:bg-[#cbad8c]/5"
-                  }`}
+                    }`}
                 >
                   {category.label}
                 </motion.button>
@@ -200,7 +199,7 @@ export function ProductShowcase({
                   transition={{
                     duration: 0.5,
                     delay: index * 0.05,
-                    ease: [0.25, 0.4, 0.25, 1],
+                    ease: [0.25, 0.4, 0.25, 1] as const,
                   }}
                   className="h-full"
                 >
