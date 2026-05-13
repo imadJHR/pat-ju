@@ -135,9 +135,9 @@ export const metadata: Metadata = {
     "google-site-verification": "jBKfBDJBGbTvabo1H9e0ABvPm2Ix088d87xmeS7F1Yo",
     "bingbot-verification": "ADD_YOUR_BING_CODE",
     "theme-color": "#ffffff",
-    "rating": "General",
-    "category": "Food",
-    "referrer": "origin-when-cross-origin",
+    rating: "General",
+    category: "Food",
+    referrer: "origin-when-cross-origin",
   },
 };
 
@@ -192,11 +192,11 @@ export default function RootLayout({
         </Script>
 
         {/* ========= LAYOUT STRUCTURE ========= */}
-        {/*<NavigationWrapper />*/}
+        <NavigationWrapper />
         <main>{children}</main>
-        {/*<FooterWrapper />*/}
+        <FooterWrapper />
         <BackToTopWrapper />
       </body>
     </html>
   );
-} 
+}

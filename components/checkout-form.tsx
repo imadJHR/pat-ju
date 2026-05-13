@@ -21,6 +21,8 @@ import {
   ShieldCheck,
   ShoppingBag,
   ArrowRight,
+  Package,
+  CreditCard,
 } from "lucide-react"
 import { useCart } from "@/hooks/use-cart"
 
@@ -172,281 +174,314 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
   }
 
   return (
-    <div className="w-full bg-gradient-to-b from-[#fffaf3] via-white to-[#fff4e6] py-6 sm:py-12 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-8 sm:mb-12">
-          <h1 className="font-great-vibes text-4xl sm:text-5xl md:text-6xl text-amber-500 mb-2">
-            Finaliser ma commande
-          </h1>
-          <p className="font-playfair text-sm sm:text-lg text-amber-900/60 px-4">
-            Une dernière étape avant de savourer nos délices
-          </p>
-        </div>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 xl:gap-10"
+    >
+      {/* LEFT COLUMN - Shipping Information */}
+      <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+        {/* Shipping Address Card */}
+        <Card className="overflow-hidden rounded-2xl sm:rounded-3xl border border-[#cbad8c]/20 bg-white shadow-sm">
+          <CardHeader className="border-b border-[#cbad8c]/10 bg-gradient-to-r from-[#cbad8c]/5 to-transparent p-4 sm:p-5 lg:p-6">
+            <CardTitle className="flex items-center gap-2 sm:gap-3 font-playfair text-lg sm:text-xl lg:text-2xl text-neutral-900">
+              <div className="flex h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 items-center justify-center rounded-full bg-[#cbad8c]/10 shrink-0">
+                <MapPin className="h-4 w-4 sm:h-5 sm:w-5 text-[#cbad8c]" />
+              </div>
+              <span className="truncate">Adresse de livraison</span>
+            </CardTitle>
+          </CardHeader>
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10"
-        >
-          {/* LEFT */}
-          <div className="lg:col-span-7 space-y-6 sm:space-y-8">
-            <Card className="border-amber-100 bg-white/80 backdrop-blur shadow-xl rounded-[24px] sm:rounded-[32px] overflow-hidden">
-              <CardHeader className="bg-amber-50/50 border-b border-amber-100 p-5 sm:p-6">
-                <CardTitle className="flex items-center gap-3 text-amber-700 font-playfair text-xl sm:text-2xl">
-                  <MapPin className="h-5 w-5 sm:h-6 sm:w-6 text-amber-500" />
-                  Adresse de livraison
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent className="p-5 sm:p-8 space-y-5 sm:space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-amber-900/70 text-xs sm:text-sm font-semibold ml-1">
-                      Prénom
-                    </Label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-3 h-4 w-4 text-amber-400" />
-                      <Input
-                        {...register("firstName")}
-                        className="pl-10 rounded-xl border-amber-100 focus:ring-amber-500 h-11"
-                        placeholder="Prénom"
-                      />
-                    </div>
-                    {errors.firstName && (
-                      <p className="text-[10px] sm:text-xs text-red-500">
-                        {errors.firstName.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-amber-900/70 text-xs sm:text-sm font-semibold ml-1">
-                      Nom
-                    </Label>
-                    <Input
-                      {...register("lastName")}
-                      className="rounded-xl border-amber-100 h-11"
-                      placeholder="Nom"
-                    />
-                    {errors.lastName && (
-                      <p className="text-[10px] sm:text-xs text-red-500">
-                        {errors.lastName.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-amber-900/70 text-xs sm:text-sm font-semibold ml-1">
-                      Téléphone (WhatsApp)
-                    </Label>
-                    <div className="relative">
-                      <Phone className="absolute left-3 top-3 h-4 w-4 text-amber-400" />
-                      <Input
-                        {...register("phone")}
-                        className="pl-10 rounded-xl border-amber-100 focus:ring-amber-500 h-11"
-                        placeholder="06XXXXXXXX"
-                      />
-                    </div>
-                    {errors.phone && (
-                      <p className="text-[10px] sm:text-xs text-red-500">
-                        {errors.phone.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-amber-900/70 text-xs sm:text-sm font-semibold ml-1">
-                      Email
-                    </Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-amber-400" />
-                      <Input
-                        {...register("email")}
-                        type="email"
-                        className="pl-10 rounded-xl border-amber-100 h-11"
-                        placeholder="Email"
-                      />
-                    </div>
-                    {errors.email && (
-                      <p className="text-[10px] sm:text-xs text-red-500">
-                        {errors.email.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-amber-900/70 text-xs sm:text-sm font-semibold ml-1">
-                    Adresse complète
-                  </Label>
+          <CardContent className="p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5 lg:space-y-6">
+            {/* First Name & Last Name */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
+              <div className="space-y-2">
+                <Label className="font-poppins text-xs sm:text-sm font-semibold text-[#8b7355]">
+                  Prénom <span className="text-red-500">*</span>
+                </Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-[#cbad8c]/50 pointer-events-none" />
                   <Input
-                    {...register("address")}
-                    className="rounded-xl border-amber-100 h-11"
-                    placeholder="N°, Rue, Quartier..."
-                  />
-                  {errors.address && (
-                    <p className="text-[10px] sm:text-xs text-red-500">
-                      {errors.address.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-amber-900/70 text-xs sm:text-sm font-semibold ml-1">
-                      Ville
-                    </Label>
-                    <Input
-                      {...register("city")}
-                      className="rounded-xl border-amber-100 h-11"
-                      placeholder="Ville"
-                    />
-                    {errors.city && (
-                      <p className="text-[10px] sm:text-xs text-red-500">
-                        {errors.city.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-amber-900/70 text-xs sm:text-sm font-semibold ml-1">
-                      Code Postal
-                    </Label>
-                    <Input
-                      {...register("postalCode")}
-                      className="rounded-xl border-amber-100 h-11"
-                      placeholder="Code Postal"
-                    />
-                    {errors.postalCode && (
-                      <p className="text-[10px] sm:text-xs text-red-500">
-                        {errors.postalCode.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-amber-900/70 text-xs sm:text-sm font-semibold ml-1">
-                    Notes (Optionnel)
-                  </Label>
-                  <Textarea
-                    {...register("notes")}
-                    className="rounded-2xl border-amber-100 min-h-[100px] resize-none"
-                    placeholder="Précisez un détail pour la livraison..."
+                    {...register("firstName")}
+                    className="rounded-full border-[#cbad8c]/20 bg-white pl-9 sm:pl-10 pr-3 sm:pr-4 font-poppins text-sm focus-visible:ring-[#cbad8c] h-10 sm:h-11 lg:h-12 w-full"
+                    placeholder="Prénom"
                   />
                 </div>
-              </CardContent>
-            </Card>
+                {errors.firstName && (
+                  <p className="font-poppins text-[10px] sm:text-xs text-red-500 ml-3">
+                    {errors.firstName.message}
+                  </p>
+                )}
+              </div>
 
-            <Card className="border-amber-100 bg-white/80 shadow-lg rounded-[24px] sm:rounded-[28px] overflow-hidden">
-              <CardContent className="p-5 sm:p-6">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 border-2 border-amber-500 bg-amber-50/50 rounded-2xl">
-                  <div className="bg-amber-500 p-2 sm:p-3 rounded-xl text-white">
-                    <Truck className="h-5 w-5 sm:h-6 sm:w-6" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-bold text-amber-950 text-sm sm:text-base">
-                      Paiement à la Livraison (COD)
-                    </h4>
-                    <p className="text-[10px] sm:text-sm text-amber-800/70">
-                      Payez en espèces dès réception.
-                    </p>
-                  </div>
-                  <Badge className="bg-amber-500 text-white hover:bg-amber-500 px-3 py-1 text-[10px] sm:text-xs">
-                    Sélectionné
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* RIGHT */}
-          <div className="lg:col-span-5 mt-4 lg:mt-0">
-            <div className="lg:sticky lg:top-24 space-y-6">
-              <Card className="border-amber-100 bg-amber-900 text-amber-50 rounded-[24px] sm:rounded-[32px] shadow-2xl overflow-hidden">
-                <CardHeader className="border-b border-white/10 p-5 sm:p-6">
-                  <CardTitle className="font-playfair text-xl sm:text-2xl flex items-center gap-2">
-                    <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6" />
-                    Résumé de la commande
-                  </CardTitle>
-                </CardHeader>
-
-                <CardContent className="p-5 sm:p-6 space-y-6">
-                  <div className="space-y-4 max-h-[300px] sm:max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
-                    {items.map((item) => (
-                      <div key={item.id} className="flex items-center gap-3 sm:gap-4 group">
-                        <div className="relative h-14 w-14 sm:h-16 sm:w-16 flex-shrink-0 rounded-xl sm:rounded-2xl overflow-hidden border border-white/10">
-                          <Image
-                            src={item.image || "/placeholder.svg"}
-                            alt={getSafeProductName(item)}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-xs sm:text-sm font-bold truncate">
-                            {getSafeProductName(item)}
-                          </h4>
-                          <p className="text-[10px] sm:text-xs text-amber-200/60">
-                            {item.quantity} {item.unit === "piece" ? "pcs" : "kg"} × {item.price} MAD
-                          </p>
-                        </div>
-
-                        <span className="font-bold text-amber-400 text-xs sm:text-sm">
-                          {(item.price * item.quantity).toFixed(0)} MAD
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Separator className="bg-white/10" />
-
-                  <div className="space-y-3">
-                    <div className="flex justify-between text-xs sm:text-sm">
-                      <span className="text-amber-200/70 italic">Sous-total</span>
-                      <span className="font-semibold">{subtotal.toFixed(0)} MAD</span>
-                    </div>
-
-                    <div className="flex justify-between text-xs sm:text-sm">
-                      <span className="text-amber-200/70 italic">Livraison</span>
-                      <span className={shipping === 0 ? "text-emerald-400 font-bold" : "font-semibold"}>
-                        {shipping === 0 ? "Gratuit" : `${shipping} MAD`}
-                      </span>
-                    </div>
-
-                    <Separator className="bg-white/10" />
-
-                    <div className="flex justify-between items-center pt-2">
-                      <span className="text-base sm:text-lg font-bold">Total</span>
-                      <span className="text-2xl sm:text-3xl font-playfair font-bold text-amber-400">
-                        {total.toFixed(0)} MAD
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="bg-white/5 border border-white/10 rounded-xl p-3 sm:p-4 flex gap-3 items-start">
-                    <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 shrink-0 mt-0.5" />
-                    <p className="text-[10px] sm:text-[11px] leading-relaxed text-amber-100/80 italic">
-                      Confirmation finale via WhatsApp après la validation.
-                    </p>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={isProcessing || items.length === 0}
-                    className="w-full bg-amber-500 hover:bg-amber-600 text-white h-14 sm:h-16 rounded-[16px] sm:rounded-[20px] shadow-lg text-base sm:text-lg font-bold group"
-                  >
-                    {isProcessing ? "Traitement..." : "Confirmer"}
-                    <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </CardContent>
-              </Card>
+              <div className="space-y-2">
+                <Label className="font-poppins text-xs sm:text-sm font-semibold text-[#8b7355]">
+                  Nom <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  {...register("lastName")}
+                  className="rounded-full border-[#cbad8c]/20 bg-white px-3 sm:px-4 font-poppins text-sm focus-visible:ring-[#cbad8c] h-10 sm:h-11 lg:h-12 w-full"
+                  placeholder="Nom de famille"
+                />
+                {errors.lastName && (
+                  <p className="font-poppins text-[10px] sm:text-xs text-red-500 ml-3">
+                    {errors.lastName.message}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-        </form>
+
+            {/* Phone & Email */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
+              <div className="space-y-2">
+                <Label className="font-poppins text-xs sm:text-sm font-semibold text-[#8b7355]">
+                  Téléphone <span className="text-red-500">*</span>
+                </Label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-[#cbad8c]/50 pointer-events-none" />
+                  <Input
+                    {...register("phone")}
+                    className="rounded-full border-[#cbad8c]/20 bg-white pl-9 sm:pl-10 pr-3 sm:pr-4 font-poppins text-sm focus-visible:ring-[#cbad8c] h-10 sm:h-11 lg:h-12 w-full"
+                    placeholder="0612345678"
+                    type="tel"
+                    inputMode="tel"
+                  />
+                </div>
+                {errors.phone && (
+                  <p className="font-poppins text-[10px] sm:text-xs text-red-500 ml-3">
+                    {errors.phone.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label className="font-poppins text-xs sm:text-sm font-semibold text-[#8b7355]">
+                  Email <span className="text-red-500">*</span>
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-[#cbad8c]/50 pointer-events-none" />
+                  <Input
+                    {...register("email")}
+                    type="email"
+                    inputMode="email"
+                    className="rounded-full border-[#cbad8c]/20 bg-white pl-9 sm:pl-10 pr-3 sm:pr-4 font-poppins text-sm focus-visible:ring-[#cbad8c] h-10 sm:h-11 lg:h-12 w-full"
+                    placeholder="votre@email.com"
+                  />
+                </div>
+                {errors.email && (
+                  <p className="font-poppins text-[10px] sm:text-xs text-red-500 ml-3">
+                    {errors.email.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Address */}
+            <div className="space-y-2">
+              <Label className="font-poppins text-xs sm:text-sm font-semibold text-[#8b7355]">
+                Adresse complète <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                {...register("address")}
+                className="rounded-full border-[#cbad8c]/20 bg-white px-3 sm:px-4 font-poppins text-sm focus-visible:ring-[#cbad8c] h-10 sm:h-11 lg:h-12 w-full"
+                placeholder="N°, Rue, Quartier..."
+              />
+              {errors.address && (
+                <p className="font-poppins text-[10px] sm:text-xs text-red-500 ml-3">
+                  {errors.address.message}
+                </p>
+              )}
+            </div>
+
+            {/* City & Postal Code */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
+              <div className="space-y-2">
+                <Label className="font-poppins text-xs sm:text-sm font-semibold text-[#8b7355]">
+                  Ville <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  {...register("city")}
+                  className="rounded-full border-[#cbad8c]/20 bg-white px-3 sm:px-4 font-poppins text-sm focus-visible:ring-[#cbad8c] h-10 sm:h-11 lg:h-12 w-full"
+                  placeholder="Ville"
+                />
+                {errors.city && (
+                  <p className="font-poppins text-[10px] sm:text-xs text-red-500 ml-3">
+                    {errors.city.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label className="font-poppins text-xs sm:text-sm font-semibold text-[#8b7355]">
+                  Code Postal <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  {...register("postalCode")}
+                  className="rounded-full border-[#cbad8c]/20 bg-white px-3 sm:px-4 font-poppins text-sm focus-visible:ring-[#cbad8c] h-10 sm:h-11 lg:h-12 w-full"
+                  placeholder="Code Postal"
+                  inputMode="numeric"
+                />
+                {errors.postalCode && (
+                  <p className="font-poppins text-[10px] sm:text-xs text-red-500 ml-3">
+                    {errors.postalCode.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Notes */}
+            <div className="space-y-2">
+              <Label className="font-poppins text-xs sm:text-sm font-semibold text-[#8b7355]">
+                Notes de livraison (Optionnel)
+              </Label>
+              <Textarea
+                {...register("notes")}
+                className="rounded-xl sm:rounded-2xl border-[#cbad8c]/20 bg-white px-3 sm:px-4 py-2.5 sm:py-3 font-poppins text-sm focus-visible:ring-[#cbad8c] min-h-[80px] sm:min-h-[100px] resize-none w-full"
+                placeholder="Instructions spéciales pour la livraison..."
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Payment Method Card */}
+        <Card className="overflow-hidden rounded-2xl sm:rounded-3xl border border-[#cbad8c]/20 bg-white shadow-sm">
+          <CardContent className="p-4 sm:p-5 lg:p-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 rounded-xl sm:rounded-2xl border-2 border-[#cbad8c]/30 bg-[#cbad8c]/5 p-4 sm:p-5">
+              <div className="flex h-10 w-10 sm:h-11 sm:w-11 lg:h-12 lg:w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] shadow-md">
+                <CreditCard className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="font-poppins font-bold text-neutral-900 text-sm sm:text-base mb-1">
+                  Paiement à la Livraison
+                </h4>
+                <p className="font-poppins text-xs sm:text-sm text-neutral-600">
+                  Payez en espèces ou par carte lors de la réception
+                </p>
+              </div>
+              <Badge className="rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] px-3 sm:px-4 py-1 sm:py-1.5 font-poppins text-[10px] sm:text-xs text-white hover:opacity-90 whitespace-nowrap self-start sm:self-center">
+                Sélectionné
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-    </div>
+
+      {/* RIGHT COLUMN - Order Summary */}
+      <div className="lg:col-span-5">
+        <div className="lg:sticky lg:top-24 space-y-4 sm:space-y-6">
+          <Card className="overflow-hidden rounded-2xl sm:rounded-3xl border border-[#cbad8c]/20 bg-gradient-to-br from-[#8b7355] to-[#6d5a42] text-white shadow-lg">
+            <CardHeader className="border-b border-white/10 p-4 sm:p-5 lg:p-6">
+              <CardTitle className="flex items-center gap-2 sm:gap-3 font-playfair text-lg sm:text-xl lg:text-2xl">
+                <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
+                <span className="truncate">Résumé</span>
+              </CardTitle>
+            </CardHeader>
+
+            <CardContent className="p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5 lg:space-y-6">
+              {/* Items List */}
+              <div className="space-y-3 sm:space-y-4 max-h-[250px] sm:max-h-[300px] lg:max-h-[350px] overflow-y-auto pr-1 sm:pr-2 scrollbar-thin scrollbar-thumb-[#cbad8c]/30 scrollbar-track-transparent">
+                {items.map((item) => (
+                  <div key={item.id} className="flex items-center gap-2.5 sm:gap-3 lg:gap-4 group">
+                    <div className="relative h-12 w-12 sm:h-14 sm:w-14 lg:h-16 lg:w-16 flex-shrink-0 overflow-hidden rounded-xl sm:rounded-2xl border border-white/10">
+                      <Image
+                        src={item.image || "/placeholder.svg"}
+                        alt={getSafeProductName(item)}
+                        fill
+                        sizes="(max-width: 640px) 48px, (max-width: 1024px) 56px, 64px"
+                        className="object-cover transition-transform group-hover:scale-110"
+                      />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-poppins text-xs sm:text-sm font-semibold truncate">
+                        {getSafeProductName(item)}
+                      </h4>
+                      <p className="font-poppins text-[10px] sm:text-xs text-white/60">
+                        {item.quantity} {item.unit === "piece" ? "pc" : "kg"} × {item.price} MAD
+                      </p>
+                    </div>
+
+                    <span className="font-poppins font-bold text-[#cbad8c] text-xs sm:text-sm whitespace-nowrap">
+                      {(item.price * item.quantity).toFixed(0)} MAD
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <Separator className="bg-white/10" />
+
+              {/* Price Breakdown */}
+              <div className="space-y-2.5 sm:space-y-3">
+                <div className="flex justify-between font-poppins text-xs sm:text-sm">
+                  <span className="text-white/70">Sous-total</span>
+                  <span className="font-semibold">{subtotal.toFixed(0)} MAD</span>
+                </div>
+
+                <div className="flex justify-between font-poppins text-xs sm:text-sm">
+                  <span className="text-white/70">Livraison</span>
+                  <span className={shipping === 0 ? "font-bold text-emerald-400" : "font-semibold"}>
+                    {shipping === 0 ? "Gratuit ✨" : `${shipping} MAD`}
+                  </span>
+                </div>
+
+                {subtotal < 500 && (
+                  <p className="font-poppins text-[10px] sm:text-xs text-[#cbad8c] bg-[#cbad8c]/10 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-center">
+                    +{(500 - subtotal).toFixed(0)} MAD pour livraison gratuite
+                  </p>
+                )}
+
+                <Separator className="bg-white/10" />
+
+                <div className="flex justify-between items-center pt-1 sm:pt-2">
+                  <span className="font-playfair text-base sm:text-lg font-semibold">Total</span>
+                  <span className="font-playfair text-2xl sm:text-3xl font-bold text-[#cbad8c]">
+                    {total.toFixed(0)} MAD
+                  </span>
+                </div>
+              </div>
+
+              {/* Security Notice */}
+              <div className="flex gap-2.5 sm:gap-3 items-start rounded-xl sm:rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-4">
+                <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5 text-[#cbad8c] shrink-0 mt-0.5" />
+                <p className="font-poppins text-[10px] sm:text-xs leading-relaxed text-white/80">
+                  Confirmation via WhatsApp après validation. Vos données sont sécurisées.
+                </p>
+              </div>
+
+              {/* Submit Button */}
+              <Button
+                type="submit"
+                disabled={isProcessing || items.length === 0}
+                className="w-full h-12 sm:h-13 lg:h-14 rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] font-poppins text-sm sm:text-base font-bold text-white shadow-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all group touch-manipulation"
+              >
+                {isProcessing ? (
+                  <>
+                    <div className="h-4 w-4 sm:h-5 sm:w-5 mr-2 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    <span className="truncate">Traitement...</span>
+                  </>
+                ) : (
+                  <>
+                    <Package className="mr-2 h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                    <span className="truncate">Confirmer la commande</span>
+                    <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:translate-x-1 shrink-0" />
+                  </>
+                )}
+              </Button>
+
+              {/* Trust Badges */}
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-1 sm:pt-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 rounded-lg sm:rounded-xl bg-white/5 p-2 sm:p-3 border border-white/10">
+                  <Truck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#cbad8c] shrink-0" />
+                  <span className="font-poppins text-[10px] sm:text-xs font-semibold truncate">24-48h</span>
+                </div>
+                <div className="flex items-center gap-1.5 sm:gap-2 rounded-lg sm:rounded-xl bg-white/5 p-2 sm:p-3 border border-white/10">
+                  <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#cbad8c] shrink-0" />
+                  <span className="font-poppins text-[10px] sm:text-xs font-semibold truncate">Sécurisé</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </form>
   )
 }

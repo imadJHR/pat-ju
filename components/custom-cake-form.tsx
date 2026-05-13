@@ -20,6 +20,8 @@ import {
   Mail,
   MapPin,
   MessageSquare,
+  Sparkles,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -73,7 +75,6 @@ export function CustomCakeForm() {
       const form = event.currentTarget;
       const formData = new FormData(form);
 
-      // Ensure API receives the exact names it expects
       formData.set("eventType", selectedType);
       formData.set("guests", String(guestCount));
       formData.set("totalPrice", String(estimatedPrice));
@@ -102,26 +103,53 @@ export function CustomCakeForm() {
     }
   };
 
+  const inputClassName =
+    "h-12 rounded-2xl border-[#cbad8c]/20 bg-white/85 px-4 font-poppins text-sm shadow-sm transition-all duration-300 placeholder:text-neutral-400 focus-visible:border-[#cbad8c]/50 focus-visible:ring-[#cbad8c]/25 sm:h-13";
+
+  const inputWithIconClassName =
+    "h-12 rounded-2xl border-[#cbad8c]/20 bg-white/85 pl-11 pr-4 font-poppins text-sm shadow-sm transition-all duration-300 placeholder:text-neutral-400 focus-visible:border-[#cbad8c]/50 focus-visible:ring-[#cbad8c]/25 sm:h-13";
+
+  const textareaClassName =
+    "min-h-[130px] resize-none rounded-2xl border-[#cbad8c]/20 bg-white/85 px-4 py-3 font-poppins text-sm shadow-sm transition-all duration-300 placeholder:text-neutral-400 focus-visible:border-[#cbad8c]/50 focus-visible:ring-[#cbad8c]/25 sm:min-h-[150px]";
+
+  const labelClassName = "font-poppins text-sm font-semibold text-[#8b7355]";
+
   if (isSubmitted) {
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="flex flex-col items-center justify-center text-center p-12 bg-white rounded-[32px] border border-amber-100 shadow-2xl"
+        initial={{ opacity: 0, scale: 0.96, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="
+          relative flex min-h-[520px] flex-col items-center justify-center overflow-hidden
+          rounded-[2rem] border border-[#cbad8c]/20 bg-white/85 px-5 py-12
+          text-center shadow-xl backdrop-blur-xl sm:px-8 lg:min-h-[620px]
+        "
       >
-        <div className="w-20 h-20 bg-amber-500 rounded-full flex items-center justify-center mb-6 shadow-lg shadow-amber-200">
-          <Check className="w-10 h-10 text-white" />
+        <div className="pointer-events-none absolute -top-24 right-[-80px] h-64 w-64 rounded-full bg-[#cbad8c]/20 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-[-100px] left-[-80px] h-72 w-72 rounded-full bg-[#b89968]/15 blur-3xl" />
+
+        <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-[#cbad8c]/25 bg-gradient-to-br from-[#cbad8c] to-[#b89968] shadow-xl shadow-[#cbad8c]/25 sm:h-28 sm:w-28">
+          <Check className="h-12 w-12 text-white sm:h-14 sm:w-14" />
         </div>
-        <h2 className="text-3xl font-playfair font-bold text-amber-600 mb-4">
+
+        <h2 className="relative font-playfair text-3xl font-bold text-[#cbad8c] sm:text-4xl">
           Demande Reçue !
         </h2>
-        <p className="text-muted-foreground max-w-sm mb-8">
+
+        <p className="relative mt-4 max-w-md font-poppins text-sm leading-7 text-neutral-600 sm:text-base">
           Merci ! Notre chef pâtissier étudie votre demande et vous contactera
           bientôt par téléphone ou WhatsApp pour confirmer les détails.
         </p>
+
         <Button
           onClick={() => window.location.reload()}
-          className="rounded-full bg-amber-500 hover:bg-amber-600 px-8 py-6 h-auto text-lg"
+          className="
+            relative mt-8 h-12 rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968]
+            px-7 font-poppins text-sm font-semibold text-white shadow-lg
+            transition-all duration-300 hover:scale-[1.02] hover:shadow-xl
+            sm:h-14 sm:px-8 sm:text-base
+          "
         >
           Créer un autre gâteau
         </Button>
@@ -133,33 +161,47 @@ export function CustomCakeForm() {
     <div className="w-full">
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
+        className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-12"
       >
         <input type="hidden" name="eventType" value={selectedType} />
         <input type="hidden" name="guests" value={guestCount} />
         <input type="hidden" name="totalPrice" value={estimatedPrice} />
 
         {/* COLONNE GAUCHE */}
-        <div className="lg:col-span-7 space-y-10">
+        <div className="space-y-8 lg:col-span-7 lg:space-y-10">
           {/* Étape 1 */}
-          <section className="space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500 text-white font-bold text-sm shadow-md">
+          <section
+            className="
+              relative overflow-hidden rounded-[2rem] border border-[#cbad8c]/20
+              bg-white/75 p-4 shadow-sm backdrop-blur-xl sm:p-6
+            "
+          >
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#cbad8c]/50 to-transparent" />
+
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#cbad8c] to-[#b89968] font-poppins text-sm font-bold text-white shadow-md">
                 1
               </div>
-              <h3 className="font-playfair text-2xl font-bold text-foreground">
-                Choisissez votre style
-              </h3>
+
+              <div>
+                <h3 className="font-playfair text-2xl font-semibold text-neutral-950 sm:text-3xl">
+                  Choisissez votre style
+                </h3>
+                <p className="mt-1 font-poppins text-sm text-neutral-500">
+                  Sélectionnez le type de gâteau souhaité.
+                </p>
+              </div>
             </div>
 
             <RadioGroup
               defaultValue={selectedType}
               onValueChange={setSelectedType}
-              className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-4"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-3"
             >
               {CAKE_TYPES.map((type) => {
                 const Icon = type.icon;
                 const isSelected = selectedType === type.id;
+
                 return (
                   <div key={type.id} className="relative">
                     <RadioGroupItem
@@ -167,36 +209,48 @@ export function CustomCakeForm() {
                       id={type.id}
                       className="peer sr-only"
                     />
+
                     <Label
                       htmlFor={type.id}
                       className={cn(
-                        "flex flex-col h-full items-center text-center gap-3 p-5 rounded-[24px] border-2 cursor-pointer transition-all duration-300 bg-white shadow-sm",
+                        `
+                          group flex h-full min-h-[190px] cursor-pointer flex-col items-center justify-center
+                          gap-4 rounded-3xl border bg-white/85 p-5 text-center shadow-sm
+                          backdrop-blur-xl transition-all duration-300 hover:-translate-y-1
+                          hover:shadow-xl sm:min-h-[210px] sm:p-6
+                        `,
                         isSelected
-                          ? "border-amber-500 bg-amber-50/50 shadow-amber-100"
-                          : "border-amber-50 hover:border-amber-200"
+                          ? "border-[#cbad8c]/70 bg-[#cbad8c]/7 shadow-lg shadow-[#cbad8c]/10"
+                          : "border-[#cbad8c]/20 hover:border-[#cbad8c]/45"
                       )}
                     >
                       <div
                         className={cn(
-                          "p-3 rounded-2xl transition-all duration-500",
+                          "rounded-2xl p-3 shadow-sm transition-all duration-500",
                           isSelected
-                            ? "bg-amber-500 text-white rotate-6 scale-110"
-                            : "bg-amber-50 text-amber-500"
+                            ? "scale-110 rotate-6 bg-gradient-to-br from-[#cbad8c] to-[#b89968] text-white shadow-[#cbad8c]/25"
+                            : "bg-[#cbad8c]/10 text-[#cbad8c] group-hover:scale-105"
                         )}
                       >
-                        <Icon className="w-6 h-6" />
+                        <Icon className="h-7 w-7" />
                       </div>
+
                       <div>
                         <span
                           className={cn(
-                            "block font-bold text-base mb-1",
-                            isSelected ? "text-amber-700" : "text-gray-700"
+                            "mb-2 block font-poppins text-sm font-bold leading-5 sm:text-base",
+                            isSelected ? "text-[#8b7355]" : "text-neutral-800"
                           )}
                         >
                           {type.label}
                         </span>
-                        <span className="text-xs text-muted-foreground leading-tight line-clamp-2">
+
+                        <span className="line-clamp-2 font-poppins text-xs leading-relaxed text-neutral-600">
                           {type.description}
+                        </span>
+
+                        <span className="mt-3 inline-flex rounded-full bg-[#cbad8c]/10 px-3 py-1 font-poppins text-xs font-semibold text-[#8b7355]">
+                          {type.price} DH / pers.
                         </span>
                       </div>
                     </Label>
@@ -207,21 +261,35 @@ export function CustomCakeForm() {
           </section>
 
           {/* Étape 2 */}
-          <section className="space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500 text-white font-bold text-sm shadow-md">
+          <section
+            className="
+              relative overflow-hidden rounded-[2rem] border border-[#cbad8c]/20
+              bg-white/75 p-4 shadow-sm backdrop-blur-xl sm:p-6
+            "
+          >
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#cbad8c]/50 to-transparent" />
+
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#cbad8c] to-[#b89968] font-poppins text-sm font-bold text-white shadow-md">
                 2
               </div>
-              <h3 className="font-playfair text-2xl font-bold text-foreground">
-                Personnalisation du gâteau
-              </h3>
+
+              <div>
+                <h3 className="font-playfair text-2xl font-semibold text-neutral-950 sm:text-3xl">
+                  Personnalisation du gâteau
+                </h3>
+                <p className="mt-1 font-poppins text-sm text-neutral-500">
+                  Parfum, message, design et image d&apos;inspiration.
+                </p>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white/50 p-6 rounded-[28px] border border-amber-100/50 shadow-inner">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
               <div className="space-y-2">
-                <Label htmlFor="guestsDisplay" className="text-sm font-semibold text-amber-800">
-                  Nombre d'invités
+                <Label htmlFor="guestsDisplay" className={labelClassName}>
+                  Nombre d&apos;invités
                 </Label>
+
                 <Input
                   id="guestsDisplay"
                   type="number"
@@ -231,75 +299,97 @@ export function CustomCakeForm() {
                   onChange={(e) =>
                     setGuestCount(Math.max(10, parseInt(e.target.value) || 10))
                   }
-                  className="rounded-xl border-amber-100 focus:ring-amber-500 h-12 text-lg font-bold"
+                  className={cn(inputClassName, "text-base font-bold")}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="flavor" className="text-sm font-semibold text-amber-800">
+                <Label htmlFor="flavor" className={labelClassName}>
                   Parfum souhaité
                 </Label>
+
                 <Input
                   id="flavor"
                   name="flavor"
                   required
                   placeholder="Ex: Vanille-Amande, Chocolat..."
-                  className="rounded-xl border-amber-100 h-12"
+                  className={inputClassName}
                 />
               </div>
 
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="cakeMessage" className="text-sm font-semibold text-amber-800">
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="cakeMessage" className={labelClassName}>
                   Message sur le gâteau
                 </Label>
+
                 <Input
                   id="cakeMessage"
                   name="cakeMessage"
                   placeholder='Ex: "Joyeux anniversaire Sara"'
-                  className="rounded-xl border-amber-100 h-12"
+                  className={inputClassName}
                 />
               </div>
 
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="design" className="text-sm font-semibold text-amber-800">
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="design" className={labelClassName}>
                   Détails du design
                 </Label>
+
                 <Textarea
                   id="design"
                   name="design"
                   rows={4}
                   required
                   placeholder="Couleurs, thème, étage, fleurs, style souhaité..."
-                  className="rounded-2xl border-amber-100 focus:ring-amber-500 resize-none"
+                  className={textareaClassName}
                 />
               </div>
 
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="notes" className="text-sm font-semibold text-amber-800">
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="notes" className={labelClassName}>
                   Notes supplémentaires
                 </Label>
+
                 <Textarea
                   id="notes"
                   name="notes"
                   rows={3}
                   placeholder="Toute précision utile pour votre commande..."
-                  className="rounded-2xl border-amber-100 focus:ring-amber-500 resize-none"
+                  className={textareaClassName}
                 />
               </div>
 
-              <div className="md:col-span-2">
-                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-amber-200 rounded-[20px] cursor-pointer bg-white hover:bg-amber-50 transition-colors">
-                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                    <Upload className="w-8 h-8 mb-2 text-amber-400" />
-                    <p className="text-sm text-amber-600 font-medium">
-                      Image d'inspiration (Optionnel)
-                    </p>
-                    {selectedFileName && (
-                      <p className="text-xs text-amber-500 mt-1">
-                        {selectedFileName}
-                      </p>
-                    )}
+              <div className="sm:col-span-2">
+                <label
+                  className="
+                    group flex min-h-40 w-full cursor-pointer flex-col items-center justify-center
+                    rounded-3xl border border-dashed border-[#cbad8c]/35 bg-white/85 px-5 py-7
+                    text-center shadow-sm backdrop-blur-xl transition-all duration-300
+                    hover:-translate-y-0.5 hover:border-[#cbad8c]/60 hover:bg-[#cbad8c]/5 hover:shadow-md
+                  "
+                >
+                  <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-[#cbad8c]/20 bg-[#cbad8c]/10 transition-transform duration-300 group-hover:scale-105">
+                    <Upload className="h-6 w-6 text-[#cbad8c]" />
                   </div>
+
+                  <p className="font-poppins text-sm font-bold text-[#8b7355]">
+                    Image d&apos;inspiration
+                    <span className="ml-1 font-normal text-neutral-400">
+                      (Optionnel)
+                    </span>
+                  </p>
+
+                  <p className="mt-1 max-w-xs font-poppins text-xs leading-5 text-neutral-500">
+                    Ajoutez une photo de référence pour mieux comprendre le style
+                    souhaité.
+                  </p>
+
+                  {selectedFileName && (
+                    <p className="mt-3 max-w-full truncate rounded-full bg-[#cbad8c]/10 px-4 py-1.5 font-poppins text-xs font-semibold text-[#8b7355]">
+                      {selectedFileName}
+                    </p>
+                  )}
+
                   <input
                     id="referenceImage"
                     name="referenceImage"
@@ -316,151 +406,208 @@ export function CustomCakeForm() {
           </section>
 
           {/* Étape 3 */}
-          <section className="space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500 text-white font-bold text-sm shadow-md">
+          <section
+            className="
+              relative overflow-hidden rounded-[2rem] border border-[#cbad8c]/20
+              bg-white/75 p-4 shadow-sm backdrop-blur-xl sm:p-6
+            "
+          >
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#cbad8c]/50 to-transparent" />
+
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#cbad8c] to-[#b89968] font-poppins text-sm font-bold text-white shadow-md">
                 3
               </div>
-              <h3 className="font-playfair text-2xl font-bold text-foreground">
-                Vos coordonnées
-              </h3>
+
+              <div>
+                <h3 className="font-playfair text-2xl font-semibold text-neutral-950 sm:text-3xl">
+                  Vos coordonnées
+                </h3>
+                <p className="mt-1 font-poppins text-sm text-neutral-500">
+                  Nous vous contacterons pour confirmer la demande.
+                </p>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="relative group md:col-span-2">
-                <User className="absolute left-4 top-4 h-4 w-4 text-amber-400" />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="group relative sm:col-span-2">
+                <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#cbad8c]" />
                 <Input
                   name="name"
                   required
                   placeholder="Votre nom complet"
-                  className="pl-11 rounded-xl h-12 border-amber-100 focus:ring-amber-500"
+                  className={inputWithIconClassName}
                 />
               </div>
 
-              <div className="relative group">
-                <Phone className="absolute left-4 top-4 h-4 w-4 text-amber-400" />
+              <div className="group relative">
+                <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#cbad8c]" />
                 <Input
                   name="phone"
                   required
                   placeholder="Téléphone"
-                  className="pl-11 rounded-xl h-12 border-amber-100 focus:ring-amber-500"
+                  className={inputWithIconClassName}
                 />
               </div>
 
-              <div className="relative group">
-                <Mail className="absolute left-4 top-4 h-4 w-4 text-amber-400" />
+              <div className="group relative">
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#cbad8c]" />
                 <Input
                   name="email"
                   type="email"
                   required
                   placeholder="Adresse email"
-                  className="pl-11 rounded-xl h-12 border-amber-100 focus:ring-amber-500"
+                  className={inputWithIconClassName}
                 />
               </div>
 
-              <div className="relative group">
-                <CalendarIcon className="absolute left-4 top-4 h-4 w-4 text-amber-400" />
+              <div className="group relative">
+                <CalendarIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#cbad8c]" />
                 <Input
                   name="eventDate"
                   required
                   type="date"
-                  className="pl-11 rounded-xl h-12 border-amber-100 focus:ring-amber-500"
+                  className={inputWithIconClassName}
                 />
               </div>
 
-              <div className="relative group">
-                <MapPin className="absolute left-4 top-4 h-4 w-4 text-amber-400" />
+              <div className="group relative">
+                <MapPin className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#cbad8c]" />
                 <Input
                   name="city"
                   placeholder="Ville"
-                  className="pl-11 rounded-xl h-12 border-amber-100 focus:ring-amber-500"
+                  className={inputWithIconClassName}
                 />
               </div>
 
-              <div className="relative group md:col-span-2">
-                <MapPin className="absolute left-4 top-4 h-4 w-4 text-amber-400" />
+              <div className="group relative sm:col-span-2">
+                <MapPin className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#cbad8c]" />
                 <Input
                   name="address"
                   placeholder="Adresse complète (optionnel)"
-                  className="pl-11 rounded-xl h-12 border-amber-100 focus:ring-amber-500"
+                  className={inputWithIconClassName}
                 />
               </div>
             </div>
           </section>
         </div>
 
-        {/* COLONNE DROITE */}
-        <div className="lg:col-span-5 relative mt-10 lg:mt-0">
+        {/* COLONNE DROITE - STICKY SIDEBAR */}
+        <div className="relative lg:col-span-5">
           <div className="lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-[32px] bg-white border border-amber-100 shadow-2xl">
-              <div className="bg-amber-600 p-8 text-white">
-                <h4 className="font-great-vibes text-4xl mb-1">
-                  Résumé de l'œuvre
-                </h4>
-                <p className="text-amber-100 text-xs tracking-widest uppercase">
-                  Pâtisserie Les Jumeaux
-                </p>
+            <div
+              className="
+                relative overflow-hidden rounded-[2rem] border border-[#cbad8c]/20
+                bg-white/90 shadow-xl backdrop-blur-xl
+              "
+            >
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#cbad8c]/60 to-transparent" />
+
+              {/* Header */}
+              <div className="relative overflow-hidden bg-gradient-to-br from-[#cbad8c] to-[#b89968] p-6 text-white sm:p-8">
+                <div className="absolute -right-20 -top-20 h-48 w-48 rounded-full bg-white/15 blur-2xl" />
+                <div className="absolute -bottom-24 left-[-70px] h-56 w-56 rounded-full bg-black/10 blur-3xl" />
+
+                <div className="relative">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/15 backdrop-blur-md">
+                    <Sparkles className="h-6 w-6 text-white" />
+                  </div>
+
+                  <h4 className="font-great-vibes text-4xl leading-tight sm:text-5xl">
+                    Résumé de votre commande
+                  </h4>
+
+                  <p className="mt-2 font-poppins text-xs font-semibold uppercase tracking-[0.22em] text-white/80">
+                    Pâtisserie Les Jumeaux
+                  </p>
+                </div>
               </div>
 
-              <div className="p-8 space-y-6">
-                <div className="flex justify-between items-center text-sm border-b border-amber-50 pb-4">
-                  <span className="text-muted-foreground italic">Type de gâteau</span>
-                  <span className="font-bold text-amber-700">
-                    {selectedTypeData?.label}
-                  </span>
+              {/* Content */}
+              <div className="space-y-5 p-5 sm:p-7">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#cbad8c]/15 bg-[#fbf7f1]/75 px-4 py-3">
+                    <span className="font-poppins text-xs text-neutral-600 sm:text-sm">
+                      Type de gâteau
+                    </span>
+                    <span className="text-right font-poppins text-xs font-bold text-[#8b7355] sm:text-sm">
+                      {selectedTypeData?.label}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#cbad8c]/15 bg-[#fbf7f1]/75 px-4 py-3">
+                    <span className="font-poppins text-xs text-neutral-600 sm:text-sm">
+                      Prix au convive
+                    </span>
+                    <span className="font-poppins text-xs font-semibold text-neutral-950 sm:text-sm">
+                      {selectedTypeData?.price} DH
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#cbad8c]/15 bg-[#fbf7f1]/75 px-4 py-3">
+                    <span className="font-poppins text-xs text-neutral-600 sm:text-sm">
+                      Nombre d&apos;invités
+                    </span>
+                    <span className="font-poppins text-xs font-bold text-[#8b7355] sm:text-sm">
+                      {guestCount} pers.
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex justify-between items-center text-sm border-b border-amber-50 pb-4">
-                  <span className="text-muted-foreground italic">Prix au convive</span>
-                  <span className="font-medium text-foreground">
-                    {selectedTypeData?.price} DH
-                  </span>
-                </div>
-
-                <div className="flex justify-between items-center text-sm border-b border-amber-50 pb-4">
-                  <span className="text-muted-foreground italic">Nombre d'invités</span>
-                  <span className="font-bold text-amber-700">
-                    {guestCount} pers.
-                  </span>
-                </div>
-
-                <div className="py-4 text-center">
-                  <span className="block text-sm text-muted-foreground mb-1">
+                <div className="relative overflow-hidden rounded-3xl border border-[#cbad8c]/20 bg-gradient-to-br from-[#cbad8c]/10 to-[#b89968]/5 px-4 py-6 text-center shadow-sm">
+                  <span className="mb-2 block font-poppins text-sm text-neutral-600">
                     Total estimé
                   </span>
-                  <span className="text-5xl font-playfair font-bold text-amber-600">
-                    {estimatedPrice}{" "}
-                    <span className="text-lg font-sans text-amber-400">DH</span>
+
+                  <span className="font-playfair text-5xl font-bold text-[#cbad8c] sm:text-6xl">
+                    {estimatedPrice}
+                    <span className="ml-2 font-poppins text-lg font-bold text-[#b89968]">
+                      DH
+                    </span>
                   </span>
                 </div>
 
-                <div className="rounded-2xl bg-amber-50 p-4 flex gap-3">
-                  <Info className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                  <p className="text-[11px] text-amber-800 leading-relaxed italic">
+                <div className="flex gap-3 rounded-2xl border border-[#cbad8c]/15 bg-[#cbad8c]/7 p-4">
+                  <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#cbad8c]" />
+                  <p className="font-poppins text-xs leading-6 text-[#8b7355]">
                     Le prix final peut varier en fonction des décorations
                     spécifiques, du niveau de détail et des éléments premium.
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-amber-100 p-4 flex gap-3">
-                  <MessageSquare className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                  <p className="text-[11px] text-amber-700 leading-relaxed italic">
-                    Après validation, une confirmation peut s’ouvrir via WhatsApp
-                    automatiquement.
+                <div className="flex gap-3 rounded-2xl border border-[#cbad8c]/20 bg-white/80 p-4 shadow-sm">
+                  <MessageSquare className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#cbad8c]" />
+                  <p className="font-poppins text-xs leading-6 text-[#8b7355]">
+                    Après validation, une confirmation peut s&apos;ouvrir via
+                    WhatsApp automatiquement.
                   </p>
                 </div>
 
                 <Button
                   type="submit"
                   disabled={isSubmitting || guestCount < 10}
-                  className="w-full h-16 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-lg font-bold shadow-lg shadow-amber-200 group"
+                  className="
+                    group h-14 w-full rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968]
+                    font-poppins text-base font-bold text-white shadow-lg shadow-[#cbad8c]/25
+                    transition-all duration-300 hover:scale-[1.02] hover:shadow-xl
+                    disabled:cursor-not-allowed disabled:opacity-50 sm:h-16 sm:text-lg
+                  "
                 >
-                  {isSubmitting ? "Envoi en cours..." : "Valider ma demande"}
-                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Envoi en cours...
+                    </>
+                  ) : (
+                    <>
+                      Valider ma demande
+                      <ArrowRight className="ml-2 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
+                    </>
+                  )}
                 </Button>
 
-                <p className="text-center text-[10px] text-muted-foreground mt-4">
-                  Aucun paiement n'est requis à cette étape.
+                <p className="text-center font-poppins text-[11px] leading-5 text-neutral-500">
+                  Aucun paiement n&apos;est requis à cette étape.
                 </p>
               </div>
             </div>

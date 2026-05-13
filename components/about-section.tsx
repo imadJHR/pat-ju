@@ -16,29 +16,29 @@ const features = [
     icon: Wheat,
     title: "Méthodes Traditionnelles",
     description:
-      "Nous utilisons uniquement des techniques traditionnelles et des ingrédients authentiques importés directement du Maroc.",
-    color: "from-amber-400 to-amber-500",
+      "Techniques ancestrales et ingrédients authentiques du Maroc.",
+    color: "from-[#cbad8c] to-[#b89968]",
   },
   {
     icon: Gem,
     title: "Ingrédients Premium",
     description:
-      "Chaque pâtisserie est faite avec les meilleures amandes, miel et épices provenant de fournisseurs marocains de confiance.",
-    color: "from-amber-500 to-amber-600",
+      "Amandes, miel et épices des meilleurs fournisseurs marocains.",
+    color: "from-[#b89968] to-[#a08050]",
   },
   {
     icon: ChefHat,
     title: "Artisanat d'Art",
     description:
-      "Nos maîtres pâtissiers ont été formés aux méthodes traditionnelles de la confiserie marocaine.",
-    color: "from-amber-400 to-amber-500",
+      "Maîtres pâtissiers formés aux méthodes traditionnelles.",
+    color: "from-[#cbad8c] to-[#d4a574]",
   },
   {
     icon: Clock,
     title: "Années d'Expérience",
     description:
-      "Des décennies d'expertise dans la création de l'équilibre parfait des saveurs et des textures.",
-    color: "from-amber-500 to-amber-600",
+      "Décennies d'expertise dans l'art de la pâtisserie.",
+    color: "from-[#b89968] to-[#cbad8c]",
   },
 ];
 
@@ -47,7 +47,8 @@ const containerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15,
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
     },
   },
 };
@@ -59,7 +60,7 @@ const itemVariants: Variants = {
     y: 0,
     transition: {
       duration: 0.6,
-      ease: [0.16, 1, 0.3, 1],
+      ease: [0.25, 0.4, 0.25, 1],
     },
   },
 };
@@ -68,129 +69,193 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative overflow-hidden bg-gradient-to-b from-[#fffaf3] via-white to-[#fff4e6] py-16 sm:py-20 lg:py-24"
+      className="relative overflow-hidden bg-white py-20 sm:py-24 lg:py-32"
     >
-      <div className="absolute left-0 top-0 h-96 w-96 rounded-full bg-amber-200/20 blur-3xl" />
-      <div className="absolute right-0 bottom-0 h-96 w-96 rounded-full bg-orange-200/20 blur-3xl" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#d4b05d_1px,transparent_1px)] [background-size:32px_32px]" />
+      {/* Subtle decorative background */}
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute left-0 top-0 h-[600px] w-[600px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[#cbad8c]/5 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-[700px] w-[700px] translate-x-1/3 translate-y-1/3 rounded-full bg-[#cbad8c]/5 blur-3xl" />
+      </div>
 
       <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto mb-12 max-w-3xl text-center sm:mb-16"
-        >
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/70 px-4 py-2 text-sm font-medium text-amber-700 shadow-sm backdrop-blur">
-            <Sparkles className="h-4 w-4 fill-amber-400 text-amber-400" />
-            Notre Histoire
-          </div>
-
-          <h2 className="font-great-vibes text-4xl text-amber-500 sm:text-5xl md:text-6xl">
-            Notre Héritage
-          </h2>
-
-          <p className="mx-auto mt-4 max-w-2xl font-playfair text-base leading-7 text-foreground/70 sm:text-lg md:text-xl">
-            Un Voyage à Travers la Tradition Culinaire Marocaine
-          </p>
-
-          <div className="mx-auto mt-6 flex items-center justify-center gap-3">
-            <div className="h-px w-12 sm:w-16 bg-gradient-to-r from-transparent to-amber-400" />
-            <div className="h-2 w-2 rotate-45 rounded-sm bg-amber-400" />
-            <div className="h-px w-12 sm:w-16 bg-gradient-to-l from-transparent to-amber-400" />
-          </div>
-        </motion.div>
-
+        {/* Hero Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="mx-auto mb-16 max-w-4xl"
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          className="mx-auto mb-16 max-w-3xl text-center sm:mb-20"
         >
-          <Card className="relative overflow-hidden rounded-[28px] border-0 bg-gradient-to-br from-white via-[#fefdfb] to-[#fff9f3] shadow-[0_12px_40px_rgba(212,176,93,0.15)] backdrop-blur-sm">
-            <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-gradient-to-br from-amber-100/50 to-transparent blur-xl" />
-            <div className="absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-gradient-to-tr from-amber-100/50 to-transparent blur-xl" />
+          {/* Badge */}
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            viewport={{ once: true }}
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#cbad8c]/30 bg-white/80 px-5 py-2.5 backdrop-blur-sm"
+          >
+            <Sparkles className="h-4 w-4 fill-[#cbad8c] text-[#cbad8c]" />
+            <span className="font-poppins text-xs font-semibold uppercase tracking-[0.2em] text-[#8b7355]">
+              Notre Cœur
+            </span>
+          </motion.div>
 
-            <CardContent className="relative p-6 sm:p-8 md:p-12">
-              <div className="relative">
-                <div className="absolute -left-2 -top-2 text-6xl font-serif leading-none text-amber-200/50 sm:-left-4 sm:-top-4 sm:text-8xl">
-                  "
-                </div>
+          {/* Main Title */}
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+            viewport={{ once: true }}
+            className="mb-4 font-playfair text-4xl font-semibold text-neutral-900 sm:text-5xl lg:text-6xl"
+          >
+            Notre Héritage
+          </motion.h2>
 
-                <p className="font-playfair text-center text-lg leading-relaxed text-foreground/80 sm:px-8 md:text-xl">
-                  Depuis des générations, Pâtisseries Les Jumeaux perpétue
-                  l&apos;art de la confection des pâtisseries marocaines
-                  authentiques, en suivant des recettes ancestrales transmises à
-                  travers les siècles. Chaque création raffinée reflète le riche
-                  patrimoine culinaire du Maroc et raconte une histoire de
-                  tradition et de passion.
-                </p>
+          {/* Divider */}
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+            viewport={{ once: true }}
+            className="mx-auto mb-6 flex items-center justify-center gap-3"
+          >
+            <div className="h-px w-16 bg-gradient-to-r from-transparent to-[#cbad8c]/40" />
+            <div className="h-1.5 w-1.5 rounded-full bg-[#cbad8c]" />
+            <div className="h-px w-16 bg-gradient-to-l from-transparent to-[#cbad8c]/40" />
+          </motion.div>
 
-                <div className="mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
-              </div>
-            </CardContent>
-          </Card>
+          {/* Subtitle */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ delay: 0.5, duration: 0.6 }}
+            viewport={{ once: true }}
+            className="font-great-vibes text-2xl text-[#cbad8c] sm:text-3xl lg:text-4xl"
+          >
+            Générations de passion, traditions de saveurs
+          </motion.p>
         </motion.div>
 
+        {/* Main Story Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.2 }}
+          className="mx-auto mb-16 max-w-4xl sm:mb-20"
+        >
+          <div className="rounded-3xl border border-[#cbad8c]/20 bg-gradient-to-br from-white to-[#cbad8c]/5 p-8 shadow-lg sm:p-12">
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              transition={{ delay: 0.3, duration: 0.6 }}
+              viewport={{ once: true }}
+              className="text-center font-poppins text-lg leading-relaxed text-neutral-700 sm:text-xl"
+            >
+              Depuis 1995, nous perpétuons l&apos;art authentique de la
+              pâtisserie marocaine. Chaque création raconte l&apos;histoire de
+              nos ancêtres, de leurs traditions et de leur amour pour la
+              délicatesse des saveurs.
+            </motion.p>
+
+            {/* Decorative Line */}
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              transition={{ delay: 0.5, duration: 0.6 }}
+              viewport={{ once: true }}
+              className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-[#cbad8c] to-transparent"
+            />
+          </div>
+        </motion.div>
+
+        {/* Features Grid */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          viewport={{ once: true }}
+          className="mb-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8"
         >
-          {features.map((feature, index) => (
-            <motion.div
-              key={feature.title}
-              variants={itemVariants}
-              transition={{ delay: index * 0.1 }}
-              className="h-full"
-            >
-              <Card className="group relative h-full overflow-hidden rounded-[24px] border-0 bg-gradient-to-b from-white via-[#fefdfb] to-[#fff9f3] shadow-[0_8px_30px_rgba(212,176,93,0.12)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(212,176,93,0.20)]">
-                <div className="pointer-events-none absolute -inset-1 bg-gradient-to-r from-amber-200/0 via-amber-300/10 to-amber-200/0 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
-
-                <CardContent className="relative flex h-full flex-col items-center p-6 sm:p-7">
-                  <div
-                    className={`mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br ${feature.color} shadow-lg transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 sm:h-20 sm:w-20`}
+          {features.map((feature, index) => {
+            const Icon = feature.icon;
+            return (
+              <motion.div
+                key={feature.title}
+                variants={itemVariants}
+                className="group"
+              >
+                <div className="h-full rounded-3xl border border-[#cbad8c]/20 bg-white p-8 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl hover:shadow-[#cbad8c]/10">
+                  {/* Icon */}
+                  <motion.div
+                    initial={{ scale: 0, rotate: -180 }}
+                    whileInView={{ scale: 1, rotate: 0 }}
+                    transition={{
+                      delay: index * 0.1 + 0.3,
+                      type: "spring",
+                      stiffness: 200,
+                    }}
+                    viewport={{ once: true }}
+                    className={`mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${feature.color} shadow-lg shadow-[#cbad8c]/30 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6`}
                   >
-                    <feature.icon className="h-7 w-7 text-white sm:h-9 sm:w-9" />
-                  </div>
+                    <Icon className="h-7 w-7 text-white" />
+                  </motion.div>
 
-                  <h3 className="mb-3 text-center font-playfair text-lg font-bold text-foreground sm:text-xl">
+                  {/* Content */}
+                  <h3 className="mb-3 font-playfair text-xl font-semibold text-neutral-900">
                     {feature.title}
                   </h3>
-
-                  <p className="text-center text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  <p className="font-poppins text-sm leading-relaxed text-neutral-600">
                     {feature.description}
                   </p>
 
-                  <div className="mt-5 h-px w-12 rounded-full bg-gradient-to-r from-transparent via-amber-300 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                </CardContent>
-
-                <div className="absolute -right-6 -top-6 h-16 w-16 rounded-full bg-gradient-to-br from-amber-100/30 to-transparent blur-lg opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-              </Card>
-            </motion.div>
-          ))}
+                  {/* Hover Line */}
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    whileHover={{ scaleX: 1 }}
+                    transition={{ duration: 0.3 }}
+                    className="mt-5 h-1 w-12 rounded-full bg-gradient-to-r from-[#cbad8c] to-transparent"
+                    style={{ transformOrigin: "left" }}
+                  />
+                </div>
+              </motion.div>
+            );
+          })}
         </motion.div>
 
+        {/* Love Section */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.7, delay: 0.4 }}
-          className="mx-auto mt-16 max-w-2xl text-center"
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="mx-auto max-w-2xl text-center"
         >
-          <div className="rounded-[28px] border border-amber-100 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/80 p-6 shadow-sm backdrop-blur sm:p-8">
-            <Heart className="mx-auto mb-4 h-10 w-10 text-amber-500" />
-            <h3 className="mb-3 font-playfair text-xl font-bold text-foreground sm:text-2xl">
-              Fait avec Amour & Tradition
+          <div className="group rounded-3xl border border-[#cbad8c]/30 bg-gradient-to-br from-[#cbad8c]/10 to-[#cbad8c]/5 p-10 shadow-lg transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-[#cbad8c]/20 sm:p-12">
+            <motion.div
+              animate={{ scale: [1, 1.1, 1] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <Heart
+                className="mx-auto mb-6 h-14 w-14 fill-[#cbad8c] text-[#cbad8c] transition-transform duration-500 group-hover:scale-110"
+              />
+            </motion.div>
+
+            <h3 className="mb-4 font-playfair text-3xl font-semibold text-neutral-900 sm:text-4xl">
+              Fait avec Amour
             </h3>
-            <p className="text-sm text-muted-foreground sm:text-base">
-              Chaque pâtisserie est préparée quotidiennement dans notre atelier
-              avec les mêmes méthodes transmises de génération en génération.
+
+            <p className="font-poppins text-base leading-relaxed text-neutral-700 sm:text-lg">
+              Chaque pâtisserie naît de nos mains, de nos traditions et de notre
+              passion pour l&apos;excellence.
             </p>
+
+            {/* Decorative dots */}
+            <div className="mt-6 flex items-center justify-center gap-2">
+              <div className="h-2 w-2 rounded-full bg-[#cbad8c]/40" />
+              <div className="h-2 w-2 rounded-full bg-[#cbad8c]" />
+              <div className="h-2 w-2 rounded-full bg-[#cbad8c]/40" />
+            </div>
           </div>
         </motion.div>
       </div>

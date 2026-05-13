@@ -26,7 +26,7 @@ const testimonials = [
     text: "Qualité et goût exceptionnels. Ces pâtisseries me transportent dans les souks de Marrakech. Je recommande vivement !",
   },
   {
-    name: "Maria Rodriguez",
+    name: "Houssam mouktir",
     location: "Madrid, Espagne",
     rating: 5,
     text: "Les cornes de gazelle sont absolument divines ! Un équilibre parfait entre douceur et texture. Je recommanderai sans hésiter.",
@@ -35,9 +35,9 @@ const testimonials = [
 
 const slideVariants = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 80 : -80,
+    x: direction > 0 ? 100 : -100,
     opacity: 0,
-    scale: 0.96,
+    scale: 0.95,
   }),
   center: {
     x: 0,
@@ -45,9 +45,9 @@ const slideVariants = {
     scale: 1,
   },
   exit: (direction: number) => ({
-    x: direction < 0 ? 80 : -80,
+    x: direction < 0 ? 100 : -100,
     opacity: 0,
-    scale: 0.96,
+    scale: 0.95,
   }),
 };
 
@@ -75,7 +75,9 @@ export function TestimonialsSection() {
 
   const prevTestimonial = useCallback(() => {
     setDirection(-1);
-    setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+    setCurrentIndex(
+      (prev) => (prev - 1 + testimonials.length) % testimonials.length
+    );
     setIsAutoPlaying(false);
   }, []);
 
@@ -93,55 +95,85 @@ export function TestimonialsSection() {
   return (
     <section
       id="testimonials"
-      className="relative overflow-hidden bg-gradient-to-b from-[#fffaf3] via-white to-[#fff4e6] py-16 sm:py-20 lg:py-24"
+      className="relative overflow-hidden bg-gradient-to-b from-[#cbad8c]/5 via-white to-white py-20 sm:py-24 lg:py-32"
     >
-      {/* Background decoration */}
-      <div className="absolute left-0 top-0 h-80 w-80 rounded-full bg-amber-200/20 blur-3xl" />
-      <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-orange-200/20 blur-3xl" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#d4b05d_1px,transparent_1px)] [background-size:30px_30px]" />
+      {/* Subtle decorative background */}
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute left-0 top-1/4 h-96 w-96 -translate-x-1/3 rounded-full bg-[#cbad8c]/10 blur-3xl" />
+        <div className="absolute bottom-1/4 right-0 h-96 w-96 translate-x-1/3 rounded-full bg-[#cbad8c]/10 blur-3xl" />
+      </div>
 
       <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto mb-12 max-w-3xl text-center sm:mb-16"
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          className="mx-auto mb-16 max-w-3xl text-center sm:mb-20"
         >
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/70 px-4 py-2 text-sm font-medium text-amber-700 shadow-sm backdrop-blur">
-            <Sparkles className="h-4 w-4 fill-amber-400 text-amber-400" />
-            Témoignages
-          </div>
+          {/* Badge */}
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            viewport={{ once: true }}
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#cbad8c]/30 bg-white/80 px-5 py-2.5 backdrop-blur-sm"
+          >
+            <Sparkles className="h-4 w-4 fill-[#cbad8c] text-[#cbad8c]" />
+            <span className="font-poppins text-xs font-semibold uppercase tracking-[0.2em] text-[#8b7355]">
+              Témoignages
+            </span>
+          </motion.div>
 
-          <h2 className="font-great-vibes text-4xl text-amber-500 sm:text-5xl md:text-6xl">
+          {/* Title */}
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+            viewport={{ once: true }}
+            className="mb-4 font-playfair text-4xl font-semibold text-neutral-900 sm:text-5xl lg:text-6xl"
+          >
             Ce Que Disent Nos Clients
-          </h2>
+          </motion.h2>
 
-          <p className="mx-auto mt-4 max-w-2xl font-playfair text-base leading-7 text-foreground/70 sm:text-lg md:text-xl">
+          {/* Divider */}
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+            viewport={{ once: true }}
+            className="mx-auto mb-6 flex items-center justify-center gap-3"
+          >
+            <div className="h-px w-16 bg-gradient-to-r from-transparent to-[#cbad8c]/40" />
+            <div className="h-1.5 w-1.5 rounded-full bg-[#cbad8c]" />
+            <div className="h-px w-16 bg-gradient-to-l from-transparent to-[#cbad8c]/40" />
+          </motion.div>
+
+          {/* Subtitle */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ delay: 0.5, duration: 0.6 }}
+            viewport={{ once: true }}
+            className="font-poppins text-base leading-relaxed text-neutral-600 sm:text-lg"
+          >
             Témoignages d&apos;amateurs de pâtisseries du monde entier
-          </p>
-
-          <div className="mx-auto mt-6 flex items-center justify-center gap-3">
-            <div className="h-px w-12 sm:w-16 bg-gradient-to-r from-transparent to-amber-400" />
-            <div className="h-2.5 w-2.5 rotate-45 rounded-sm bg-amber-400" />
-            <div className="h-px w-12 sm:w-16 bg-gradient-to-l from-transparent to-amber-400" />
-          </div>
+          </motion.p>
         </motion.div>
 
-        {/* Carousel */}
+        {/* Carousel Container */}
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7, delay: 0.15 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.2 }}
           className="mx-auto max-w-4xl"
         >
-          <div className="relative overflow-hidden rounded-[28px]">
-            <div className="absolute -inset-1 bg-gradient-to-r from-amber-200/20 via-amber-300/10 to-amber-200/20 blur-2xl" />
-
-            <Card className="relative overflow-hidden rounded-[28px] border border-amber-100/70 bg-white/85 shadow-[0_15px_45px_rgba(212,176,93,0.15)] backdrop-blur-xl">
-              <CardContent className="relative p-6 sm:p-8 md:p-12 lg:p-14">
+          {/* Card */}
+          <div className="relative">
+            <Card className="overflow-hidden rounded-[32px] border border-[#cbad8c]/20 bg-white shadow-2xl">
+              <CardContent className="relative p-8 sm:p-12 lg:p-16">
                 <AnimatePresence mode="wait" initial={false} custom={direction}>
                   <motion.div
                     key={currentIndex}
@@ -151,78 +183,101 @@ export function TestimonialsSection() {
                     animate="center"
                     exit="exit"
                     transition={{
-                      x: { type: "spring", stiffness: 280, damping: 28 },
-                      opacity: { duration: 0.25 },
-                      scale: { duration: 0.25 },
+                      x: { type: "spring", stiffness: 300, damping: 30 },
+                      opacity: { duration: 0.3 },
+                      scale: { duration: 0.3 },
                     }}
                     className="flex flex-col items-center text-center"
                   >
-                    {/* Quote */}
-                    <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-amber-500 shadow-lg sm:h-16 sm:w-16">
-                      <Quote className="h-6 w-6 text-white sm:h-7 sm:w-7" />
-                    </div>
+                    {/* Quote Icon */}
+                    <motion.div
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: "spring", stiffness: 200 }}
+                      className="mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#cbad8c] to-[#b89968] shadow-lg shadow-[#cbad8c]/30"
+                    >
+                      <Quote className="h-8 w-8 text-white" />
+                    </motion.div>
 
-                    {/* Text */}
-                    <p className="max-w-3xl font-playfair text-lg leading-8 text-foreground/80 sm:text-xl md:text-2xl md:leading-10">
+                    {/* Testimonial Text */}
+                    <p className="max-w-3xl font-poppins text-lg leading-relaxed text-neutral-700 sm:text-xl lg:text-2xl lg:leading-relaxed">
                       &ldquo;{current.text}&rdquo;
                     </p>
 
                     {/* Stars */}
-                    <div className="mt-6 flex items-center justify-center gap-1">
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.2 }}
+                      className="mt-8 flex items-center justify-center gap-2"
+                    >
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`h-5 w-5 ${
+                          className={`h-6 w-6 ${
                             i < current.rating
-                              ? "fill-amber-400 text-amber-400"
-                              : "text-amber-200"
+                              ? "fill-[#cbad8c] text-[#cbad8c]"
+                              : "fill-neutral-200 text-neutral-200"
                           }`}
                         />
                       ))}
-                    </div>
+                    </motion.div>
 
-                    {/* Name + location */}
-                    <div className="mt-6">
-                      <h4 className="font-playfair text-xl font-bold text-foreground">
+                    {/* Author Info */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.3 }}
+                      className="mt-8"
+                    >
+                      <h4 className="font-playfair text-xl font-semibold text-neutral-900 sm:text-2xl">
                         {current.name}
                       </h4>
-                      <p className="mt-1 text-sm uppercase tracking-[0.2em] text-muted-foreground">
+                      <p className="mt-2 font-poppins text-sm uppercase tracking-wider text-neutral-500">
                         {current.location}
                       </p>
-                    </div>
+                    </motion.div>
                   </motion.div>
                 </AnimatePresence>
 
-                {/* Decorative corners */}
-                <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br from-amber-100/50 to-transparent blur-xl" />
-                <div className="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-gradient-to-tr from-amber-100/50 to-transparent blur-xl" />
+                {/* Decorative Corners */}
+                <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#cbad8c]/5 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-[#cbad8c]/5 blur-3xl" />
               </CardContent>
             </Card>
           </div>
 
           {/* Controls */}
-          <div className="mt-8 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+            viewport={{ once: true }}
+            className="mt-10 flex flex-col items-center justify-center gap-6 sm:flex-row"
+          >
+            {/* Prev Button */}
             <Button
               variant="outline"
               size="icon"
               onClick={prevTestimonial}
               onMouseEnter={() => setIsAutoPlaying(false)}
-              className="group h-11 w-11 rounded-full border-amber-200 bg-white/80 text-amber-600 shadow-md backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:bg-amber-500 hover:text-white hover:shadow-lg"
+              className="h-12 w-12 rounded-full border-2 border-[#cbad8c]/30 bg-white text-[#cbad8c] transition-all duration-300 hover:scale-110 hover:border-[#cbad8c] hover:bg-[#cbad8c] hover:text-white"
               aria-label="Témoignage précédent"
             >
-              <ChevronLeft className="h-5 w-5 transition-transform group-hover:-translate-x-0.5" />
+              <ChevronLeft className="h-5 w-5" />
             </Button>
 
-            <div className="flex items-center gap-2">
+            {/* Dots Indicators */}
+            <div className="flex items-center gap-3">
               {testimonials.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => goToTestimonial(index)}
                   onMouseEnter={() => setIsAutoPlaying(false)}
-                  className={`relative rounded-full transition-all duration-300 ${
+                  className={`rounded-full transition-all duration-300 ${
                     index === currentIndex
-                      ? "h-3 w-8 bg-amber-500"
-                      : "h-3 w-3 bg-amber-200 hover:bg-amber-300"
+                      ? "h-3 w-8 bg-[#cbad8c]"
+                      : "h-3 w-3 bg-[#cbad8c]/30 hover:bg-[#cbad8c]/50"
                   }`}
                   aria-label={`Aller au témoignage ${index + 1}`}
                   aria-current={index === currentIndex ? "true" : "false"}
@@ -230,60 +285,71 @@ export function TestimonialsSection() {
               ))}
             </div>
 
+            {/* Next Button */}
             <Button
               variant="outline"
               size="icon"
               onClick={nextTestimonial}
               onMouseEnter={() => setIsAutoPlaying(false)}
-              className="group h-11 w-11 rounded-full border-amber-200 bg-white/80 text-amber-600 shadow-md backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:bg-amber-500 hover:text-white hover:shadow-lg"
+              className="h-12 w-12 rounded-full border-2 border-[#cbad8c]/30 bg-white text-[#cbad8c] transition-all duration-300 hover:scale-110 hover:border-[#cbad8c] hover:bg-[#cbad8c] hover:text-white"
               aria-label="Témoignage suivant"
             >
-              <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight className="h-5 w-5" />
             </Button>
-          </div>
+          </motion.div>
 
-          {/* autoplay status */}
-          <div className="mt-5 text-center">
-            <p className="text-xs text-muted-foreground">
+          {/* Autoplay Status */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            viewport={{ once: true }}
+            className="mt-6 text-center"
+          >
+            <p className="font-poppins text-xs text-neutral-500 sm:text-sm">
               {isAutoPlaying ? (
                 <span className="flex items-center justify-center gap-2">
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#cbad8c] opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#cbad8c]" />
                   </span>
                   Défilement automatique activé
                 </span>
               ) : (
-                <span>Défilement automatique désactivé après interaction</span>
+                <span>Défilement automatique désactivé</span>
               )}
             </p>
-          </div>
+          </motion.div>
         </motion.div>
 
-        {/* Stats */}
+        {/* Stats Section */}
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7, delay: 0.3 }}
-          className="mx-auto mt-16 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6"
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.4 }}
+          className="mx-auto mt-20 grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-3"
         >
           {[
             { value: "5000+", label: "Clients Satisfaits" },
             { value: "4.9/5", label: "Note Moyenne" },
             { value: "100%", label: "Artisanal" },
-          ].map((stat) => (
-            <div
+          ].map((stat, index) => (
+            <motion.div
               key={stat.label}
-              className="rounded-2xl border border-amber-100 bg-white/70 p-5 text-center shadow-sm backdrop-blur sm:p-6"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 + 0.5 }}
+              viewport={{ once: true }}
+              className="rounded-3xl border border-[#cbad8c]/20 bg-gradient-to-br from-white to-[#cbad8c]/5 p-8 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
-              <p className="text-2xl font-bold text-amber-500 sm:text-3xl">
+              <p className="font-playfair text-4xl font-bold text-[#cbad8c]">
                 {stat.value}
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-2 font-poppins text-sm uppercase tracking-wider text-neutral-600">
                 {stat.label}
               </p>
-            </div>
+            </motion.div>
           ))}
         </motion.div>
       </div>

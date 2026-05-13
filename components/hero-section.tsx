@@ -3,8 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, Variants } from "framer-motion";
-import { ArrowRight, Star } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  CakeSlice,
+  Crown,
+  Sparkles,
+  Star,
+  ChefHat,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+
 import a1 from "../public/a1.jpg";
 import a2 from "../public/a2.jpg";
 
@@ -13,150 +22,243 @@ const containerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.18,
+      staggerChildren: 0.12,
+      delayChildren: 0.1,
     },
   },
 };
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.7,
-      ease: "easeOut",
+      duration: 0.8,
+      ease: [0.25, 0.4, 0.25, 1],
     },
   },
 };
 
 const imageVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.92, y: 30 },
-  visible: (i: number) => ({
+  hidden: { opacity: 0, scale: 0.92, y: 20 },
+  visible: (delay: number) => ({
     opacity: 1,
     scale: 1,
     y: 0,
     transition: {
-      delay: i * 0.15,
-      duration: 0.7,
-      ease: "easeOut",
+      delay,
+      duration: 0.9,
+      ease: [0.25, 0.4, 0.25, 1],
     },
   }),
 };
+
+const galleryImages = [
+  {
+    src: a1,
+    alt: "Gâteau marocain artisanal premium",
+    className: "col-span-4 row-span-5",
+  },
+  {
+    src: a2,
+    alt: "Pâtisserie marocaine de luxe",
+    className: "col-span-3 row-span-3",
+  },
+];
+
+const features = [
+  {
+    icon: Crown,
+    title: "Finition luxe",
+    text: "Une présentation élégante pour tous vos événements spéciaux",
+  },
+  {
+    icon: ChefHat,
+    title: "Savoir-faire artisanal",
+    text: "Des recettes traditionnelles du patrimoine marocain",
+  },
+  {
+    icon: Award,
+    title: "Qualité premium",
+    text: "Ingrédients nobles soigneusement sélectionnés",
+  },
+];
 
 export function HeroSection() {
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-gradient-to-br from-[#fffaf3] via-white to-[#fff3df]"
+      aria-label="Pâtisserie marocaine artisanale premium"
+      className="relative min-h-screen overflow-hidden bg-white"
     >
-      {/* Decorative blurred shapes */}
-      <div className="absolute -top-20 -left-20 h-72 w-72 rounded-full bg-amber-200/30 blur-3xl" />
-      <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-orange-200/30 blur-3xl" />
+      <div className="sr-only">
+        Pâtisserie marocaine de luxe, gâteaux marocains artisanaux, douceurs
+        premium, desserts marocains pour mariage, événements et cadeaux.
+      </div>
 
-      <div className="container relative mx-auto grid min-h-screen grid-cols-1 items-center gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-0">
-        
-        {/* Left Content */}
+      {/* Subtle decorative background */}
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute left-0 top-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#cbad8c]/5 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-[600px] w-[600px] translate-x-1/3 translate-y-1/3 rounded-full bg-[#cbad8c]/5 blur-3xl" />
+      </div>
+
+      <div className="container relative mx-auto grid min-h-screen grid-cols-1 items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
+        {/* Left content */}
         <motion.div
-          className="flex flex-col justify-center text-center lg:text-left"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
+          className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left"
         >
-          <motion.div
-            variants={itemVariants}
-            className="mb-5 inline-flex w-fit items-center gap-2 self-center rounded-full border border-amber-200 bg-white/70 px-4 py-2 text-sm font-medium text-amber-700 shadow-sm backdrop-blur lg:self-start"
-          >
-           
-            Saveurs authentiques du Maroc
-          </motion.div>
-
+          {/* Main heading */}
           <motion.h1
             variants={itemVariants}
-            className="font-great-vibes text-5xl leading-tight text-amber-500 sm:text-6xl md:text-7xl xl:text-8xl"
+            className="mb-6 font-playfair text-5xl font-semibold leading-[1.1] tracking-tight text-neutral-900 sm:text-6xl lg:text-7xl"
           >
-            L&apos;Art de la Pâtisserie Marocaine
+            Pâtisserie
+            <span className="mt-2 block font-great-vibes text-6xl font-normal text-[#cbad8c] sm:text-7xl lg:text-8xl">
+              marocaine
+            </span>
+            <span className="mt-1 block">d&apos;exception</span>
           </motion.h1>
 
+          {/* Description */}
           <motion.p
             variants={itemVariants}
-            className="mt-6 max-w-xl font-playfair text-lg leading-8 text-foreground/75 sm:text-xl mx-auto lg:mx-0"
+            className="mx-auto mb-10 max-w-xl font-poppins text-base leading-relaxed text-neutral-600 sm:text-lg lg:mx-0"
           >
-            Découvrez des douceurs marocaines raffinées, préparées avec passion
-            et inspirées de recettes traditionnelles transmises de génération en
-            génération.
+            Des créations artisanales élégantes, préparées avec passion pour vos
+            mariages, réceptions et moments gourmands.
           </motion.p>
 
+          {/* CTA Buttons */}
           <motion.div
             variants={itemVariants}
-            className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center lg:justify-start"
+            className="mb-8 flex flex-col gap-4 sm:flex-row sm:justify-center lg:justify-start"
           >
-            <Link href="/products">
-              <Button
-                size="lg"
-                className="group bg-amber-500 px-8 py-6 text-base font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:bg-amber-600 hover:shadow-xl"
-              >
-                Découvrir Nos Produits
-                <ArrowRight className="ml-2 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-              </Button>
-            </Link>
+            <Button
+              asChild
+              size="lg"
+              className="group h-14 rounded-full bg-[#cbad8c] px-8 font-poppins text-sm font-semibold uppercase tracking-wider text-white shadow-lg shadow-[#cbad8c]/20 transition-all duration-300 hover:bg-[#b89968] hover:shadow-xl hover:shadow-[#cbad8c]/30"
+            >
+              <Link href="/products">
+                Voir la collection
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+            </Button>
 
-            <Link href="/about">
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-amber-300 bg-white/70 px-8 py-6 text-base font-semibold text-amber-600 backdrop-blur transition-all duration-300 hover:bg-amber-50 hover:text-amber-700"
-              >
-                Notre Histoire
-              </Button>
-            </Link>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="h-14 rounded-full border-2 border-[#cbad8c]/40 bg-transparent px-8 font-poppins text-sm font-semibold uppercase tracking-wider text-[#8b7355] transition-all duration-300 hover:border-[#cbad8c] hover:bg-[#cbad8c]/5"
+            >
+              <Link href="/about">Notre histoire</Link>
+            </Button>
           </motion.div>
 
-         
+          {/* Rating */}
+          <motion.div
+            variants={itemVariants}
+            className="mb-12 flex items-center justify-center gap-3 lg:justify-start"
+          >
+            <div className="flex items-center gap-0.5">
+              {[...Array(5)].map((_, index) => (
+                <Star
+                  key={index}
+                  className="h-4 w-4 fill-[#cbad8c] text-[#cbad8c]"
+                />
+              ))}
+            </div>
+            <p className="font-poppins text-sm font-medium text-neutral-700">
+              Créations artisanales de qualité
+            </p>
+          </motion.div>
+
+          {/* Features Grid */}
+          <motion.div
+            variants={itemVariants}
+            className="grid gap-4 sm:grid-cols-3"
+          >
+            {features.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <div
+                  key={feature.title}
+                  className="group rounded-2xl border border-[#cbad8c]/15 bg-white p-5 text-left shadow-sm transition-all duration-300 hover:border-[#cbad8c]/30 hover:shadow-md"
+                >
+                  <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#cbad8c]/10 text-[#8b7355] transition-colors duration-300 group-hover:bg-[#cbad8c]/20">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mb-2 font-playfair text-base font-semibold text-neutral-900">
+                    {feature.title}
+                  </h3>
+                  <p className="font-poppins text-xs leading-relaxed text-neutral-600">
+                    {feature.text}
+                  </p>
+                </div>
+              );
+            })}
+          </motion.div>
         </motion.div>
 
-        {/* Right Visual */}
-        <div className="relative flex h-[420px] w-full items-center justify-center sm:h-[520px] lg:h-[640px]">
-          
-          {/* Main image */}
+        {/* Right gallery */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          className="relative mx-auto w-full max-w-2xl lg:max-w-none"
+        >
+          {/* Main gallery container */}
+          <div className="relative rounded-[2rem] border border-[#cbad8c]/20 bg-gradient-to-br from-white to-[#cbad8c]/5 p-4 shadow-2xl shadow-neutral-900/5">
+            <div className="grid h-[560px] grid-cols-10 grid-rows-9 gap-3 overflow-hidden rounded-[1.5rem] sm:h-[660px]">
+              {galleryImages.map((image, index) => (
+                <motion.div
+                  key={image.alt}
+                  variants={imageVariants}
+                  custom={0.2 + index * 0.15}
+                  className={`group relative overflow-hidden rounded-xl border border-[#cbad8c]/20 bg-neutral-50 shadow-md ${image.className}`}
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    priority={index === 0}
+                    placeholder="blur"
+                    sizes="(max-width: 768px) 90vw, 45vw"
+                    className="object-cover transition duration-700 ease-out group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/20 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* Floating badge */}
           <motion.div
-            custom={1}
             variants={imageVariants}
-            initial="hidden"
-            animate="visible"
-            className="relative h-[75%] w-[78%] overflow-hidden rounded-[28px] border border-white/50 bg-white/40 shadow-[0_20px_60px_rgba(0,0,0,0.12)] backdrop-blur"
+            custom={0.5}
+            className="absolute -bottom-6 right-6 z-20 max-w-[280px] rounded-2xl border border-[#cbad8c]/20 bg-white p-6 shadow-xl shadow-neutral-900/10"
           >
-            <Image
-              src={a2}
-              alt="Pâtisseries marocaines raffinées"
-              fill
-              className="object-cover"
-              priority
-              placeholder="blur"
-            />
-
-            <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
+            <div className="mb-3 flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#cbad8c] to-[#b89968] shadow-lg shadow-[#cbad8c]/30">
+                <Crown className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <p className="font-playfair text-base font-semibold text-neutral-900">
+                  Service premium
+                </p>
+                <p className="font-poppins text-xs text-neutral-600">
+                  Commandes sur mesure
+                </p>
+              </div>
+            </div>
+            <p className="font-poppins text-sm leading-relaxed text-neutral-600">
+              Assortiments élégants pour cérémonies, réceptions et coffrets
+              cadeaux.
+            </p>
           </motion.div>
-
-          {/* Floating image */}
-          <motion.div
-            custom={2}
-            variants={imageVariants}
-            initial="hidden"
-            animate="visible"
-            className="absolute left-0 top-8 h-[170px] w-[220px] overflow-hidden rounded-2xl border border-white/60 bg-white shadow-2xl sm:h-[220px] sm:w-[280px] lg:left-4 lg:top-10"
-          >
-            <Image
-              src={a1}
-              alt="Desserts marocains"
-              fill
-              className="object-cover"
-              placeholder="blur"
-            />
-          </motion.div>
-
-          
-        </div>
+        </motion.div>
       </div>
     </section>
   );

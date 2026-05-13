@@ -45,7 +45,7 @@ const baseNavKeys = [
   "orderNow",
 ] as const;
 
-type BaseNavKey = typeof baseNavKeys[number];
+type BaseNavKey = (typeof baseNavKeys)[number];
 type TranslationKeys = BaseNavKey | ProductCategoryKey;
 
 const createCategoryTranslations = (lang: "en" | "fr" | "ar") =>
@@ -53,7 +53,10 @@ const createCategoryTranslations = (lang: "en" | "fr" | "ar") =>
     Object.entries(productCategoryTranslations).map(([k, v]) => [k, v[lang]])
   ) as Record<ProductCategoryKey, string>;
 
-const translations: Record<"en" | "fr" | "ar", Record<TranslationKeys, string>> = {
+const translations: Record<
+  "en" | "fr" | "ar",
+  Record<TranslationKeys, string>
+> = {
   en: {
     home: "Home",
     products: "Products",
@@ -179,7 +182,7 @@ export function Navigation() {
 
   const headerClass =
     isScrolled || !isHome
-      ? "border-b border-amber-100/80 bg-white/80 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.06)]"
+      ? "border-b border-[#cbad8c]/20 bg-white/90 backdrop-blur-xl shadow-sm"
       : "bg-transparent";
 
   return (
@@ -189,19 +192,19 @@ export function Navigation() {
         role="banner"
         aria-label="Main navigation"
       >
-        <div className="container mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div
-            className={`flex items-center justify-between gap-3 transition-all duration-300 ${
-              isScrolled ? "h-16" : "h-20"
+            className={`flex items-center justify-between gap-4 transition-all duration-300 ${
+              isScrolled ? "h-16 sm:h-18" : "h-18 sm:h-20"
             }`}
           >
             {/* LOGO */}
             <Link
               href="/"
-              className="relative z-10 min-w-0 flex-shrink"
+              className="relative z-10 flex-shrink-0"
               aria-label="Go to homepage"
             >
-              <h1 className="truncate font-great-vibes text-xl sm:text-2xl md:text-3xl lg:text-4xl text-amber-500 font-bold tracking-wide">
+              <h1 className="font-great-vibes text-2xl font-normal text-[#cbad8c] sm:text-3xl lg:text-4xl">
                 Pâtisserie Les Jumeaux
               </h1>
             </Link>
@@ -210,18 +213,18 @@ export function Navigation() {
             <DesktopNav language={language} pathname={pathname} />
 
             {/* ACTIONS */}
-            <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3">
               <NavActions language={language} />
               <button
-                className="lg:hidden rounded-full p-2 transition-colors hover:bg-white/70"
+                className="rounded-full border border-[#cbad8c]/20 bg-white p-2 transition-all duration-300 hover:scale-105 hover:border-[#cbad8c]/40 lg:hidden"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isMobileMenuOpen}
               >
                 {isMobileMenuOpen ? (
-                  <X className="h-6 w-6 text-amber-600" />
+                  <X className="h-5 w-5 text-[#cbad8c]" />
                 ) : (
-                  <Menu className="h-6 w-6 text-amber-600" />
+                  <Menu className="h-5 w-5 text-[#cbad8c]" />
                 )}
               </button>
             </div>
@@ -256,7 +259,7 @@ function DesktopNav({
 
   return (
     <nav
-      className="hidden lg:flex items-center gap-x-1 xl:gap-x-2 rounded-full border border-white/60 bg-white/60 px-2 xl:px-3 py-2 shadow-sm backdrop-blur-md"
+      className="hidden lg:flex items-center gap-1 rounded-full border border-[#cbad8c]/15 bg-white/80 px-2 py-2 shadow-sm backdrop-blur-md xl:gap-2"
       role="navigation"
       aria-label="Main menu"
     >
@@ -270,7 +273,12 @@ function DesktopNav({
             icon={item.icon}
           />
         ) : (
-          <ProductDropdown key={item.key} item={item} t={t} pathname={pathname} />
+          <ProductDropdown
+            key={item.key}
+            item={item}
+            t={t}
+            pathname={pathname}
+          />
         )
       )}
     </nav>
@@ -291,14 +299,14 @@ function DesktopLink({
   return (
     <Link
       href={href}
-      className={`relative flex items-center gap-1.5 rounded-full px-3 xl:px-4 py-2 text-sm font-medium transition-all duration-300 whitespace-nowrap ${
+      className={`relative flex items-center gap-2 rounded-full px-4 py-2 font-poppins text-sm font-medium transition-all duration-300 whitespace-nowrap ${
         active
-          ? "bg-amber-500 text-white shadow-md"
-          : "text-foreground/80 hover:bg-amber-50 hover:text-amber-600"
+          ? "bg-gradient-to-r from-[#cbad8c] to-[#b89968] text-white shadow-md"
+          : "text-neutral-700 hover:bg-[#cbad8c]/5 hover:text-[#cbad8c]"
       }`}
       aria-current={active ? "page" : undefined}
     >
-      {Icon && <Icon className="h-4 w-4" />}
+      {Icon && <Icon className="h-4 w-4 flex-shrink-0" />}
       <span>{label}</span>
     </Link>
   );
@@ -323,7 +331,10 @@ function ProductDropdown({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setOpen(false);
       }
     };
@@ -341,18 +352,18 @@ function ProductDropdown({
     >
       <Link
         href={item.href}
-        className={`flex items-center gap-1.5 rounded-full px-3 xl:px-4 py-2 text-sm font-medium transition-all duration-300 whitespace-nowrap ${
+        className={`flex items-center gap-2 rounded-full px-4 py-2 font-poppins text-sm font-medium transition-all duration-300 whitespace-nowrap ${
           isActive
-            ? "bg-amber-500 text-white shadow-md"
-            : "text-foreground/80 hover:bg-amber-50 hover:text-amber-600"
+            ? "bg-gradient-to-r from-[#cbad8c] to-[#b89968] text-white shadow-md"
+            : "text-neutral-700 hover:bg-[#cbad8c]/5 hover:text-[#cbad8c]"
         }`}
         aria-haspopup="true"
         aria-expanded={open}
       >
-        {Icon && <Icon className="h-4 w-4" />}
+        {Icon && <Icon className="h-4 w-4 flex-shrink-0" />}
         <span>{t[item.key]}</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+          className={`h-4 w-4 flex-shrink-0 transition-transform duration-300 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -361,20 +372,20 @@ function ProductDropdown({
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            transition={{ duration: 0.18 }}
-            className="absolute left-0 top-full z-30 min-w-[230px] pt-3"
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="absolute left-0 top-full z-30 min-w-[240px] pt-2"
             role="menu"
             aria-label="Product categories"
           >
-            <div className="rounded-2xl border border-amber-100 bg-white/95 p-2 shadow-[0_15px_40px_rgba(0,0,0,0.08)] backdrop-blur-xl">
+            <div className="rounded-2xl border border-[#cbad8c]/20 bg-white p-2 shadow-xl backdrop-blur-md">
               {item.dropdown?.map((sub) => (
                 <Link
                   key={sub.key}
                   href={sub.href}
-                  className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-foreground/80 transition-colors hover:bg-amber-50 hover:text-amber-600"
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 font-poppins text-sm text-neutral-700 transition-all duration-200 hover:bg-[#cbad8c]/10 hover:text-[#cbad8c]"
                   role="menuitem"
                 >
                   {t[sub.key]}
@@ -422,34 +433,34 @@ function MobileNav({
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "tween", ease: "easeInOut", duration: 0.3 }}
-            className="fixed right-0 top-0 z-[101] flex h-full w-[88%] max-w-sm flex-col border-l border-amber-100 bg-gradient-to-b from-[#fffaf3] via-white to-[#fff3df] shadow-2xl sm:w-[420px] lg:hidden"
+            transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            className="fixed right-0 top-0 z-[101] flex h-full w-[85%] max-w-sm flex-col border-l border-[#cbad8c]/20 bg-white shadow-2xl sm:w-[380px] lg:hidden"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation menu"
           >
             {/* HEADER */}
-            <div className="flex items-center justify-between border-b border-amber-100 bg-white/70 px-4 sm:px-5 py-4 backdrop-blur-md">
-              <div className="min-w-0">
-                <h2 className="font-playfair text-lg font-semibold text-foreground">
+            <div className="flex items-center justify-between border-b border-[#cbad8c]/10 bg-gradient-to-r from-[#cbad8c]/5 to-transparent px-5 py-4">
+              <div>
+                <h2 className="font-playfair text-xl font-semibold text-neutral-900">
                   Menu
                 </h2>
-                <p className="truncate text-xs text-muted-foreground">
+                <p className="font-poppins text-xs text-neutral-600">
                   Pâtisserie Les Jumeaux
                 </p>
               </div>
 
               <button
                 onClick={() => setIsOpen(false)}
-                className="rounded-full p-2 transition-colors hover:bg-amber-50"
+                className="rounded-full border border-[#cbad8c]/20 bg-white p-2 transition-all hover:scale-105 hover:border-[#cbad8c]/40"
                 aria-label="Close menu"
               >
-                <X className="h-5 w-5 text-amber-600" />
+                <X className="h-5 w-5 text-[#cbad8c]" />
               </button>
             </div>
 
             {/* LINKS */}
-            <div className="flex-1 overflow-y-auto px-4 py-5 space-y-2">
+            <div className="flex-1 space-y-2 overflow-y-auto p-4">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.href;
@@ -465,8 +476,10 @@ function MobileNav({
                       onClick={() => setIsOpen(false)}
                     >
                       <div className="flex items-center gap-3">
-                        {Icon && <Icon className="h-5 w-5 shrink-0" />}
-                        <span className="font-medium">{t[item.key]}</span>
+                        {Icon && <Icon className="h-5 w-5 flex-shrink-0" />}
+                        <span className="font-poppins font-medium">
+                          {t[item.key]}
+                        </span>
                       </div>
                     </MobileLink>
                   );
@@ -476,19 +489,21 @@ function MobileNav({
                   <div key={item.key}>
                     <button
                       onClick={() => setOpenProducts(!openProducts)}
-                      className={`flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left transition-all ${
+                      className={`flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left transition-all duration-300 ${
                         isProductsActive
-                          ? "bg-amber-500 text-white shadow-md"
-                          : "bg-white/70 text-foreground hover:bg-amber-50"
+                          ? "bg-gradient-to-r from-[#cbad8c] to-[#b89968] text-white shadow-md"
+                          : "bg-white text-neutral-700 hover:bg-[#cbad8c]/5 border border-[#cbad8c]/10"
                       }`}
                       aria-expanded={openProducts}
                     >
                       <div className="flex items-center gap-3">
-                        {Icon && <Icon className="h-5 w-5 shrink-0" />}
-                        <span className="font-medium">{t[item.key]}</span>
+                        {Icon && <Icon className="h-5 w-5 flex-shrink-0" />}
+                        <span className="font-poppins font-medium">
+                          {t[item.key]}
+                        </span>
                       </div>
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 transition-transform duration-300 ${
+                        className={`h-4 w-4 flex-shrink-0 transition-transform duration-300 ${
                           openProducts ? "rotate-180" : ""
                         }`}
                       />
@@ -500,8 +515,8 @@ function MobileNav({
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="ml-4 mt-2 overflow-hidden border-l border-amber-200 pl-4"
+                          transition={{ duration: 0.25 }}
+                          className="ml-4 mt-2 overflow-hidden space-y-1 border-l-2 border-[#cbad8c]/30 pl-4"
                         >
                           {item.dropdown.map((sub) => (
                             <MobileLink
@@ -522,26 +537,29 @@ function MobileNav({
             </div>
 
             {/* FOOTER CTA */}
-            <div className="border-t border-amber-100 bg-white/70 p-4 backdrop-blur-md">
-              <p className="mb-3 text-sm text-muted-foreground">
+            <div className="space-y-3 border-t border-[#cbad8c]/10 bg-gradient-to-t from-[#cbad8c]/5 to-transparent p-4">
+              <p className="font-poppins text-sm text-neutral-600">
                 Besoin d&apos;un gâteau spécial ?
               </p>
 
-              <Link href="/demande-gateau-personnalise" onClick={() => setIsOpen(false)}>
-                <Button className="mb-3 w-full bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md hover:from-amber-600 hover:to-amber-700">
+              <Link
+                href="/demande-gateau-personnalise"
+                onClick={() => setIsOpen(false)}
+              >
+                <Button className="w-full rounded-xl bg-gradient-to-r from-[#cbad8c] to-[#b89968] font-poppins text-sm font-semibold text-white shadow-lg transition-all hover:scale-[1.02] hover:shadow-xl">
                   <Cake className="mr-2 h-4 w-4" />
-                  Commander un gâteau personnalisé
+                  Gâteau personnalisé
                 </Button>
               </Link>
 
               <Link href="/products" onClick={() => setIsOpen(false)}>
-                <Button className="w-full border border-amber-200 bg-white text-amber-600 hover:bg-amber-50">
+                <Button className="w-full rounded-xl border-2 border-[#cbad8c]/30 bg-white font-poppins text-sm font-semibold text-[#cbad8c] transition-all hover:bg-[#cbad8c]/5">
                   <ShoppingBag className="mr-2 h-4 w-4" />
                   {t.orderNow}
                 </Button>
               </Link>
 
-              <p className="mt-3 text-center text-xs text-muted-foreground">
+              <p className="text-center font-poppins text-xs text-neutral-500">
                 Livraison disponible dans toute la région
               </p>
             </div>
@@ -569,10 +587,10 @@ function MobileLink({
     <Link
       href={href}
       onClick={onClick}
-      className={`block rounded-2xl px-4 py-3 transition-all ${
+      className={`block rounded-2xl px-4 py-3 transition-all duration-300 ${
         active
-          ? "bg-amber-500 text-white shadow-md"
-          : "bg-white/70 text-foreground hover:bg-amber-50"
+          ? "bg-gradient-to-r from-[#cbad8c] to-[#b89968] text-white shadow-md"
+          : "bg-white text-neutral-700 hover:bg-[#cbad8c]/5 border border-[#cbad8c]/10"
       } ${className}`}
       aria-current={active ? "page" : undefined}
     >
@@ -605,10 +623,10 @@ function NavActions({ language }: { language: "fr" }) {
       {/* CART */}
       <button
         onClick={openCart}
-        className="group relative rounded-full border border-white/60 bg-white/70 p-2.5 shadow-sm backdrop-blur-md transition-all hover:scale-105 hover:bg-white"
+        className="group relative rounded-full border border-[#cbad8c]/20 bg-white p-2.5 shadow-sm transition-all duration-300 hover:scale-105 hover:border-[#cbad8c]/40 hover:shadow-md"
         aria-label={`${t.cart} (${itemCount} items)`}
       >
-        <ShoppingCart className="h-5 w-5 text-foreground/80 transition-transform group-hover:scale-110" />
+        <ShoppingCart className="h-5 w-5 text-neutral-700 transition-colors group-hover:text-[#cbad8c]" />
 
         <AnimatePresence>
           {isClient && itemCount > 0 && (
@@ -616,9 +634,9 @@ function NavActions({ language }: { language: "fr" }) {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute -right-1 -top-1"
+              className="absolute -right-1.5 -top-1.5"
             >
-              <Badge className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 p-0 text-[10px] text-white shadow-sm">
+              <Badge className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-red-600 px-1.5 font-poppins text-[10px] font-bold text-white shadow-md">
                 {itemCount > 99 ? "99+" : itemCount}
               </Badge>
             </motion.div>
@@ -629,7 +647,7 @@ function NavActions({ language }: { language: "fr" }) {
       {/* ORDER BUTTON DESKTOP ONLY */}
       <div className="hidden md:block">
         <Link href="/products">
-          <Button className="rounded-full bg-gradient-to-r from-amber-500 to-amber-600 px-4 lg:px-5 text-sm text-white shadow-md transition-all duration-300 hover:scale-[1.02] hover:from-amber-600 hover:to-amber-700">
+          <Button className="rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] px-5 py-2 font-poppins text-sm font-semibold text-white shadow-md transition-all duration-300 hover:scale-105 hover:shadow-lg lg:px-6">
             <ShoppingBag className="mr-2 h-4 w-4" />
             <span className="hidden sm:inline">{t.orderNow}</span>
             <span className="sm:hidden">Cmd</span>

@@ -73,18 +73,18 @@ export default function HomePage() {
 
   return (  
     <>
-    {/*<HeroSection  />*/}
-      <MaintenancePage/>
-      {/*<ProductShowcase onAddToCart={handleAddToCart} onQuickView={handleQuickView} />*/}
-      {/*<AboutSection />*/}
-      {/*<TestimonialsSection  />*/}
-      {/*<QuickViewModal
+    <HeroSection  />
+      
+      <ProductShowcase onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
+      <AboutSection />
+      <TestimonialsSection  />
+      <QuickViewModal
         product={selectedProduct}
         isOpen={isQuickViewOpen}
         onClose={handleCloseModal}
       
         onAddToCart={handleAddToCart}
-      />*/}
+      />
     </>
   )
 }

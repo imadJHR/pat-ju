@@ -27,13 +27,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
+  SlidersHorizontal,
 } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
-const PRODUCTS_PER_PAGE = 12;
+const PRODUCTS_PER_PAGE = 15;
 const LOCAL_STORAGE_PAGE_KEY = "productsCurrentPage";
 
 const categoriesFR = {
@@ -60,8 +61,8 @@ const t = {
     rating: "Note minimum",
     allRatings: "Toutes",
     clearAll: "Effacer tout",
-    showFilters: "Afficher les filtres",
-    hideFilters: "Masquer les filtres",
+    showFilters: "Filtres",
+    hideFilters: "Masquer",
   },
   noResults: "Aucun produit trouvé.",
   resultsCount: (n: number) => `${n} produit${n > 1 ? "s" : ""}`,
@@ -201,60 +202,96 @@ export default function ProductsClient() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf3] via-white to-[#fff4e6]">
-      {/* HERO HEADER */}
-      <section className="relative overflow-hidden pt-24 pb-14 sm:pt-28 sm:pb-16">
-        <div className="absolute left-0 top-0 h-72 w-72 rounded-full bg-amber-200/20 blur-3xl" />
-        <div className="absolute right-0 bottom-0 h-72 w-72 rounded-full bg-orange-200/20 blur-3xl" />
+  const activeFiltersCount = [
+    selectedCategory !== "all" ? 1 : 0,
+    minRating > 0 ? 1 : 0,
+    searchQuery ? 1 : 0,
+  ].reduce((a, b) => a + b, 0);
 
-        <div className="container relative mx-auto px-4">
-          <nav className="mb-8 flex items-center gap-2 text-sm text-muted-foreground">
-            <Link href="/" className="transition-colors hover:text-amber-500">
+  return (
+    <div className="min-h-screen bg-white">
+      {/* HERO HEADER */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#cbad8c]/5 to-white pt-24 pb-12 sm:pt-28 sm:pb-16">
+        <div className="absolute left-0 top-0 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#cbad8c]/10 blur-3xl" />
+        <div className="absolute right-0 bottom-0 h-96 w-96 translate-x-1/2 translate-y-1/2 rounded-full bg-[#cbad8c]/10 blur-3xl" />
+
+        <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
+          <nav className="mb-8 flex items-center gap-2 font-poppins text-sm text-neutral-600">
+            <Link href="/" className="transition-colors hover:text-[#cbad8c]">
               Accueil
             </Link>
             <span>/</span>
-            <span className="font-medium text-amber-600">Produits</span>
+            <span className="font-medium text-[#cbad8c]">Produits</span>
           </nav>
 
           <div className="mx-auto max-w-4xl text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/70 px-4 py-2 text-sm font-medium text-amber-700 shadow-sm backdrop-blur">
-              <Sparkles className="h-4 w-4 fill-amber-400 text-amber-400" />
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#cbad8c]/30 bg-white/80 px-5 py-2.5 font-poppins text-sm font-semibold text-[#8b7355] shadow-sm backdrop-blur-sm"
+            >
+              <Sparkles className="h-4 w-4 fill-[#cbad8c] text-[#cbad8c]" />
               Collection artisanale
-            </div>
+            </motion.div>
 
-            <h1 className="font-great-vibes text-5xl text-amber-500 sm:text-6xl md:text-7xl">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="mb-3 font-playfair text-4xl font-semibold text-neutral-900 sm:text-5xl lg:text-6xl"
+            >
               {t.title}
-            </h1>
+            </motion.h1>
 
-            <p className="mt-2 font-playfair text-xl text-amber-600 sm:text-2xl">
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="mb-6 font-great-vibes text-3xl text-[#cbad8c] sm:text-4xl"
+            >
               {t.subtitle}
-            </p>
+            </motion.p>
 
-            <MoroccanDivider className="mt-6" />
+            <MoroccanDivider className="mb-6" />
 
-            <p className="mx-auto mt-5 max-w-3xl text-base leading-7 text-foreground/70 sm:text-lg">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="mx-auto max-w-3xl font-poppins text-base leading-relaxed text-neutral-600 sm:text-lg"
+            >
               {t.description}
-            </p>
+            </motion.p>
           </div>
         </div>
       </section>
 
       {/* CONTENT */}
-      <section className="pb-16">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
-            {/* SIDEBAR */}
-            <aside className="lg:w-[300px] lg:flex-shrink-0">
-              <div className="lg:sticky lg:top-24">
-                <div className="mb-4 lg:hidden">
+      <section className="pb-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          {/* CENTER FILTERS BAR */}
+          <div className="mb-8">
+            <Card className="overflow-hidden rounded-3xl border border-[#cbad8c]/20 bg-white shadow-sm">
+              <CardContent className="p-4 sm:p-6">
+                {/* Mobile Filter Toggle */}
+                <div className="mb-4 flex items-center justify-between gap-4 lg:hidden">
+                  <Badge className="rounded-full bg-[#cbad8c]/10 px-4 py-2 font-poppins text-sm font-semibold text-[#8b7355]">
+                    {t.resultsCount(filteredAndSortedProducts.length)}
+                  </Badge>
+
                   <Button
                     variant="outline"
                     onClick={() => setShowFilters(!showFilters)}
-                    className="w-full rounded-full border-amber-200 bg-white text-amber-600 hover:bg-amber-50"
+                    className="relative rounded-full border-[#cbad8c]/30 bg-white font-poppins text-sm font-semibold text-[#8b7355] hover:border-[#cbad8c] hover:bg-[#cbad8c]/5"
                   >
-                    <Filter className="mr-2 h-4 w-4" />
-                    {showFilters ? t.filters.hideFilters : t.filters.showFilters}
+                    <SlidersHorizontal className="mr-2 h-4 w-4" />
+                    {t.filters.showFilters}
+                    {activeFiltersCount > 0 && (
+                      <Badge className="ml-2 h-5 w-5 rounded-full bg-[#cbad8c] p-0 text-[10px] text-white">
+                        {activeFiltersCount}
+                      </Badge>
+                    )}
                     <ChevronDown
                       className={`ml-2 h-4 w-4 transition-transform ${
                         showFilters ? "rotate-180" : ""
@@ -263,234 +300,326 @@ export default function ProductsClient() {
                   </Button>
                 </div>
 
-                <div className={`${showFilters ? "block" : "hidden"} lg:block`}>
-                  <Card className="rounded-3xl border border-amber-100 bg-white/80 shadow-sm backdrop-blur">
-                    <CardHeader className="pb-4">
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg text-amber-600">
-                          {t.filters.title}
-                        </CardTitle>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={clearAllFilters}
-                          className="text-xs text-amber-600 hover:bg-amber-50"
-                        >
-                          <X className="mr-1 h-3.5 w-3.5" />
-                          {t.filters.clearAll}
-                        </Button>
-                      </div>
-                    </CardHeader>
+                {/* Desktop Always Visible Filters */}
+                <div className="hidden lg:block">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+                    {/* Search */}
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+                      <Input
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder={t.filters.search}
+                        className="rounded-full border-[#cbad8c]/20 bg-white pl-10 font-poppins text-sm focus-visible:ring-[#cbad8c]"
+                      />
+                    </div>
 
-                    <CardContent className="space-y-6">
-                      {/* Search */}
-                      <div>
-                        <Label className="text-sm font-medium text-amber-700">
-                          Recherche
-                        </Label>
-                        <div className="relative mt-2">
-                          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    {/* Category */}
+                    <Select
+                      value={selectedCategory}
+                      onValueChange={(v) => setSelectedCategory(v as CategoryKey)}
+                    >
+                      <SelectTrigger className="rounded-full border-[#cbad8c]/20 bg-white font-poppins text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(categoriesFR).map(([key, label]) => (
+                          <SelectItem key={key} value={key}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    {/* Price Range */}
+                    <div className="flex flex-col gap-2">
+                      <span className="font-poppins text-xs text-neutral-600">
+                        {priceRange[0]} - {priceRange[1]} MAD
+                      </span>
+                      <Slider
+                        value={priceRange}
+                        onValueChange={(v) => setPriceRange(v as [number, number])}
+                        max={500}
+                        step={5}
+                        className="[&_[role=slider]]:bg-[#cbad8c]"
+                      />
+                    </div>
+
+                    {/* Rating */}
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((rating) => (
+                        <button
+                          key={rating}
+                          onClick={() => setMinRating(minRating === rating ? 0 : rating)}
+                          className={`rounded-full p-1.5 transition-all hover:scale-110 ${
+                            minRating >= rating ? "text-[#cbad8c]" : "text-neutral-300"
+                          }`}
+                        >
+                          <Star className="h-4 w-4 fill-current" />
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Sort */}
+                    <Select value={sortBy} onValueChange={setSortBy}>
+                      <SelectTrigger className="rounded-full border-[#cbad8c]/20 bg-white font-poppins text-sm">
+                        <SelectValue placeholder="Trier par" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="default">Par défaut</SelectItem>
+                        <SelectItem value="priceLowHigh">Prix: Croissant</SelectItem>
+                        <SelectItem value="priceHighLow">Prix: Décroissant</SelectItem>
+                        <SelectItem value="rating">Note</SelectItem>
+                        <SelectItem value="name">Nom</SelectItem>
+                        <SelectItem value="newest">Plus récent</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Active Filters & Clear */}
+                  <div className="mt-4 flex items-center justify-between">
+                    <div className="flex flex-wrap gap-2">
+                      {selectedCategory !== "all" && (
+                        <Badge className="rounded-full border border-[#cbad8c]/30 bg-[#cbad8c]/10 font-poppins text-xs text-[#8b7355]">
+                          {categoriesFR[selectedCategory]}
+                        </Badge>
+                      )}
+                      {minRating > 0 && (
+                        <Badge className="rounded-full border border-[#cbad8c]/30 bg-[#cbad8c]/10 font-poppins text-xs text-[#8b7355]">
+                          {minRating}+ étoiles
+                        </Badge>
+                      )}
+                      {searchQuery && (
+                        <Badge className="rounded-full border border-[#cbad8c]/30 bg-[#cbad8c]/10 font-poppins text-xs text-[#8b7355]">
+                          "{searchQuery}"
+                        </Badge>
+                      )}
+                    </div>
+
+                    {activeFiltersCount > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={clearAllFilters}
+                        className="font-poppins text-sm text-[#cbad8c] hover:bg-[#cbad8c]/5"
+                      >
+                        <X className="mr-1 h-4 w-4" />
+                        {t.filters.clearAll}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Mobile Expandable Filters */}
+                <AnimatePresence>
+                  {showFilters && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="overflow-hidden lg:hidden"
+                    >
+                      <div className="space-y-4 pt-4">
+                        {/* Search */}
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
                           <Input
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder={t.filters.search}
-                            className="rounded-full border-amber-200 bg-white pl-10 focus-visible:ring-amber-300"
+                            className="rounded-full border-[#cbad8c]/20 bg-white pl-10 font-poppins text-sm"
                           />
                         </div>
-                      </div>
 
-                      {/* Category */}
-                      <div>
-                        <Label className="text-sm font-medium text-amber-700">
-                          {t.filters.category}
-                        </Label>
-                        <Select
-                          value={selectedCategory}
-                          onValueChange={(v) => setSelectedCategory(v as CategoryKey)}
-                        >
-                          <SelectTrigger className="mt-2 rounded-full border-amber-200 bg-white text-foreground">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Object.entries(categoriesFR).map(([key, label]) => (
-                              <SelectItem key={key} value={key}>
-                                {label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {/* Price */}
-                      <div>
-                        <Label className="text-sm font-medium text-amber-700">
-                          {t.filters.priceRange}
-                        </Label>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                          {priceRange[0]} MAD — {priceRange[1]} MAD
-                        </p>
-                        <Slider
-                          value={priceRange}
-                          onValueChange={(v) => setPriceRange(v as [number, number])}
-                          max={500}
-                          step={5}
-                          className="mt-4"
-                        />
-                      </div>
-
-                      {/* Rating */}
-                      <div>
-                        <Label className="text-sm font-medium text-amber-700">
-                          {t.filters.rating} :{" "}
-                          {minRating > 0 ? `${minRating}+` : t.filters.allRatings}
-                        </Label>
-                        <div className="mt-3 flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map((rating) => (
-                            <button
-                              key={rating}
-                              onClick={() =>
-                                setMinRating(minRating === rating ? 0 : rating)
-                              }
-                              className={`rounded-full p-1 transition-transform hover:scale-110 ${
-                                minRating >= rating
-                                  ? "text-amber-400"
-                                  : "text-gray-300"
-                              }`}
-                            >
-                              <Star className="h-5 w-5 fill-current" />
-                            </button>
-                          ))}
+                        {/* Category */}
+                        <div>
+                          <Label className="mb-2 block font-poppins text-sm font-semibold text-[#8b7355]">
+                            {t.filters.category}
+                          </Label>
+                          <Select
+                            value={selectedCategory}
+                            onValueChange={(v) => setSelectedCategory(v as CategoryKey)}
+                          >
+                            <SelectTrigger className="rounded-full border-[#cbad8c]/20 bg-white font-poppins text-sm">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Object.entries(categoriesFR).map(([key, label]) => (
+                                <SelectItem key={key} value={key}>
+                                  {label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
+
+                        {/* Price */}
+                        <div>
+                          <Label className="mb-2 block font-poppins text-sm font-semibold text-[#8b7355]">
+                            {t.filters.priceRange}
+                          </Label>
+                          <p className="mb-3 font-poppins text-sm text-neutral-600">
+                            {priceRange[0]} MAD - {priceRange[1]} MAD
+                          </p>
+                          <Slider
+                            value={priceRange}
+                            onValueChange={(v) => setPriceRange(v as [number, number])}
+                            max={500}
+                            step={5}
+                          />
+                        </div>
+
+                        {/* Rating */}
+                        <div>
+                          <Label className="mb-2 block font-poppins text-sm font-semibold text-[#8b7355]">
+                            {t.filters.rating}
+                          </Label>
+                          <div className="flex items-center gap-2">
+                            {[1, 2, 3, 4, 5].map((rating) => (
+                              <button
+                                key={rating}
+                                onClick={() => setMinRating(minRating === rating ? 0 : rating)}
+                                className={`rounded-full p-2 transition-all ${
+                                  minRating >= rating ? "text-[#cbad8c]" : "text-neutral-300"
+                                }`}
+                              >
+                                <Star className="h-5 w-5 fill-current" />
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Sort */}
+                        <div>
+                          <Label className="mb-2 block font-poppins text-sm font-semibold text-[#8b7355]">
+                            Trier par
+                          </Label>
+                          <Select value={sortBy} onValueChange={setSortBy}>
+                            <SelectTrigger className="rounded-full border-[#cbad8c]/20 bg-white font-poppins text-sm">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="default">Par défaut</SelectItem>
+                              <SelectItem value="priceLowHigh">Prix: Croissant</SelectItem>
+                              <SelectItem value="priceHighLow">Prix: Décroissant</SelectItem>
+                              <SelectItem value="rating">Note</SelectItem>
+                              <SelectItem value="name">Nom</SelectItem>
+                              <SelectItem value="newest">Plus récent</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {/* Clear Button */}
+                        {activeFiltersCount > 0 && (
+                          <Button
+                            onClick={clearAllFilters}
+                            className="w-full rounded-full border-2 border-[#cbad8c]/30 bg-white font-poppins text-sm font-semibold text-[#cbad8c] hover:bg-[#cbad8c]/5"
+                          >
+                            <X className="mr-2 h-4 w-4" />
+                            {t.filters.clearAll}
+                          </Button>
+                        )}
                       </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-            </aside>
-
-            {/* MAIN */}
-            <main className="flex-1">
-              {/* Toolbar */}
-              <div className="mb-6 flex flex-col gap-4 rounded-3xl border border-amber-100 bg-white/70 p-4 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-                <Badge className="w-fit rounded-full bg-amber-500 px-4 py-1.5 text-white">
-                  {t.resultsCount(filteredAndSortedProducts.length)}
-                </Badge>
-
-                <div className="flex w-full items-center gap-2 sm:w-auto">
-                  <Label className="whitespace-nowrap text-sm text-amber-700">
-                    Trier par :
-                  </Label>
-                  <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-full rounded-full border-amber-200 bg-white sm:w-56">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="default">Par défaut</SelectItem>
-                      <SelectItem value="priceLowHigh">Prix: Croissant</SelectItem>
-                      <SelectItem value="priceHighLow">Prix: Décroissant</SelectItem>
-                      <SelectItem value="rating">Note</SelectItem>
-                      <SelectItem value="name">Nom</SelectItem>
-                      <SelectItem value="newest">Plus récent</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {/* Active filters */}
-              <div className="mb-6 flex flex-wrap gap-2">
-                {selectedCategory !== "all" && (
-                  <Badge className="rounded-full bg-white text-amber-600 border border-amber-200">
-                    {categoriesFR[selectedCategory]}
-                  </Badge>
-                )}
-                {minRating > 0 && (
-                  <Badge className="rounded-full bg-white text-amber-600 border border-amber-200">
-                    {minRating}+ étoiles
-                  </Badge>
-                )}
-                {searchQuery && (
-                  <Badge className="rounded-full bg-white text-amber-600 border border-amber-200">
-                    “{searchQuery}”
-                  </Badge>
-                )}
-              </div>
-
-              {/* Products */}
-              {currentProducts.length > 0 ? (
-                <>
-                  <motion.div
-                    layout
-                    className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
-                  >
-                    {currentProducts.map((product, index) => (
-                      <motion.div
-                        key={product.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.35, delay: index * 0.04 }}
-                      >
-                        <ProductCard
-                          product={product}
-                          language="fr"
-                          onAddToCart={handleAddToCart}
-                          onQuickView={handleQuickView}
-                          isPriority={index < 4}
-                        />
-                      </motion.div>
-                    ))}
-                  </motion.div>
-
-                  {/* Pagination */}
-                  {totalPages > 1 && (
-                    <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => handlePageChange(currentPage - 1)}
-                        disabled={currentPage === 1}
-                        className="rounded-full border-amber-200 bg-white hover:bg-amber-50"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                        <Button
-                          key={n}
-                          variant="outline"
-                          size="icon"
-                          onClick={() => handlePageChange(n)}
-                          className={`rounded-full ${
-                            currentPage === n
-                              ? "bg-amber-500 text-white border-amber-500 hover:bg-amber-600"
-                              : "border-amber-200 bg-white text-foreground hover:bg-amber-50"
-                          }`}
-                        >
-                          {n}
-                        </Button>
-                      ))}
-
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => handlePageChange(currentPage + 1)}
-                        disabled={currentPage === totalPages}
-                        className="rounded-full border-amber-200 bg-white hover:bg-amber-50"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    </motion.div>
                   )}
-                </>
-              ) : (
-                <div className="rounded-3xl border border-amber-100 bg-white/80 px-6 py-16 text-center shadow-sm">
-                  <p className="text-lg font-medium text-amber-600">{t.noResults}</p>
-                  <p className="mt-2 text-muted-foreground">
-                    Essayez de modifier vos filtres ou votre recherche.
-                  </p>
+                </AnimatePresence>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Products Grid */}
+          {currentProducts.length > 0 ? (
+            <>
+              <motion.div
+                layout
+                className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+              >
+                {currentProducts.map((product, index) => (
+                  <motion.div
+                    key={product.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: index * 0.05 }}
+                  >
+                    <ProductCard
+                      product={product}
+                      language="fr"
+                      onAddToCart={handleAddToCart}
+                      onQuickView={handleQuickView}
+                      isPriority={index < 6}
+                    />
+                  </motion.div>
+                ))}
+              </motion.div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="h-10 w-10 rounded-full border-[#cbad8c]/30 bg-white hover:border-[#cbad8c] hover:bg-[#cbad8c]/5 disabled:opacity-50"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+
+                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                    let pageNum;
+                    if (totalPages <= 5) {
+                      pageNum = i + 1;
+                    } else if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+
+                    return (
+                      <Button
+                        key={pageNum}
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handlePageChange(pageNum)}
+                        className={`h-10 w-10 rounded-full font-poppins text-sm font-semibold transition-all ${
+                          currentPage === pageNum
+                            ? "border-[#cbad8c] bg-gradient-to-r from-[#cbad8c] to-[#b89968] text-white shadow-md hover:opacity-90"
+                            : "border-[#cbad8c]/30 bg-white text-neutral-700 hover:border-[#cbad8c] hover:bg-[#cbad8c]/5"
+                        }`}
+                      >
+                        {pageNum}
+                      </Button>
+                    );
+                  })}
+
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="h-10 w-10 rounded-full border-[#cbad8c]/30 bg-white hover:border-[#cbad8c] hover:bg-[#cbad8c]/5 disabled:opacity-50"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
                 </div>
               )}
-            </main>
-          </div>
+            </>
+          ) : (
+            <div className="rounded-3xl border border-[#cbad8c]/20 bg-white px-8 py-20 text-center shadow-sm">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#cbad8c]/10">
+                <Search className="h-8 w-8 text-[#cbad8c]" />
+              </div>
+              <p className="mb-2 font-playfair text-xl font-semibold text-neutral-900">
+                {t.noResults}
+              </p>
+              <p className="font-poppins text-sm text-neutral-600">
+                Essayez de modifier vos filtres ou votre recherche.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 

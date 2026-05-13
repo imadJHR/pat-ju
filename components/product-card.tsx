@@ -5,8 +5,10 @@ import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Star, ShoppingCart, Eye, Heart } from "lucide-react";
+import { Star, ShoppingCart, Eye } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+type Language = "en" | "fr" | "ar";
 
 export interface Product {
   id: string;
@@ -24,36 +26,31 @@ export interface Product {
   quantityStep?: number;
 }
 
-type Language = "en" | "fr" | "ar";
-
 const translations = {
   en: {
-    addToCart: "Add ",
+    addToCart: "Add to Cart",
     quickView: "Quick View",
     outOfStock: "Out of Stock",
     new: "New",
     bestseller: "Bestseller",
-    reviews: "reviews",
     perKg: "kg",
     perPiece: "piece",
   },
   fr: {
-    addToCart: "Ajouter ",
+    addToCart: "Ajouter",
     quickView: "Aperçu",
     outOfStock: "Rupture",
     new: "Nouveau",
-    bestseller: "Bestseller",
-    reviews: "avis",
+    bestseller: "Best Seller",
     perKg: "kg",
     perPiece: "pièce",
   },
   ar: {
-    addToCart: "أضف للسلة",
+    addToCart: "أضف",
     quickView: "عرض",
     outOfStock: "نفذ",
     new: "جديد",
     bestseller: "الأكثر مبيعاً",
-    reviews: "تقييم",
     perKg: "كغ",
     perPiece: "قطعة",
   },
@@ -76,34 +73,17 @@ export const ProductCard = memo(function ProductCard({
 }: ProductCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [isLiked, setIsLiked] = useState(false);
 
   const { unit = "kg", quantityStep = unit === "kg" ? 0.5 : 1 } = product;
-  const isRTL = language === "ar";
-  const name = product.name[language];
-  const description = product.description[language];
-  const category = product.category[language];
+
+  const name = product.name[language] || product.name.fr || "";
+  const description =
+    product.description[language] || product.description.fr || "";
+  const category = product.category[language] || product.category.fr || "";
   const t = translations[language];
 
-  // ✅ FIX: Moved inside component with access to all variables
-  const getButtonText = useCallback(() => {
-    if (!product.inStock) return t.outOfStock;
-    if (unit === "kg") return `${t.addToCart} (${quantityStep} ${t.perKg})`;
-    return t.addToCart;
-  }, [product.inStock, unit, quantityStep, t]);
-
-  // ✅ FIX: Moved inside component with access to all variables
-  const getButtonAriaLabel = useCallback(() => {
-    if (!product.inStock) return t.outOfStock;
-    if (unit === "kg") return `${t.addToCart} ${name} (${quantityStep} ${t.perKg})`;
-    return `${t.addToCart} ${name} (1 ${t.perPiece})`;
-  }, [product.inStock, unit, quantityStep, t, name]);
-
-  // Detect mobile for better touch experience
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
-
   const handleQuickView = useCallback(
-    (e: React.MouseEvent | React.KeyboardEvent) => {
+    (e: React.MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
       onQuickView(product.id);
     },
@@ -111,7 +91,7 @@ export const ProductCard = memo(function ProductCard({
   );
 
   const handleAddToCart = useCallback(
-    (e: React.MouseEvent) => {
+    (e: React.MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
       const quantityToAdd = unit === "piece" ? 1 : quantityStep;
       onAddToCart(product.id, quantityToAdd);
@@ -119,133 +99,110 @@ export const ProductCard = memo(function ProductCard({
     [onAddToCart, product.id, unit, quantityStep]
   );
 
-  const handleImageSelect = useCallback((index: number) => {
-    setCurrentImageIndex(index);
-  }, []);
-
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat(
-      language === "ar" ? "ar-MA" : language === "fr" ? "fr-FR" : "en-US",
-      {
-        style: "currency",
-        currency: "MAD",
-        minimumFractionDigits: 0,
-      }
-    ).format(price);
+    return new Intl.NumberFormat("fr-FR", {
+      style: "currency",
+      currency: "MAD",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(price);
   };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="h-full w-full"
+      viewport={{ once: true }}
+      transition={{ duration: 0.5 }}
+      className="h-full"
     >
       <Card
-        className={`group relative h-full w-full overflow-hidden rounded-[20px] sm:rounded-[28px] border-0 bg-gradient-to-b from-white via-[#fefdfb] to-[#fff9f3] shadow-[0_8px_30px_rgba(212,176,93,0.12)] transition-all duration-500 hover:shadow-[0_20px_50px_rgba(212,176,93,0.20)] hover:-translate-y-1 sm:hover:-translate-y-2 ${
-          isRTL ? "rtl" : "ltr"
-        }`}
-        style={{ direction: isRTL ? "rtl" : "ltr" }}
-        role="article"
-        aria-label={name}
-        onMouseEnter={() => !isMobile && setIsHovered(true)}
-        onMouseLeave={() => !isMobile && setIsHovered(false)}
-        onTouchStart={() => setIsHovered(true)}
-        onTouchEnd={() => setIsHovered(false)}
+        className="group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-[#cbad8c]/15 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:border-[#cbad8c]/30 hover:shadow-xl hover:shadow-[#cbad8c]/10"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
       >
-        {/* GLOW EFFECT */}
-        <div className="absolute -inset-1 bg-gradient-to-r from-amber-200/0 via-amber-300/10 to-amber-200/0 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100 pointer-events-none" />
-
-        {/* IMAGE SECTION */}
-        <div className="relative overflow-hidden rounded-t-[20px] sm:rounded-t-[28px]">
-          {/* Image Container - Responsive Aspect Ratio */}
-          <div className="relative w-full overflow-hidden bg-gradient-to-br from-[#f5f0e8] to-[#ebe5dc] aspect-[4/3] sm:aspect-[4/3] md:aspect-square">
+        {/* IMAGE */}
+        <div className="relative shrink-0 overflow-hidden rounded-t-[28px]">
+          <div className="relative aspect-[4/3.6] overflow-hidden bg-[#f8f6f3]">
             <Image
               src={product.images[currentImageIndex] || "/placeholder.svg"}
               alt={name}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover transition-all duration-700 group-hover:scale-110"
               priority={isPriority}
-              loading={isPriority ? "eager" : "lazy"}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
 
-            {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+            {/* Soft Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
 
-            {/* TOP BADGES - Responsive Positioning */}
-            <div className="absolute left-2 right-2 top-2 sm:left-3 sm:top-3 z-10 flex flex-wrap gap-1.5 sm:gap-2">
+            {/* BADGES */}
+            <div className="absolute left-4 top-4 z-20 flex max-w-[calc(100%-2rem)] flex-wrap gap-2">
               {product.isNew && (
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.2, type: "spring" }}
-                >
-                  <Badge className="rounded-full bg-gradient-to-r from-sky-400 to-sky-500 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-semibold text-white shadow-lg whitespace-nowrap">
-                    ✦ {t.new}
-                  </Badge>
-                </motion.div>
+                <Badge className="rounded-full border-0 bg-white px-3 py-1 font-poppins text-[10px] font-semibold uppercase tracking-wide text-[#8b7355] shadow-md">
+                  {t.new}
+                </Badge>
               )}
 
               {product.isBestseller && (
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.3, type: "spring" }}
-                >
-                  <Badge className="rounded-full bg-gradient-to-r from-amber-400 to-amber-500 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-semibold text-white shadow-lg whitespace-nowrap">
-                    ★ {t.bestseller}
-                  </Badge>
-                </motion.div>
+                <Badge className="rounded-full border-0 bg-[#cbad8c] px-3 py-1 font-poppins text-[10px] font-semibold uppercase tracking-wide text-white shadow-md">
+                  ★ {t.bestseller}
+                </Badge>
               )}
 
               {!product.inStock && (
-                <Badge className="rounded-full bg-red-500 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-semibold text-white shadow-lg whitespace-nowrap">
+                <Badge className="rounded-full border-0 bg-red-500 px-3 py-1 font-poppins text-[10px] font-semibold uppercase tracking-wide text-white shadow-md">
                   {t.outOfStock}
                 </Badge>
               )}
             </div>
 
-          
-
-            {/* QUICK ACTIONS OVERLAY - Show on hover OR touch */}
+            {/* QUICK VIEW */}
             <AnimatePresence>
-              {(isHovered || isMobile) && (
+              {isHovered && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  transition={{ duration: 0.3 }}
-                  className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 bg-gradient-to-t from-black/60 to-transparent px-3 pb-3 pt-10 sm:px-4 sm:pb-4 sm:pt-12"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute inset-0 z-10 flex items-center justify-center bg-black/10 backdrop-blur-[2px]"
                 >
-                  <Button
-                    size="sm"
-                    className="rounded-full bg-white/95 px-3 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm font-medium text-foreground shadow-lg backdrop-blur-sm hover:bg-white active:scale-95 min-h-[36px] sm:min-h-[40px]"
-                    onClick={handleQuickView}
-                    aria-label={t.quickView}
+                  <motion.div
+                    initial={{ scale: 0.9, y: 10 }}
+                    animate={{ scale: 1, y: 0 }}
+                    exit={{ scale: 0.9, y: 10 }}
+                    transition={{ duration: 0.25 }}
                   >
-                    <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="hidden sm:inline ml-1.5">{t.quickView}</span>
-                  </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleQuickView}
+                      className="rounded-full bg-white px-5 font-poppins text-sm font-medium text-neutral-900 shadow-lg transition-all hover:bg-[#cbad8c] hover:text-white"
+                    >
+                      <Eye className="mr-2 h-4 w-4" />
+                      {t.quickView}
+                    </Button>
+                  </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* IMAGE DOTS - Responsive */}
+            {/* IMAGE DOTS */}
             {product.images.length > 1 && (
-              <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/30 px-2 py-1 sm:px-2.5 sm:py-1.5 backdrop-blur-sm">
+              <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-2 rounded-full bg-white/80 px-3 py-2 backdrop-blur-md">
                 {product.images.map((_, index) => (
                   <button
                     key={index}
-                    className={`rounded-full transition-all duration-300 active:scale-125 ${
-                      index === currentImageIndex
-                        ? "h-2 w-4 sm:h-2.5 sm:w-5 bg-white"
-                        : "h-2 w-2 sm:h-2.5 sm:w-2.5 bg-white/60 hover:bg-white/90"
+                    type="button"
+                    aria-label={`Image ${index + 1}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCurrentImageIndex(index);
+                    }}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      currentImageIndex === index
+                        ? "w-5 bg-[#cbad8c]"
+                        : "w-2 bg-neutral-300"
                     }`}
-                    onClick={() => handleImageSelect(index)}
-                    aria-label={`View image ${index + 1}`}
-                    aria-pressed={index === currentImageIndex}
                   />
                 ))}
               </div>
@@ -253,79 +210,78 @@ export const ProductCard = memo(function ProductCard({
           </div>
         </div>
 
-        {/* CONTENT SECTION - Responsive Padding */}
-        <CardContent className="relative p-3.5 sm:p-5">
+        {/* CONTENT */}
+        <CardContent className="relative z-10 flex min-h-[260px] flex-1 flex-col p-5">
           {/* CATEGORY */}
-          <div className="mb-2">
-            <span className="inline-block rounded-full bg-amber-50 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-amber-600 whitespace-nowrap">
-              {category}
-            </span>
+          <div className="mb-3 min-h-[24px]">
+            {category && (
+              <span className="inline-flex max-w-full rounded-full bg-[#cbad8c]/10 px-3 py-1 font-poppins text-[10px] font-semibold uppercase tracking-[0.15em] text-[#8b7355]">
+                <span className="truncate">{category}</span>
+              </span>
+            )}
           </div>
 
-          {/* TITLE - Responsive Font Size */}
-          <h3 className="font-playfair text-base sm:text-lg md:text-xl font-bold leading-tight text-foreground line-clamp-1 min-h-[1.5rem] sm:min-h-[1.75rem]">
+          {/* TITLE */}
+          <h3 className="line-clamp-2 min-h-[56px] break-words font-playfair text-xl font-semibold leading-[1.35] text-neutral-900">
             {name}
           </h3>
 
-          {/* DESCRIPTION - Better Mobile Readability */}
-          <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm leading-5 sm:leading-6 text-muted-foreground line-clamp-2 sm:line-clamp-2 md:line-clamp-3">
+          {/* DESCRIPTION */}
+          <p className="mt-2 line-clamp-2 min-h-[44px] break-words font-poppins text-sm leading-relaxed text-neutral-600">
             {description}
           </p>
 
-          {/* RATING - Compact on Mobile */}
-          <div className="mt-2 sm:mt-3 flex items-center gap-1.5 sm:gap-2">
-            <div className="flex items-center gap-0.5" aria-hidden="true">
+          {/* RATING */}
+          <div className="mt-4 flex items-center gap-2">
+            <div className="flex items-center gap-0.5">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className={`h-3 w-3 sm:h-3.5 sm:w-3.5 ${
+                  className={`h-4 w-4 ${
                     i < Math.floor(product.rating)
-                      ? "fill-amber-400 text-amber-400"
-                      : "text-gray-200"
+                      ? "fill-[#cbad8c] text-[#cbad8c]"
+                      : "fill-neutral-200 text-neutral-200"
                   }`}
                 />
               ))}
             </div>
-            <span className="text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap">
-              {product.rating} ({product.reviewCount})
+
+            <span className="font-poppins text-xs text-neutral-500">
+              ({product.reviewCount})
             </span>
           </div>
 
-          {/* PRICE & CTA - Stack on Very Small Screens */}
-          <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 sm:gap-3">
-            {/* Price */}
-            <div className="flex items-baseline gap-1">
-              <p className="text-xl sm:text-2xl font-bold text-amber-500 leading-none">
+          {/* FOOTER */}
+          <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+            {/* PRICE */}
+            <div className="min-w-0">
+              <p className="truncate font-playfair text-2xl font-semibold text-[#cbad8c]">
                 {formatPrice(product.price)}
               </p>
-              <p className="text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap">
+              <span className="font-poppins text-xs text-neutral-500">
                 / {unit === "kg" ? t.perKg : t.perPiece}
-              </p>
+              </span>
             </div>
 
-            {/* Add to Cart Button - Full Width on Mobile */}
+            {/* BUTTON */}
             <Button
-              className={`w-full sm:w-auto rounded-full px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold shadow-md transition-all duration-300 min-h-[40px] sm:min-h-[44px] active:scale-95 ${
-                product.inStock
-                  ? "bg-gradient-to-r from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700 hover:shadow-lg"
-                  : "bg-gray-200 text-gray-400 cursor-not-allowed"
-              }`}
+              type="button"
               disabled={!product.inStock}
               onClick={handleAddToCart}
-              aria-label={getButtonAriaLabel()}
+              className={`h-10 shrink-0 rounded-full px-4 font-poppins text-sm font-semibold transition-all duration-300 sm:px-5 ${
+                product.inStock
+                  ? "bg-[#cbad8c] text-white shadow-md hover:bg-[#b89968] hover:shadow-lg"
+                  : "cursor-not-allowed bg-neutral-200 text-neutral-400"
+              }`}
             >
-              <ShoppingCart className="h-4 w-4 sm:mr-1.5" />
-              <span className="hidden sm:inline ml-1.5">{getButtonText()}</span>
-              <span className="sm:hidden ml-1.5">
-                {unit === "kg" ? `${quantityStep} ${t.perKg}` : "1"}
-              </span>
+              <ShoppingCart className="mr-2 h-4 w-4" />
+              {t.addToCart}
             </Button>
           </div>
         </CardContent>
 
-        {/* DECORATIVE CORNER - Hide on Very Small Screens */}
-        <div className="hidden sm:block absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br from-amber-100/40 to-transparent blur-xl pointer-events-none" />
-        <div className="hidden sm:block absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-gradient-to-tr from-amber-100/40 to-transparent blur-xl pointer-events-none" />
+        {/* Decorative blur */}
+        <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#cbad8c]/5 blur-3xl" />
       </Card>
     </motion.div>
   );
