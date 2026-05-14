@@ -16,6 +16,10 @@ import { Button } from "@/components/ui/button";
 
 import a1 from "../public/a1.jpg";
 import a2 from "../public/a2.jpg";
+// ⚠️ Replace these placeholders with your own images
+import a3 from "../public/a1.jpg"; // TODO: use real image
+import a4 from "../public/a2.jpg"; // TODO: use real image
+import a5 from "../public/a1.jpg"; // TODO: use real image
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -57,13 +61,28 @@ const imageVariants: Variants = {
 const galleryImages = [
   {
     src: a1,
-    alt: "Gâteau marocain artisanal premium",
-    className: "col-span-4 row-span-5",
+    alt: "Gâteau marocain artisanal signature",
+    className: "col-span-6 row-span-5 col-start-1 row-start-1",
   },
   {
     src: a2,
-    alt: "Pâtisserie marocaine de luxe",
-    className: "col-span-3 row-span-3",
+    alt: "Pâtisserie marocaine de luxe – coffret",
+    className: "col-span-4 row-span-3 col-start-7 row-start-1",
+  },
+  {
+    src: a3,
+    alt: "Douceurs marocaines assorties",
+    className: "col-span-4 row-span-2 col-start-7 row-start-4",
+  },
+  {
+    src: a4,
+    alt: "Cornes de gazelle et makrout",
+    className: "col-span-3 row-span-4 col-start-1 row-start-6",
+  },
+  {
+    src: a5,
+    alt: "Plateau de mariage marocain",
+    className: "col-span-3 row-span-4 col-start-4 row-start-6",
   },
 ];
 
@@ -92,26 +111,26 @@ export function HeroSection() {
       aria-label="Pâtisserie marocaine artisanale premium"
       className="relative min-h-screen overflow-hidden bg-white"
     >
+      {/* SEO hidden text */}
       <div className="sr-only">
         Pâtisserie marocaine de luxe, gâteaux marocains artisanaux, douceurs
         premium, desserts marocains pour mariage, événements et cadeaux.
       </div>
 
-      {/* Subtle decorative background */}
+      {/* Ambient background glows */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute left-0 top-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#cbad8c]/5 blur-3xl" />
         <div className="absolute bottom-0 right-0 h-[600px] w-[600px] translate-x-1/3 translate-y-1/3 rounded-full bg-[#cbad8c]/5 blur-3xl" />
       </div>
 
       <div className="container relative mx-auto grid min-h-screen grid-cols-1 items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
-        {/* Left content */}
+        {/* ---------- LEFT CONTENT ---------- */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate="visible"
           className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left"
         >
-          {/* Main heading */}
           <motion.h1
             variants={itemVariants}
             className="mb-6 font-playfair text-5xl font-semibold leading-[1.1] tracking-tight text-neutral-900 sm:text-6xl lg:text-7xl"
@@ -123,7 +142,6 @@ export function HeroSection() {
             <span className="mt-1 block">d&apos;exception</span>
           </motion.h1>
 
-          {/* Description */}
           <motion.p
             variants={itemVariants}
             className="mx-auto mb-10 max-w-xl font-poppins text-base leading-relaxed text-neutral-600 sm:text-lg lg:mx-0"
@@ -203,13 +221,12 @@ export function HeroSection() {
           </motion.div>
         </motion.div>
 
-        {/* Right gallery */}
+        {/* ---------- RIGHT GALLERY (5 images) ---------- */}
         <motion.div
           initial="hidden"
           animate="visible"
           className="relative mx-auto w-full max-w-2xl lg:max-w-none"
         >
-          {/* Main gallery container */}
           <div className="relative rounded-[2rem] border border-[#cbad8c]/20 bg-gradient-to-br from-white to-[#cbad8c]/5 p-4 shadow-2xl shadow-neutral-900/5">
             <div className="grid h-[560px] grid-cols-10 grid-rows-9 gap-3 overflow-hidden rounded-[1.5rem] sm:h-[660px]">
               {galleryImages.map((image, index) => (
@@ -234,10 +251,10 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Floating badge */}
+          {/* Floating premium badge */}
           <motion.div
             variants={imageVariants}
-            custom={0.5}
+            custom={0.6}
             className="absolute -bottom-6 right-6 z-20 max-w-[280px] rounded-2xl border border-[#cbad8c]/20 bg-white p-6 shadow-xl shadow-neutral-900/10"
           >
             <div className="mb-3 flex items-center gap-3">

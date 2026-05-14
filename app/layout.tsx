@@ -190,11 +190,11 @@ export default function RootLayout({
             gtag('config', 'G-MY1ZY4KYZ0');
           `}
         </Script>
-
         {/* ========= LAYOUT STRUCTURE ========= */}
-        
+        <NavigationWrapper />
         <main>{children}</main>
-        
+        <FooterWrapper />
+        <BackToTopWrapper />
       </body>
     </html>
   );

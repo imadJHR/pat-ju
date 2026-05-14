@@ -19,7 +19,7 @@ export default function HomePage() {
   const { addItem } = useCart()
 
   // Changez cette variable sur "true" pour activer le mode maintenance
-  const isMaintenanceMode = true 
+  const isMaintenanceMode = false 
 
   useEffect(() => {
     setIsClient(true)
