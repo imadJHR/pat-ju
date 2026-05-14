@@ -9,7 +9,7 @@ import { QuickViewModal } from "@/components/quick-view-modal"
 import { useCart } from "@/hooks/use-cart"
 import { products } from "@/data/products"
 import type { Product } from "@/types/product"
-import MaintenancePage from "@/components/mainteance"
+import MaintenancePage from "@/components/mainteance" // Assurez-vous que l'orthographe est correcte (maintenance)
 
 export default function HomePage() {
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
@@ -17,6 +17,9 @@ export default function HomePage() {
   const [language, setLanguage] = useState<"en" | "fr" | "ar">("fr")
   const [isClient, setIsClient] = useState(false)
   const { addItem } = useCart()
+
+  // Changez cette variable sur "true" pour activer le mode maintenance
+  const isMaintenanceMode = true 
 
   useEffect(() => {
     setIsClient(true)
@@ -36,20 +39,16 @@ export default function HomePage() {
     return () => window.removeEventListener("languageChanged", handleLanguageChange)
   }, [])
 
-  // ✅ CORRECTION APPLIED HERE
   const handleAddToCart = (productId: string, quantity?: number) => {
     const product = products.find(p => p.id === productId);
 
     if (product) {
       const productForCart = {
-        ...product, // This correctly copies the original category object
-        // Flatten only the properties that should be strings in the cart
+        ...product,
         name: product.name[language],
         description: product.description[language],
         ingredients: product.ingredients[language],
       };
-      
-      // Pass the correctly formatted product to the cart
       addItem(productForCart, quantity);
     }
   };
@@ -71,10 +70,15 @@ export default function HomePage() {
     return null
   }
 
+  // AFFICHAGE SI MODE MAINTENANCE ACTIF
+  if (isMaintenanceMode) {
+    return <MaintenancePage />
+  }
+
+  // AFFICHAGE NORMAL DU SITE
   return (  
     <>
-    <HeroSection  />
-      
+      <HeroSection  />
       <ProductShowcase onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
       <AboutSection />
       <TestimonialsSection  />
@@ -82,7 +86,6 @@ export default function HomePage() {
         product={selectedProduct}
         isOpen={isQuickViewOpen}
         onClose={handleCloseModal}
-      
         onAddToCart={handleAddToCart}
       />
     </>
