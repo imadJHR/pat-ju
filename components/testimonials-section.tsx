@@ -112,19 +112,6 @@ export function TestimonialsSection() {
           transition={{ duration: 0.8 }}
           className="mx-auto mb-16 max-w-3xl text-center sm:mb-20"
         >
-          {/* Badge */}
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            viewport={{ once: true }}
-            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#cbad8c]/30 bg-white/80 px-5 py-2.5 backdrop-blur-sm"
-          >
-            <Sparkles className="h-4 w-4 fill-[#cbad8c] text-[#cbad8c]" />
-            <span className="font-poppins text-xs font-semibold uppercase tracking-[0.2em] text-[#8b7355]">
-              Témoignages
-            </span>
-          </motion.div>
 
           {/* Title */}
           <motion.h2
@@ -214,11 +201,10 @@ export function TestimonialsSection() {
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`h-6 w-6 ${
-                            i < current.rating
+                          className={`h-6 w-6 ${i < current.rating
                               ? "fill-[#cbad8c] text-[#cbad8c]"
                               : "fill-neutral-200 text-neutral-200"
-                          }`}
+                            }`}
                         />
                       ))}
                     </motion.div>
@@ -274,11 +260,10 @@ export function TestimonialsSection() {
                   key={index}
                   onClick={() => goToTestimonial(index)}
                   onMouseEnter={() => setIsAutoPlaying(false)}
-                  className={`rounded-full transition-all duration-300 ${
-                    index === currentIndex
+                  className={`rounded-full transition-all duration-300 ${index === currentIndex
                       ? "h-3 w-8 bg-[#cbad8c]"
                       : "h-3 w-3 bg-[#cbad8c]/30 hover:bg-[#cbad8c]/50"
-                  }`}
+                    }`}
                   aria-label={`Aller au témoignage ${index + 1}`}
                   aria-current={index === currentIndex ? "true" : "false"}
                 />

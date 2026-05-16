@@ -86,19 +86,7 @@ export function AboutSection() {
           transition={{ duration: 0.8 }}
           className="mx-auto mb-16 max-w-3xl text-center sm:mb-20"
         >
-          {/* Badge */}
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            viewport={{ once: true }}
-            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#cbad8c]/30 bg-white/80 px-5 py-2.5 backdrop-blur-sm"
-          >
-            <Sparkles className="h-4 w-4 fill-[#cbad8c] text-[#cbad8c]" />
-            <span className="font-poppins text-xs font-semibold uppercase tracking-[0.2em] text-[#8b7355]">
-              Notre Cœur
-            </span>
-          </motion.div>
+          
 
           {/* Main Title */}
           <motion.h2
