@@ -4789,7 +4789,7 @@ export const products: Product[] = [
       fr: "Boîte élégante de chocolats assortis emballés, idéale à offrir ou à partager lors des moments gourmands.",
       ar: "علبة أنيقة من الشوكولاتة المشكلة والمغلفة، مثالية كهدية أو للمشاركة في المناسبات الخاصة.",
     },
-    price: 120,
+    price: 130,
     originalPrice: 0,
     images: [boiteChocolat1.src, boiteChocolat2.src],
     category: {
