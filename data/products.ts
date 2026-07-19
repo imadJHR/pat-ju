@@ -148,6 +148,8 @@ import pat149 from "@/public/pat (149).jpeg"
 import pat150 from "@/public/pat (150).jpeg"
 import boiteChocolat1 from "@/public/boite-chocolat-1.jpg"
 import boiteChocolat2 from "@/public/boite-chocolat-2.jpg"
+import coffretChocolatsOrange1 from "@/public/coffret-chocolats-assortis-orange-1.jpeg"
+import coffretChocolatsOrange2 from "@/public/coffret-chocolats-assortis-orange-2.jpeg"
 
 export const products: Product[] = [
   {
@@ -4834,5 +4836,62 @@ export const products: Product[] = [
     inStock: true,
     rating: 4.9,
     reviewCount: 64,
+  },
+  {
+    id: "176",
+    quantityStep: 1,
+    unit: "piece",
+    name: {
+      en: "Assorted Chocolate Gift Box - 17 Pieces",
+      fr: "Coffret de chocolats assortis - 17 pièces",
+      ar: "علبة شوكولاتة مشكلة - 17 قطعة",
+    },
+    description: {
+      en: "An elegant orange gift box containing 17 individually wrapped assorted chocolates. Its colorful selection combines milk, dark and white chocolate flavors in a refined presentation, perfect for gifting, celebrations or sharing with family and friends.",
+      fr: "Un élégant coffret cadeau orange composé de 17 chocolats assortis emballés individuellement. Sa sélection colorée réunit des saveurs de chocolat au lait, noir et blanc dans une présentation raffinée, idéale à offrir, pour les fêtes ou pour partager un moment gourmand.",
+      ar: "علبة هدايا برتقالية أنيقة تضم 17 قطعة شوكولاتة مشكلة ومغلفة بشكل فردي. تجمع التشكيلة الملونة بين نكهات الشوكولاتة بالحليب والداكنة والبيضاء في تقديم راقٍ، مثالي للإهداء والمناسبات والمشاركة مع العائلة والأصدقاء.",
+    },
+    price: 130,
+    originalPrice: 0,
+    images: [coffretChocolatsOrange1.src, coffretChocolatsOrange2.src],
+    category: {
+      en: "Pastries",
+      fr: "Pâtisseries",
+      ar: "حلويات",
+    },
+    ingredients: {
+      en: [
+        "Assorted chocolates",
+        "Milk chocolate",
+        "Dark chocolate",
+        "White chocolate",
+        "Sugar",
+        "Cocoa butter",
+        "Assorted fillings",
+      ],
+      fr: [
+        "Chocolats assortis",
+        "Chocolat au lait",
+        "Chocolat noir",
+        "Chocolat blanc",
+        "Sucre",
+        "Beurre de cacao",
+        "Fourrages assortis",
+      ],
+      ar: [
+        "شوكولاتة مشكلة",
+        "شوكولاتة بالحليب",
+        "شوكولاتة داكنة",
+        "شوكولاتة بيضاء",
+        "سكر",
+        "زبدة الكاكاو",
+        "حشوات متنوعة",
+      ],
+    },
+    isNew: true,
+    isBestseller: false,
+    inStock: true,
+    rating: 4.9,
+    reviewCount: 0,
   },
 ]
