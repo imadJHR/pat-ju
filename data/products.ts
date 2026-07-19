@@ -146,6 +146,8 @@ import pat147 from "@/public/pat (147).jpeg"
 import pat148 from "@/public/pat (148).jpeg"
 import pat149 from "@/public/pat (149).jpeg"
 import pat150 from "@/public/pat (150).jpeg"
+import boiteChocolat1 from "@/public/boite-chocolat-1.jpg"
+import boiteChocolat2 from "@/public/boite-chocolat-2.jpg"
 
 export const products: Product[] = [
   {
@@ -4773,11 +4775,37 @@ export const products: Product[] = [
     rating: 4.8,
     reviewCount: 127,
   },
-
-
-
-
-
-
-
+  {
+    id: "175",
+    quantityStep: 1,
+    unit: "piece",
+    name: {
+      en: "Chocolate Box",
+      fr: "Boîte de chocolat",
+      ar: "علبة شوكولاتة",
+    },
+    description: {
+      en: "Elegant box of assorted wrapped chocolates, perfect as a gift or for sharing during special moments.",
+      fr: "Boîte élégante de chocolats assortis emballés, idéale à offrir ou à partager lors des moments gourmands.",
+      ar: "علبة أنيقة من الشوكولاتة المشكلة والمغلفة، مثالية كهدية أو للمشاركة في المناسبات الخاصة.",
+    },
+    price: 120,
+    originalPrice: 0,
+    images: [boiteChocolat1.src, boiteChocolat2.src],
+    category: {
+      en: "Pastries",
+      fr: "Pâtisseries",
+      ar: "حلويات",
+    },
+    ingredients: {
+      en: ["Chocolate", "Cocoa", "Sugar", "Milk", "Assorted fillings"],
+      fr: ["Chocolat", "Cacao", "Sucre", "Lait", "Fourrages assortis"],
+      ar: ["شوكولاتة", "كاكاو", "سكر", "حليب", "حشوات متنوعة"],
+    },
+    isNew: true,
+    isBestseller: false,
+    inStock: true,
+    rating: 4.8,
+    reviewCount: 127,
+  },
 ]
