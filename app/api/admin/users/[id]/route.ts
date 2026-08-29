@@ -27,8 +27,16 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
   const user = await findUserById(id);
   if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const { passwordHash, ...rest } = user;
-  return NextResponse.json({ user: rest });
+  const sanitized = {
+    id: user.id,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    phone: user.phone,
+    verified: user.verified,
+    createdAt: user.createdAt,
+  };
+  return NextResponse.json({ user: sanitized });
 }
 
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
@@ -62,15 +70,27 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
 
     if (body.action === "resend_otp") {
       const result = await saveOtp(user.email);
-      return NextResponse.json({ ok: true, code: result.code });
+      // Log the code server-side for the admin to retrieve from logs (do not return to client).
+      console.warn(`[admin/resend_otp] user=${user.email} code=${result.code}`);
+      return NextResponse.json({ ok: true });
     }
 
     if (body.action === "verify_otp") {
       const code = body.code;
       if (!code) return NextResponse.json({ error: "Code requis" }, { status: 400 });
       const updated = await consumeOtp(user.email, code);
-      const { passwordHash: _ph, ...rest } = updated;
-      return NextResponse.json({ ok: true, user: rest });
+      return NextResponse.json({
+        ok: true,
+        user: {
+          id: updated.id,
+          firstName: updated.firstName,
+          lastName: updated.lastName,
+          email: updated.email,
+          phone: updated.phone,
+          verified: updated.verified,
+          createdAt: updated.createdAt,
+        },
+      });
     }
 
     const updates: Record<string, unknown> = {};
@@ -90,8 +110,18 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     users[idx] = { ...users[idx], ...updates };
     await writeUsers(users);
 
-    const { passwordHash: _ph2, ...rest } = users[idx];
-    return NextResponse.json({ user: rest });
+    const updated = users[idx];
+    return NextResponse.json({
+      user: {
+        id: updated.id,
+        firstName: updated.firstName,
+        lastName: updated.lastName,
+        email: updated.email,
+        phone: updated.phone,
+        verified: updated.verified,
+        createdAt: updated.createdAt,
+      },
+    });
   } catch (e: unknown) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : "Erreur" },

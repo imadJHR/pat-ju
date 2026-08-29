@@ -15,6 +15,7 @@ type User = {
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [secret, setSecret] = useState("");
   const [unlocked, setUnlocked] = useState(false);
 
@@ -48,6 +49,7 @@ export default function AdminUsersPage() {
       setUnlocked(true);
       void load();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [secret]);
 
   const submitSecret = (e: React.FormEvent) => {
@@ -160,7 +162,9 @@ export default function AdminUsersPage() {
       setError(data.error || "Erreur");
       return;
     }
-    alert(`Nouveau code OTP : ${data.code}`);
+    setInfo(
+      `Code OTP renvoyé à ${selected.email}. Le nouveau code est journalisé côté serveur (logs de l'admin).`
+    );
     setError(null);
   };
 
@@ -213,7 +217,6 @@ export default function AdminUsersPage() {
               Gestion des comptes enregistrés stockés dans <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">.data/users.json</code>.
             </p>
           </div>
-
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
             <input
               type="password"
@@ -236,6 +239,7 @@ export default function AdminUsersPage() {
         </div>
 
         {error && <p className="mt-4 font-poppins text-sm text-red-600">{error}</p>}
+        {info && <p className="mt-4 font-poppins text-sm text-green-700">{info}</p>}
 
         <div className="mt-8 overflow-x-auto rounded-3xl border border-[#cbad8c]/20 bg-white/85 shadow-sm">
           <table className="w-full min-w-[820px] text-left font-poppins text-sm">
