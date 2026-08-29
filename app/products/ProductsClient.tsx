@@ -391,7 +391,7 @@ export default function ProductsClient() {
                       )}
                       {searchQuery && (
                         <Badge className="rounded-full border border-[#cbad8c]/30 bg-[#cbad8c]/10 font-poppins text-xs text-[#8b7355]">
-                          "{searchQuery}"
+                          &ldquo;{searchQuery}&rdquo;
                         </Badge>
                       )}
                     </div>

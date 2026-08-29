@@ -19,7 +19,7 @@ export async function parseSitemap(sitemapUrl: string): Promise<SitemapData> {
     // Vérifier si c'est un sitemap index
     if (parsed.sitemapindex && parsed.sitemapindex.sitemap) {
       console.log('Sitemap index detected, fetching individual sitemaps...');
-      const sitemaps = parsed.sitemapindex.sitemap.map((s: any) => s.loc[0]);
+      const sitemaps = parsed.sitemapindex.sitemap.map((s: { loc?: string[] }) => s.loc?.[0] ?? "");
       
       // Limiter à 5 sous-sitemaps pour éviter les abus
       const limitedSitemaps = sitemaps.slice(0, 5);
@@ -35,7 +35,7 @@ export async function parseSitemap(sitemapUrl: string): Promise<SitemapData> {
     } 
     // Vérifier si c'est un sitemap normal
     else if (parsed.urlset && parsed.urlset.url) {
-      urls = parsed.urlset.url.map((entry: any) => ({
+      urls = parsed.urlset.url.map((entry: { loc?: string[]; lastmod?: string[]; changefreq?: string[]; priority?: string[] }) => ({
         loc: entry.loc?.[0] || '',
         lastmod: entry.lastmod?.[0],
         changefreq: entry.changefreq?.[0],

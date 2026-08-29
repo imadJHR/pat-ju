@@ -181,13 +181,17 @@ export const useCart = create<CartStore>()(
     {
       name: "cart-storage",
       version: 2,
-      migrate: (persistedState: any, version: number) => {
+      migrate: (persistedState: unknown, version: number) => {
         // Migration logic for future version changes
         if (version === 0 || version === 1) {
           // Migrate from older versions if needed
+          const state = (persistedState ?? {}) as {
+            items?: { unit?: string }[];
+            [key: string]: unknown;
+          };
           return {
-            ...persistedState,
-            items: persistedState.items?.map((item: any) => ({
+            ...state,
+            items: state.items?.map((item) => ({
               ...item,
               unit: item.unit || 'kg' // Add default unit for migrated items
             })) || []

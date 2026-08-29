@@ -17,8 +17,12 @@ import {
   Users,
   FileText,
   Phone,
+  UserCircle2,
+  UserCheck,
 } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
+import { useAuth } from "@/hooks/use-auth";
+import { useAuthModal } from "@/hooks/use-auth-modal";
 import { CartDrawer } from "./cart-drawer";
 
 /* ---------------------------------------------------------
@@ -34,18 +38,15 @@ const productCategoryTranslations = {
 
 type ProductCategoryKey = keyof typeof productCategoryTranslations;
 
-const baseNavKeys = [
-  "home",
-  "products",
-  "customCake",
-  "about",
-  "blog",
-  "contact",
-  "cart",
-  "orderNow",
-] as const;
-
-type BaseNavKey = (typeof baseNavKeys)[number];
+type BaseNavKey =
+  | "home"
+  | "products"
+  | "customCake"
+  | "about"
+  | "blog"
+  | "contact"
+  | "cart"
+  | "orderNow";
 type TranslationKeys = BaseNavKey | ProductCategoryKey;
 
 const createCategoryTranslations = (lang: "en" | "fr" | "ar") =>
@@ -607,6 +608,12 @@ function NavActions({ language }: { language: "fr" }) {
   const t = translations[language];
   const [itemCount, setItemCount] = useState(0);
   const [isClient, setIsClient] = useState(false);
+  const { user, fetchMe, logout } = useAuth();
+  const { openModal } = useAuthModal();
+
+  useEffect(() => {
+    fetchMe();
+  }, [fetchMe]);
 
   useEffect(() => {
     setIsClient(true);
@@ -620,6 +627,20 @@ function NavActions({ language }: { language: "fr" }) {
 
   return (
     <>
+      {/* ACCOUNT */}
+      <button
+        onClick={() => (user ? logout() : openModal())}
+        className="group relative rounded-full border border-[#cbad8c]/20 bg-white p-2.5 shadow-sm transition-all duration-300 hover:scale-105 hover:border-[#cbad8c]/40 hover:shadow-md"
+        aria-label={user ? "Se déconnecter" : "Mon compte"}
+        title={user ? `Connecté : ${user.firstName || user.email}` : "Mon compte"}
+      >
+        {user ? (
+          <UserCheck className="h-5 w-5 text-[#cbad8c]" />
+        ) : (
+          <UserCircle2 className="h-5 w-5 text-neutral-700 transition-colors group-hover:text-[#cbad8c]" />
+        )}
+      </button>
+
       {/* CART */}
       <button
         onClick={openCart}

@@ -29,13 +29,13 @@ export async function GET(request: NextRequest) {
       data: sitemapData,
       fetchedAt: new Date().toISOString()
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('API Error:', error);
     
     return NextResponse.json(
       { 
         error: 'Failed to fetch sitemap',
-        message: error.message || 'Unknown error'
+        message: error instanceof Error ? error.message : 'Unknown error'
       },
       { status: 500 }
     );
@@ -71,9 +71,9 @@ export async function POST(request: NextRequest) {
       totalProcessed: results.length,
       timestamp: new Date().toISOString()
     });
-  } catch (error: any) {
+  } catch (error) {
     return NextResponse.json(
-      { error: 'Invalid request', message: error.message },
+      { error: 'Invalid request', message: error instanceof Error ? error.message : 'Unknown error' },
       { status: 400 }
     );
   }
