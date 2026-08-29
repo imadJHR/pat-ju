@@ -7,6 +7,7 @@ import { Poppins, Great_Vibes, Playfair_Display } from "next/font/google";
 import { NavigationWrapper } from "@/components/navigation-wrapper";
 import { FooterWrapper } from "@/components/footer-wrapper";
 import { BackToTopWrapper } from "@/components/back-to-top-wrapper";
+import { AuthModal } from "@/components/auth/auth-modal";
 
 // =======================
 // 1. Load Google Fonts
@@ -195,6 +196,7 @@ export default function RootLayout({
         <main>{children}</main>
         <FooterWrapper />
         <BackToTopWrapper />
+        <AuthModal />
       </body>
     </html>
   );

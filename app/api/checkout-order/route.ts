@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
+import { getSessionUser } from "@/lib/auth"
 
 type Translatable = { fr?: string; en?: string; ar?: string }
 
@@ -312,6 +313,21 @@ export async function POST(req: Request) {
     const body = (await req.json()) as CheckoutPayload
 
     const { orderId, customer, items, subtotal, shipping, total, paymentMethod } = body
+
+    // Require an authenticated, verified account to block fake orders.
+    const sessionUser = await getSessionUser()
+    if (!sessionUser) {
+      return NextResponse.json(
+        { error: "Connexion requise pour commander" },
+        { status: 401 }
+      )
+    }
+    if (!sessionUser.verified) {
+      return NextResponse.json(
+        { error: "Compte non vérifié. Vérifiez votre email." },
+        { status: 403 }
+      )
+    }
 
     if (!orderId || !customer || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
