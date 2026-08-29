@@ -147,8 +147,7 @@ export async function consumeOtp(email: string, code: string): Promise<StoredUse
     throw new Error("Code OTP invalide");
   }
 
-  const hash = await bcrypt.hash(code.trim(), 10);
-  const updated: StoredUser = { ...user, passwordHash: hash, otp: null, otpExpires: null, otpAttempts: 0, verified: true };
+  const updated: StoredUser = { ...user, otp: null, otpExpires: null, otpAttempts: 0, verified: true };
   users[idx] = updated;
   await writeUsers(users);
   return updated;
