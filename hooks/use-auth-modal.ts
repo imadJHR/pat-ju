@@ -1,17 +1,18 @@
-"use client"
+"use client";
 
-import { create } from "zustand"
+import { useClerk } from "@clerk/nextjs";
 
-interface AuthModalState {
-  open: boolean
-  openModal: () => void
-  closeModal: () => void
-  setOpen: (v: boolean) => void
+/**
+ * Drop-in replacement for the old `useAuthModal` zustand store.
+ * `openModal()` now opens Clerk's sign-in modal; `closeModal()` closes it.
+ */
+export function useAuthModal() {
+  const { openSignIn, closeSignIn } = useClerk();
+
+  return {
+    open: false,
+    openModal: () => openSignIn(),
+    closeModal: () => closeSignIn?.(),
+    setOpen: (v: boolean) => (v ? openSignIn() : closeSignIn?.()),
+  };
 }
-
-export const useAuthModal = create<AuthModalState>((set) => ({
-  open: false,
-  openModal: () => set({ open: true }),
-  closeModal: () => set({ open: false }),
-  setOpen: (v) => set({ open: v }),
-}))

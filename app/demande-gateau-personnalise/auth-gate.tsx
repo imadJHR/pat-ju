@@ -1,22 +1,19 @@
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
-import { useAuthModal } from "@/hooks/use-auth-modal";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, UserCircle2 } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
-import { AuthModal } from "@/components/auth/auth-modal";
+import { SignInButton } from "@clerk/nextjs";
 import { MoroccanDivider } from "@/components/moroccan-divider";
 import Link from "next/link";
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  const { openModal } = useAuthModal();
 
   return (
     <>
-      <AuthModal />
-      {!loading && (!user || !user.verified) ? (
+      {!loading && !user ? (
         <div className="min-h-screen bg-white relative overflow-x-hidden">
           <div className="absolute left-0 top-0 h-64 w-64 sm:h-96 sm:w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#cbad8c]/10 blur-3xl" />
           <div className="absolute right-0 bottom-0 h-64 w-64 sm:h-96 sm:w-96 translate-x-1/2 translate-y-1/2 rounded-full bg-[#cbad8c]/10 blur-3xl" />
@@ -50,16 +47,14 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                 </p>
                 <MoroccanDivider className="my-6" />
                 <p className="font-poppins text-sm text-neutral-600 leading-relaxed">
-                  Pour éviter les demandes abusives, un compte vérifié est requis avant d&apos;accéder au formulaire.
-                  Inscription rapide avec code reçu par email.
+                  Pour éviter les demandes abusives, un compte est requis avant d&apos;accéder au formulaire.
+                  Inscription rapide en quelques secondes.
                 </p>
-                <Button
-                  onClick={openModal}
-                  className="mt-6 w-full rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] font-poppins font-semibold text-white shadow-md hover:opacity-90 h-12"
-                >
-                  <UserCircle2 className="mr-2 h-5 w-5" />
-                  Se connecter / Créer un compte
-                </Button>
+                <SignInButton mode="modal">
+                  <Button className="mt-6 w-full rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] font-poppins font-semibold text-white shadow-md hover:opacity-90 h-12">
+                    Se connecter / Créer un compte
+                  </Button>
+                </SignInButton>
               </motion.div>
             </div>
           </main>

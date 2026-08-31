@@ -4,10 +4,10 @@ import "./globals.css";
 
 import { Poppins, Great_Vibes, Playfair_Display } from "next/font/google";
 
+import { ClerkProvider } from "@clerk/nextjs";
 import { NavigationWrapper } from "@/components/navigation-wrapper";
 import { FooterWrapper } from "@/components/footer-wrapper";
 import { BackToTopWrapper } from "@/components/back-to-top-wrapper";
-import { AuthModal } from "@/components/auth/auth-modal";
 
 // =======================
 // 1. Load Google Fonts
@@ -166,11 +166,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="fr"
-      className={`${poppins.variable} ${greatVibes.variable} ${playfairDisplay.variable} antialiased`}
-    >
-      <body suppressHydrationWarning>
+    <ClerkProvider>
+      <html
+        lang="fr"
+        className={`${poppins.variable} ${greatVibes.variable} ${playfairDisplay.variable} antialiased`}
+      >
+        <body suppressHydrationWarning>
         {/* ========= STRUCTURED DATA ========= */}
         <Script
           id="json-ld"
@@ -196,8 +197,8 @@ export default function RootLayout({
         <main>{children}</main>
         <FooterWrapper />
         <BackToTopWrapper />
-        <AuthModal />
-      </body>
-    </html>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
+import { NextRequest } from "next/server"
 import nodemailer from "nodemailer"
-import { getSessionUser } from "@/lib/auth"
+import { getAuth, clerkClient } from "@clerk/nextjs/server"
+import { toAuthUser } from "@/lib/clerk-user"
 
 type Translatable = { fr?: string; en?: string; ar?: string }
 
@@ -308,26 +310,23 @@ Notes: ${customer.notes || "-"}
 Merci.`
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as CheckoutPayload
 
     const { orderId, customer, items, subtotal, shipping, total, paymentMethod } = body
 
-    // Require an authenticated, verified account to block fake orders.
-    const sessionUser = await getSessionUser()
-    if (!sessionUser) {
+    // Require an authenticated account to block fake orders.
+    const { userId } = await getAuth(req)
+    if (!userId) {
       return NextResponse.json(
         { error: "Connexion requise pour commander" },
         { status: 401 }
       )
     }
-    if (!sessionUser.verified) {
-      return NextResponse.json(
-        { error: "Compte non vérifié. Vérifiez votre email." },
-        { status: 403 }
-      )
-    }
+    const clerkUser = await (await clerkClient()).users.getUser(userId)
+    // Clerk accounts are email-verified by the provider.
+    const sessionUser = toAuthUser(clerkUser)
 
     if (!orderId || !customer || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(

@@ -1,69 +1,40 @@
-"use client"
+"use client";
 
-import { create } from "zustand"
-import { persist } from "zustand/middleware"
+import { useUser, useAuth as useClerkAuth, useClerk } from "@clerk/nextjs";
+import { useCallback } from "react";
+import { toAuthUser, type AuthUser } from "@/lib/clerk-user";
 
-export interface AuthUser {
-  id: string
-  firstName: string
-  lastName: string
-  email: string
-  phone: string
-  verified: boolean
+/**
+ * Drop-in replacement for the old `useAuth` (zustand) hook.
+ * Components that previously did `const { user, loading, fetchMe } = useAuth()`
+ * keep working. Clerk manages session/loading internally.
+ */
+export function useAuth() {
+  const { user, isLoaded } = useUser();
+  const clerkAuth = useClerkAuth();
+  const { isSignedIn } = clerkAuth;
+
+  const loading = !isLoaded;
+  const authUser: AuthUser | null = user ? toAuthUser(user) : null;
+
+  // Kept for API compatibility with old code paths. With Clerk the user is
+  // already loaded via `useUser`, but some components call fetchMe() on mount.
+  const fetchMe = useCallback(async () => authUser, [authUser]);
+  const refresh = fetchMe;
+
+  return {
+    user: authUser,
+    loading,
+    isSignedIn,
+    fetchMe,
+    refresh,
+    // No-op setters kept for API compatibility (state lives in Clerk).
+    setUser: (_u: AuthUser | null) => {},
+    setLoading: (_v: boolean) => {},
+  };
 }
 
-interface AuthState {
-  user: AuthUser | null
-  loading: boolean
-  setUser: (user: AuthUser | null) => void
-  setLoading: (v: boolean) => void
-  fetchMe: () => Promise<AuthUser | null>
-  logout: () => Promise<void>
-  refresh: () => Promise<void>
-}
+export type { AuthUser };
 
-export const useAuth = create<AuthState>()(
-  persist(
-    (set, get) => ({
-      user: null,
-      loading: true,
-
-      setUser: (user) => set({ user }),
-      setLoading: (v) => set({ loading: v }),
-
-      fetchMe: async () => {
-        set({ loading: true })
-        try {
-          const res = await fetch("/api/auth/me", { cache: "no-store" })
-          const data = await res.json()
-          if (data.user) {
-            set({ user: data.user, loading: false })
-            return data.user as AuthUser
-          }
-          set({ user: null, loading: false })
-          return null
-        } catch {
-          set({ user: null, loading: false })
-          return null
-        }
-      },
-
-      logout: async () => {
-        try {
-          await fetch("/api/auth/logout", { method: "POST" })
-        } catch {
-          /* ignore */
-        }
-        set({ user: null })
-      },
-
-      refresh: async () => {
-        await get().fetchMe()
-      },
-    }),
-    {
-      name: "lj-auth",
-      partialize: (s) => ({ user: s.user }),
-    }
-  )
-)
+// Re-export useClerk so callers needing the raw Clerk instance can grab it.
+export { useClerk };

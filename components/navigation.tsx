@@ -18,11 +18,10 @@ import {
   FileText,
   Phone,
   UserCircle2,
-  UserCheck,
 } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { useAuth } from "@/hooks/use-auth";
-import { useAuthModal } from "@/hooks/use-auth-modal";
+import { SignInButton, UserButton } from "@clerk/nextjs";
 import { CartDrawer } from "./cart-drawer";
 
 /* ---------------------------------------------------------
@@ -608,12 +607,7 @@ function NavActions({ language }: { language: "fr" }) {
   const t = translations[language];
   const [itemCount, setItemCount] = useState(0);
   const [isClient, setIsClient] = useState(false);
-  const { user, fetchMe, logout } = useAuth();
-  const { openModal } = useAuthModal();
-
-  useEffect(() => {
-    fetchMe();
-  }, [fetchMe]);
+  const { user, loading } = useAuth();
 
   useEffect(() => {
     setIsClient(true);
@@ -625,21 +619,32 @@ function NavActions({ language }: { language: "fr" }) {
     }
   }, [items, isClient, getItemCount]);
 
+  const signedIn = !loading && !!user;
+
   return (
     <>
       {/* ACCOUNT */}
-      <button
-        onClick={() => (user ? logout() : openModal())}
-        className="group relative rounded-full border border-[#cbad8c]/20 bg-white p-2.5 shadow-sm transition-all duration-300 hover:scale-105 hover:border-[#cbad8c]/40 hover:shadow-md"
-        aria-label={user ? "Se déconnecter" : "Mon compte"}
-        title={user ? `Connecté : ${user.firstName || user.email}` : "Mon compte"}
-      >
-        {user ? (
-          <UserCheck className="h-5 w-5 text-[#cbad8c]" />
-        ) : (
-          <UserCircle2 className="h-5 w-5 text-neutral-700 transition-colors group-hover:text-[#cbad8c]" />
-        )}
-      </button>
+      {loading ? (
+        <div className="h-9 w-9 rounded-full border border-[#cbad8c]/20 bg-white" />
+      ) : signedIn ? (
+        <UserButton
+          appearance={{
+            elements: {
+              avatarBox: "h-9 w-9 rounded-full border border-[#cbad8c]/20",
+            },
+          }}
+        />
+      ) : (
+        <SignInButton mode="modal">
+          <button
+            className="group relative rounded-full border border-[#cbad8c]/20 bg-white p-2.5 shadow-sm transition-all duration-300 hover:scale-105 hover:border-[#cbad8c]/40 hover:shadow-md"
+            aria-label="Mon compte"
+            title="Mon compte"
+          >
+            <UserCircle2 className="h-5 w-5 text-neutral-700 transition-colors group-hover:text-[#cbad8c]" />
+          </button>
+        </SignInButton>
+      )}
 
       {/* CART */}
       <button

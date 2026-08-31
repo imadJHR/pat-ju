@@ -4,10 +4,10 @@ import { useState, useEffect } from "react"
 import { CheckoutForm } from "@/components/checkout-form"
 import { useCart } from "@/hooks/use-cart"
 import { useAuth } from "@/hooks/use-auth"
-import { useAuthModal } from "@/hooks/use-auth-modal"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { MoroccanDivider } from "@/components/moroccan-divider"
+import { SignInButton } from "@clerk/nextjs"
 import {
   CheckCircle,
   ArrowLeft,
@@ -18,7 +18,6 @@ import {
   Sparkles,
   ShieldCheck,
   Package,
-  UserCircle2
 } from "lucide-react"
 import Link from "next/link"
 import { motion } from "framer-motion"
@@ -30,12 +29,7 @@ interface OrderData {
 export default function CheckoutPage() {
   const [orderData, setOrderData] = useState<OrderData | null>(null)
   const { getItemCount } = useCart()
-  const { user, loading, fetchMe } = useAuth()
-  const { openModal } = useAuthModal()
-
-  useEffect(() => {
-    fetchMe()
-  }, [fetchMe])
+  const { user, loading } = useAuth()
 
   const handleOrderComplete = (data: OrderData) => {
     setOrderData(data)
@@ -85,13 +79,11 @@ export default function CheckoutPage() {
                 Pour réduire les fausses commandes, un compte vérifié est requis avant le paiement.
                 Votre panier est conservé. Inscription rapide avec code reçu par email.
               </p>
-              <Button
-                onClick={openModal}
-                className="mt-6 w-full rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] font-poppins font-semibold text-white shadow-md hover:opacity-90 h-12"
-              >
-                <UserCircle2 className="mr-2 h-5 w-5" />
-                Se connecter / Créer un compte
-              </Button>
+              <SignInButton mode="modal">
+                <Button className="mt-6 w-full rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] font-poppins font-semibold text-white shadow-md hover:opacity-90 h-12">
+                  Se connecter / Créer un compte
+                </Button>
+              </SignInButton>
               <Link href="/cart" className="block mt-3">
                 <Button variant="outline" className="w-full rounded-full border-[#cbad8c]/30 text-[#8b7355] hover:bg-[#cbad8c]/5 h-11">
                   <ArrowLeft className="mr-2 h-4 w-4" /> Retour au panier
