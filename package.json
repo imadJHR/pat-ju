@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint app components hooks lib types utils proxy.ts next.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test:whatsapp": "node --test tests/whatsapp.test.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.8.3",
