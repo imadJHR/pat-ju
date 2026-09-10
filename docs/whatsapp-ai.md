@@ -3,7 +3,52 @@
 Implemented in the existing Next.js project on 2026-09-10. The existing
 `/api/whatsapp/webhook` and `sendWhatsAppTextMessage()` are reused. GET verification,
 raw-body signature validation, Clerk bypass, website routes and checkout auth remain intact.
-No deployment, live Gemini request or real WhatsApp send was performed locally.
+No deployment or real WhatsApp send was performed locally. The Gemini debugging
+checks below used the production Gemini configuration without changing Vercel settings.
+
+## Gemini production diagnosis (2026-09-10)
+
+Confirmed the Production `GEMINI_API_KEY` is present and `GEMINI_MODEL` is
+`gemini-2.0-flash`. A direct server-side `Reply only with OK` test returned:
+
+```text
+httpStatus: 404
+errorType: NOT_FOUND
+model: gemini-2.0-flash
+message: This model models/gemini-2.0-flash is no longer available.
+```
+
+Google's response recommended `gemini-3.6-flash`. With the same key and only a local
+model override, that model returned HTTP 200 and exactly `OK`. The complete assistant
+also generated a valid Darija response using three retrieved catalog products.
+The old model configuration caused the failure; the API endpoint, authentication
+header and structured response schema worked with the supported model.
+
+**Vercel action:** change Production `GEMINI_MODEL` to `gemini-3.6-flash`, keep the
+existing key, and redeploy. Change Preview too if it uses the same old model.
+The code default remains exactly `gemini-2.0-flash` as requested, so omitting the
+override will reproduce this error. No Vercel variable was changed during debugging.
+The temporary local export of production credentials was removed after testing.
+
+Added server-only `diagnostics.ts`, typed Gemini failures, safe logging from the
+assistant fallback path, and `scripts/gemini-smoke.mjs` (`npm run test:gemini`).
+Logs include `httpStatus`, `errorType`, a redacted Gemini `message`, and `model`.
+They distinguish HTTP errors, missing keys, network/timeouts, safety blocks,
+incomplete output, invalid JSON and schema failures. No headers, request bodies,
+model output, raw exception objects or credentials are logged. Customer fallbacks
+remain concise; the actual diagnostics are visible only in server logs.
+
+Run the explicit live smoke test with server-side configuration in `.env.local`
+or existing process environment:
+
+```sh
+npm run test:gemini
+```
+
+It calls the same provider transport with only `Reply only with OK`, prints safe
+configuration/status fields, and exits nonzero on failure or an unexpected answer.
+It is not part of `npm test` or the build, creates no public API route, and never
+contacts WhatsApp. The default unit test suite mocks outbound requests.
 
 ## 1. Existing sources found
 
@@ -149,7 +194,7 @@ to a durable ordered queue as a future change; no immediate-ack guarantee is mad
 
 ## 8. Checks executed
 
-- `npm test` / `npm run test:whatsapp`: 29 tests passed; outbound services mocked.
+- `npm test` / `npm run test:whatsapp`: 34 tests passed; outbound services mocked.
 - `npm run typecheck`: passed.
 - `npm run lint`: passed with 22 pre-existing unused-variable warnings elsewhere.
 - Targeted ESLint for every changed TypeScript/TSX area: passed without warnings.
@@ -163,9 +208,9 @@ Gemini request shape/errors, concurrent duplicates, different-phone isolation, r
 late retries, ambiguous sends, post-send storage failure, memory expiry/capacity and Redis locks.
 
 Existing build warnings concern multiple workspace lockfiles, Node module registration
-deprecation and localStorage availability during prerendering. Tests use fake credentials;
-no live Gemini call was made. Real model phrasing/latency and live Redis/Meta behavior still require
-the deployment checks below. Prompt/schema constraints reduce hallucinations and
+deprecation and localStorage availability during prerendering. Unit tests use fake credentials;
+the separate live Gemini checks are recorded above. Broader language/latency and live
+Redis/Meta behavior still require the deployment checks below. Prompt/schema constraints reduce hallucinations and
 injection risk but do not formally guarantee correctness of generated free-form text.
 
 ## 9. Exact Vercel steps

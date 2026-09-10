@@ -3,7 +3,8 @@ import { catalogAlternatives, getProductsByIds, referencedProductIds, searchProd
 import { ASSISTANT_CONFIG } from "./config";
 import { detectLanguage, FALLBACKS, TOO_LONG, type Language } from "./language";
 import { hasOrderIntent, orderReply, updateOrderDraft } from "./order";
-import { answerSchema, getAIProvider, type AIProvider } from "./provider";
+import { answerSchema, getAIProvider, getGeminiModel, type AIProvider } from "./provider";
+import { GeminiError, logGeminiError } from "./diagnostics";
 import type { Conversation } from "./types";
 
 export interface PreparedReply { text: string; conversation: Conversation; parentVersion?: string }
@@ -21,7 +22,11 @@ export async function generateAssistantReply(message: string, previous: Conversa
   const language = detectLanguage(message, previous.language);
   const fallback = (text: string): PreparedReply => ({ text, conversation: { ...previous, language } });
   if (message.length > ASSISTANT_CONFIG.maxInputLength) return fallback(TOO_LONG[language]);
-  if (!provider) return fallback(FALLBACKS[language]);
+  if (!provider) {
+    logGeminiError(new GeminiError({ httpStatus: null, errorType: "MISSING_API_KEY",
+      message: "GEMINI_API_KEY is missing or blank in the server environment.", model: getGeminiModel() }), getGeminiModel());
+    return fallback(FALLBACKS[language]);
+  }
   try {
     const matches = searchProducts(message);
     const references = getProductsByIds(referencedProductIds(message, previous.lastProductIds));
@@ -53,8 +58,8 @@ export async function generateAssistantReply(message: string, previous: Conversa
       history: [...previous.history, { role: "user" as const, content: message },
         { role: "assistant" as const, content: text }].slice(-ASSISTANT_CONFIG.maxHistoryMessages),
     } };
-  } catch {
-    console.warn("[whatsapp] AI unavailable; using safe fallback");
+  } catch (error) {
+    logGeminiError(error, getGeminiModel());
     return fallback(FALLBACKS[language]);
   }
 }

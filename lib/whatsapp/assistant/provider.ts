@@ -5,6 +5,11 @@ import type { CatalogProduct } from "./catalog";
 import { ASSISTANT_CONFIG } from "./config";
 import type { Language } from "./language";
 import type { Conversation } from "./types";
+import { GeminiError } from "./diagnostics";
+
+export function getGeminiModel(): string {
+  return process.env.GEMINI_MODEL?.trim() || ASSISTANT_CONFIG.defaultModel;
+}
 
 export const answerSchema = z.object({
   kind: z.enum(["catalog", "business", "order", "other"]),
@@ -81,17 +86,66 @@ const GEMINI_RESPONSE_SCHEMA = objectSchema({
 });
 
 export class GeminiProvider implements AIProvider {
-  constructor(private readonly apiKey: string, private readonly model = process.env.GEMINI_MODEL?.trim() || ASSISTANT_CONFIG.defaultModel) {}
+  constructor(private readonly apiKey: string, private readonly model = getGeminiModel()) {}
+
+  private failure(httpStatus: number | null, errorType: string, message: string): GeminiError {
+    return new GeminiError({ httpStatus, errorType, message, model: this.model }, [this.apiKey]);
+  }
+
+  private async request(body: object) {
+    let response: Response;
+    try {
+      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": this.apiKey, "Content-Type": "application/json" },
+        cache: "no-store", signal: AbortSignal.timeout(ASSISTANT_CONFIG.timeoutMs),
+        body: JSON.stringify(body),
+      });
+    } catch (error) {
+      const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+      // Network exceptions can contain request URLs/headers; never log their raw message.
+      throw this.failure(null, timeout ? "TIMEOUT" : "NETWORK_ERROR",
+        timeout ? "Gemini request exceeded its timeout." : "Could not reach the Gemini API.");
+    }
+    let payload;
+    try { payload = await response.json(); } catch {
+      throw this.failure(response.status, "INVALID_API_RESPONSE", "Gemini returned a non-JSON response.");
+    }
+    if (!response.ok) {
+      throw this.failure(response.status,
+        typeof payload?.error?.status === "string" ? payload.error.status : "HTTP_ERROR",
+        typeof payload?.error?.message === "string" ? payload.error.message : "Gemini rejected the request without an error message.");
+    }
+    const candidate = payload?.candidates?.[0];
+    if (payload?.promptFeedback?.blockReason) {
+      throw this.failure(response.status, "PROMPT_BLOCKED", `Gemini blocked the prompt: ${payload.promptFeedback.blockReason}`);
+    }
+    if (candidate?.finishReason !== "STOP") {
+      throw this.failure(response.status, "INCOMPLETE_RESPONSE", `Gemini finish reason: ${candidate?.finishReason ?? "MISSING_CANDIDATE"}`);
+    }
+    if (candidate?.content?.role !== "model" || !Array.isArray(candidate.content.parts)) {
+      throw this.failure(response.status, "INVALID_API_RESPONSE", "Gemini returned no model text parts.");
+    }
+    const chunks: string[] = [];
+    for (const part of candidate.content.parts) {
+      if (part?.thought !== true && typeof part?.text === "string") chunks.push(part.text);
+    }
+    return { text: chunks.join(""), httpStatus: response.status };
+  }
+
+  // Explicit opt-in CLI probe; no public endpoint or WhatsApp send is involved.
+  async probe(): Promise<{ httpStatus: number; replyIsOK: boolean }> {
+    const response = await this.request({
+      contents: [{ role: "user", parts: [{ text: "Reply only with OK" }] }],
+      generationConfig: { maxOutputTokens: 1000, candidateCount: 1 },
+    });
+    return { httpStatus: response.httpStatus, replyIsOK: response.text.trim() === "OK" };
+  }
 
   async generate(input: ProviderInput): Promise<AssistantAnswer> {
     // Direct use of Google's official Gemini REST API; key stays in a header,
     // never in a URL, browser bundle, prompt or log.
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`, {
-      method: "POST",
-      headers: { "x-goog-api-key": this.apiKey, "Content-Type": "application/json" },
-      cache: "no-store",
-      signal: AbortSignal.timeout(ASSISTANT_CONFIG.timeoutMs),
-      body: JSON.stringify({
+    const response = await this.request({
         systemInstruction: { parts: [
           { text: SYSTEM_INSTRUCTIONS },
           { text: JSON.stringify({ business: BUSINESS_INFO, matches: input.matches,
@@ -101,23 +155,22 @@ export class GeminiProvider implements AIProvider {
           history: input.conversation.history, lastProductIds: input.conversation.lastProductIds, orderDraft: input.conversation.order }) }] }],
         generationConfig: { maxOutputTokens: 1000, candidateCount: 1,
           responseMimeType: "application/json", responseSchema: GEMINI_RESPONSE_SCHEMA },
-      }),
     });
-    // Never include a provider response/error body in exceptions or logs.
-    if (!response.ok) throw new Error("AI provider unavailable");
-    const payload = await response.json();
-    const candidate = payload?.candidates?.[0];
-    if (payload?.promptFeedback?.blockReason || candidate?.finishReason !== "STOP" ||
-      candidate?.content?.role !== "model" || !Array.isArray(candidate.content.parts)) throw new Error("AI response incomplete or blocked");
-    const chunks: string[] = [];
-    for (const part of candidate.content.parts) {
-      if (part?.thought !== true && typeof part?.text === "string") chunks.push(part.text);
+    let answer: unknown;
+    try { answer = JSON.parse(response.text); } catch {
+      throw this.failure(response.httpStatus, "INVALID_OUTPUT_JSON", "Gemini returned text that was not valid JSON.");
     }
-    return answerSchema.parse(JSON.parse(chunks.join("")));
+    const parsed = answerSchema.safeParse(answer);
+    if (!parsed.success) {
+      // Issue codes only: Zod's complete error can include generated/customer data.
+      throw this.failure(response.httpStatus, "OUTPUT_SCHEMA_ERROR",
+        `Gemini JSON failed reply validation (${[...new Set(parsed.error.issues.map(issue => issue.code))].join(", ")}).`);
+    }
+    return parsed.data;
   }
 }
 
-export function getAIProvider(): AIProvider | null {
+export function getAIProvider(): GeminiProvider | null {
   const key = process.env.GEMINI_API_KEY?.trim();
   return key ? new GeminiProvider(key) : null;
 }

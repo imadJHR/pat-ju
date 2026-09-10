@@ -10,6 +10,7 @@ const { updateOrderDraft, missingOrderField, orderReply, hasOrderIntent } = load
 const { emptyConversation } = load("lib/whatsapp/assistant/types.ts");
 const { generateAssistantReply, renderProducts } = load("lib/whatsapp/assistant/service.ts");
 const { GeminiProvider, getAIProvider } = load("lib/whatsapp/assistant/provider.ts");
+const { GeminiError, logGeminiError, redactDiagnostic } = load("lib/whatsapp/assistant/diagnostics.ts");
 const { MemoryAssistantStore, RedisAssistantStore, storageKey, getAssistantStore } = load("lib/whatsapp/assistant/store.ts");
 const { handleIncomingWhatsAppMessage } = load("lib/whatsapp/handler.ts");
 const { WhatsAppDeliveryError } = load("lib/whatsapp/send.ts");
@@ -202,6 +203,102 @@ test("Gemini factory reads only Gemini credentials and uses exact default or con
     if (previousOpenAIKey === undefined) delete process.env.OPENAI_API_KEY;
     else process.env.OPENAI_API_KEY = previousOpenAIKey;
   }
+});
+
+test("Gemini HTTP errors retain status, type, model and message with credentials redacted", async () => {
+  const originalToken = process.env.WHATSAPP_ACCESS_TOKEN;
+  process.env.WHATSAPP_ACCESS_TOKEN = "private-whatsapp-token";
+  try {
+    globalThis.fetch = async () => Response.json({ error: { status: "NOT_FOUND",
+      message: "models/gemini-2.0-flash is no longer available. api key private-gemini-key, token private-whatsapp-token" } }, { status: 404 });
+    await assert.rejects(new GeminiProvider("private-gemini-key", "gemini-2.0-flash").probe(), error => {
+      assert.ok(error instanceof GeminiError);
+      assert.equal(error.diagnostic.httpStatus, 404);
+      assert.equal(error.diagnostic.errorType, "NOT_FOUND");
+      assert.equal(error.diagnostic.model, "gemini-2.0-flash");
+      assert.match(error.diagnostic.message, /no longer available/);
+      assert.doesNotMatch(JSON.stringify(error), /private-gemini-key|private-whatsapp-token/);
+      assert.doesNotMatch(error.message, /private-gemini-key|private-whatsapp-token/);
+      return true;
+    });
+  } finally {
+    if (originalToken === undefined) delete process.env.WHATSAPP_ACCESS_TOKEN;
+    else process.env.WHATSAPP_ACCESS_TOKEN = originalToken;
+  }
+});
+
+test("Gemini failure is logged with diagnostic fields while customer still receives safe fallback", async () => {
+  const savedError = console.error;
+  const logs = [];
+  console.error = (...args) => logs.push(args);
+  globalThis.fetch = async () => Response.json({ error: { status: "RESOURCE_EXHAUSTED", message: "Quota exceeded for this model." } }, { status: 429 });
+  try {
+    const result = await generateAssistantReply("Bonjour", emptyConversation(), new GeminiProvider("fake-key", "test-model"));
+    assert.equal(result.text, FALLBACKS.fr);
+    assert.deepEqual(logs[0], ["[gemini] Generation failed", {
+      httpStatus: 429, errorType: "RESOURCE_EXHAUSTED", message: "Quota exceeded for this model.", model: "test-model",
+    }]);
+    assert.equal(logs.length, 1);
+    assert.doesNotMatch(result.text, /Quota|RESOURCE_EXHAUSTED|fake-key/);
+  } finally { console.error = savedError; }
+});
+
+test("Gemini reports missing configuration, timeout, blocked and invalid output distinctly", async () => {
+  const savedError = console.error;
+  const logs = [];
+  console.error = (...args) => logs.push(args);
+  try {
+    await generateAssistantReply("Bonjour", emptyConversation(), null);
+    assert.equal(logs[0][1].errorType, "MISSING_API_KEY");
+    assert.equal(logs[0][1].model, "gemini-2.0-flash");
+    globalThis.fetch = async () => { const error = new Error("private request header secret"); error.name = "TimeoutError"; throw error; };
+    await assert.rejects(new GeminiProvider("fake-key").probe(), error => {
+      assert.equal(error.diagnostic.errorType, "TIMEOUT");
+      assert.equal(error.diagnostic.httpStatus, null);
+      assert.doesNotMatch(error.message, /private request header/);
+      return true;
+    });
+    for (const [payload, type] of [
+      [{ promptFeedback: { blockReason: "SAFETY" } }, "PROMPT_BLOCKED"],
+      [{ candidates: [{ finishReason: "MAX_TOKENS" }] }, "INCOMPLETE_RESPONSE"],
+      [{ candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text: "not JSON" }] } }] }, "INVALID_OUTPUT_JSON"],
+      [{ candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text: "{}" }] } }] }, "OUTPUT_SCHEMA_ERROR"],
+    ]) {
+      globalThis.fetch = async () => Response.json(payload);
+      await assert.rejects(new GeminiProvider("fake-key").generate({ message: "Bonjour", language: "fr", conversation: emptyConversation(), matches: [], alternatives: [], referencedProducts: [] }), error => {
+        assert.equal(error.diagnostic.errorType, type);
+        assert.equal(error.diagnostic.httpStatus, 200);
+        return true;
+      });
+    }
+  } finally { console.error = savedError; }
+});
+
+test("diagnostics redact before truncating, cover encoded secrets and never log unknown error objects", () => {
+  const secret = 'private/key-with?symbols="quoted"';
+  const value = redactDiagnostic(`${secret} ${encodeURIComponent(secret)} ${JSON.stringify(secret)}\n${"x".repeat(1500)}`, [secret]);
+  assert.doesNotMatch(value, /private|quoted|symbols|\n/);
+  assert.ok(value.length <= 1200);
+  const savedError = console.error;
+  const logs = [];
+  console.error = (...args) => logs.push(args);
+  try {
+    logGeminiError(new Error("unknown private credential/customer output"), "gemini-2.0-flash");
+    assert.doesNotMatch(JSON.stringify(logs), /unknown private credential|customer output|stack/);
+  } finally { console.error = savedError; }
+});
+
+test("server probe sends the minimal OK prompt via the same Gemini transport", async () => {
+  globalThis.fetch = async (url, options) => {
+    assert.match(url, /gemini-2.0-flash:generateContent$/);
+    assert.equal(options.headers["x-goog-api-key"], "fake-key");
+    const body = JSON.parse(options.body);
+    assert.deepEqual(body.contents, [{ role: "user", parts: [{ text: "Reply only with OK" }] }]);
+    assert.equal(body.systemInstruction, undefined);
+    assert.equal(body.generationConfig.responseSchema, undefined);
+    return Response.json({ candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text: "OK" }] } }] });
+  };
+  assert.deepEqual(await new GeminiProvider("fake-key").probe(), { httpStatus: 200, replyIsOK: true });
 });
 
 test("memory TTL, capacity, isolation and locks remain bounded and recover after rejection", async () => {
