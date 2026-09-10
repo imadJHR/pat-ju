@@ -1,313 +1,172 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import Image from "next/image"
-import { motion } from "framer-motion"
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { ArrowUpRight, Instagram } from "lucide-react";
+import { motion } from "framer-motion";
+
+import heroCake from "@/public/pat (1).jpg";
+import heroTart from "@/public/pat (20).jpg";
+import heroSlice from "@/public/pat (45).jpg";
 
 export default function MaintenancePage() {
-  const [dots, setDots] = useState("")
+  const [dots, setDots] = useState("");
 
-  // Subtle animated dots for the subtitle
   useEffect(() => {
-    const interval = setInterval(() => {
-      setDots((prev) => (prev.length >= 3 ? "" : prev + "."))
-    }, 600)
-    return () => clearInterval(interval)
-  }, [])
+    const interval = window.setInterval(() => {
+      setDots((current) => (current.length >= 3 ? "" : `${current}.`));
+    }, 650);
+
+    return () => window.clearInterval(interval);
+  }, []);
 
   return (
-    <div className="maintenance-container">
-      {/* Layered Background */}
-      <div className="bg-overlay" />
-      <div className="zellij-pattern" />
-      
-      {/* Ambient Light Flares */}
-      <div className="flare flare-1" />
-      <div className="flare flare-2" />
+    <main className="maintenance-page relative isolate min-h-[100dvh] overflow-hidden bg-[#fffaf2] text-[#34231a]">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -left-[26vw] top-[22%] h-[56vw] min-h-[540px] w-[72vw] rounded-[50%] border border-[#c7943c]/25" />
+        <div className="absolute -right-[22vw] -top-[12vw] h-[74vw] min-h-[620px] w-[68vw] rounded-[50%] border border-[#c7943c]/20" />
+        <div className="absolute left-[53%] top-[15%] h-2 w-2 rotate-45 border border-[#a8742a]/60" />
+        <div className="absolute bottom-[14%] left-[8%] h-3 w-3 rotate-45 border border-[#a8742a]/45" />
+        <div className="absolute right-[9%] top-[31%] h-40 w-40 rounded-full bg-[#e5c78f]/20 blur-3xl" />
+        <div className="absolute bottom-[-10%] left-[28%] h-72 w-72 rounded-full bg-[#ead4af]/30 blur-3xl" />
+      </div>
 
-      <main className="content-card">
-        {/* Decorative Corner Ornaments */}
-        <div className="corner-ornament top-left" />
-        <div className="corner-ornament top-right" />
-        <div className="corner-ornament bottom-left" />
-        <div className="corner-ornament bottom-right" />
-
-        {/* Logo Section */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, ease: "easeOut" }}
-          className="logo-section"
-        >
-          <div className="logo-ring">
-            <Image
-              src="/logo.png" 
-              alt="Les Jumeaux"
-              width={160}
-              height={160}
-              className="main-logo"
-              priority
-            />
+      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[1600px] flex-col px-5 py-5 sm:px-8 sm:py-7 lg:px-12 lg:py-8 xl:px-16">
+        <div className="flex items-center justify-between gap-4 border-b border-[#b9812f]/25 pb-5 sm:pb-6">
+          <div className="flex items-center gap-3">
+            <span className="relative h-12 w-12 shrink-0 sm:h-14 sm:w-14">
+              <Image src="/logo.png" alt="Les Jumeaux" fill priority className="object-contain" sizes="56px" />
+            </span>
+            <span className="font-poppins text-[10px] font-bold uppercase leading-[1.15] tracking-[0.12em] text-[#34231a] sm:text-[11px]">
+              Pâtisserie
+              <br />
+              Les Jumeaux
+            </span>
           </div>
-        </motion.div>
-        <div className="text-content">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 1 }}
-          >
-            <span className="gold-tag">site en maintenance</span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.7, duration: 0.8 }}
-            className="main-title"
-          >
-            L&apos;art de la Pâtisserie <br />
-            <span className="italic-serif">en préparation</span>
-          </motion.h1>
-
-          <motion.div 
-            className="divider-container"
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: "100%", opacity: 1 }}
-            transition={{ delay: 1, duration: 1.5 }}
-          >
-            <div className="gold-line" />
-            <div className="diamond-icon">◈</div>
-            <div className="gold-line" />
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.2, duration: 1 }}
-            className="description"
-          >
-            Nous sublimons notre écrin numérique pour vous offrir une expérience 
-            aussi raffinée que nos créations{dots}
-          </motion.p>
+          <div className="flex items-center gap-2 font-poppins text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8a622e] sm:text-[10px]">
+            <span className="h-2 w-2 rounded-full bg-[#bc812c] shadow-[0_0_0_5px_rgba(188,129,44,.12)]" />
+            Maintenance en cours
+          </div>
         </div>
 
-        {/* Contact & Socials */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.5, duration: 0.8 }}
-          className="footer-section"
-        >
-          <p className="contact-hint">Suivez nos douceurs sur instagram</p>
-          <div className="social-links">
-            <a 
-              href="https://www.instagram.com/patisserielesjumeaux/" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="social-btn" 
-              aria-label="Instagram"
+        <div className="grid flex-1 items-center gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.12fr)_minmax(320px,.88fr)] lg:gap-8 lg:py-10 xl:gap-16">
+          <section className="relative z-10 flex flex-col justify-center">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="mb-5 font-poppins text-[10px] font-semibold uppercase tracking-[0.24em] text-[#82551f] sm:text-xs"
             >
-              <InstagramIcon />
-            </a>
-           
-            
-          </div>
-          <p className="copyright">
-            © {new Date().getFullYear()} Les Jumeaux — Maîtres Pâtissiers
-          </p>
-        </motion.div>
-      </main>
+              Maison artisanale à Casablanca
+            </motion.p>
 
-      <style jsx>{`
-        .maintenance-container {
-          min-height: 100vh;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background-color: #0f0a08;
-          padding: 20px;
-          position: relative;
-          overflow: hidden;
-          color: #f4e1d2;
-          font-family: serif;
-        }
+            <motion.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.12, duration: 0.75, ease: "easeOut" }}
+              className="max-w-[820px] font-poppins text-[clamp(3.3rem,10vw,8.8rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.075em] text-[#34231a]"
+            >
+              Douceurs
+              <span className="block text-[#bc812c]">en préparation</span>
+            </motion.h1>
 
-        .bg-overlay {
-          position: absolute;
-          inset: 0;
-          background: radial-gradient(circle at center, #2d1b12 0%, #0f0a08 100%);
-          z-index: 1;
-        }
+            <motion.div
+              initial={{ opacity: 0, scaleX: 0.5 }}
+              animate={{ opacity: 1, scaleX: 1 }}
+              transition={{ delay: 0.38, duration: 0.65 }}
+              className="mt-8 flex max-w-[390px] origin-left items-center gap-3"
+            >
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#bc812c] to-[#bc812c]" />
+              <span className="text-sm text-[#bc812c]">✦</span>
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#bc812c] to-[#bc812c]" />
+            </motion.div>
 
-        .zellij-pattern {
-          position: absolute;
-          inset: 0;
-          opacity: 0.07;
-          background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l15 15H15L30 0zm15 15l15 15-15 15-15-15 15-15zM30 60L15 45h30L30 60zM0 30l15-15v30L0 30z' fill='%23e6b325' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E");
-          z-index: 2;
-        }
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.55, duration: 0.75 }}
+              className="mt-7 max-w-[530px] font-poppins text-sm leading-7 text-[#654b3c] sm:text-base"
+            >
+              Nous préparons une nouvelle expérience en ligne, aussi généreuse et raffinée que nos créations. Le site revient très bientôt
+              <span aria-hidden="true">{dots}</span>
+            </motion.p>
 
-        .flare {
-          position: absolute;
-          border-radius: 50%;
-          filter: blur(80px);
-          z-index: 3;
-        }
-        .flare-1 { width: 300px; height: 300px; background: rgba(230, 179, 37, 0.05); top: -100px; right: -50px; }
-        .flare-2 { width: 400px; height: 400px; background: rgba(209, 122, 34, 0.03); bottom: -150px; left: -100px; }
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.75, duration: 0.65 }}
+              className="mt-9 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8"
+            >
+              <a
+                href="https://www.instagram.com/patisserielesjumeaux/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-12 items-center gap-5 border-b-2 border-[#34231a] pb-2 font-poppins text-xs font-bold uppercase tracking-[0.14em] text-[#34231a] transition-colors hover:border-[#bc812c] hover:text-[#bc812c]"
+              >
+                Suivre nos créations
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+              </a>
+              <span className="font-poppins text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9a6828]">
+                Casablanca · à très bientôt
+              </span>
+            </motion.div>
+          </section>
 
-        .content-card {
-          position: relative;
-          z-index: 10;
-          max-width: 700px;
-          width: 100%;
-          padding: 60px 40px;
-          text-align: center;
-          background: rgba(15, 10, 8, 0.4);
-          backdrop-filter: blur(8px);
-          border: 1px solid rgba(230, 179, 37, 0.15);
-        }
+          <section className="relative mx-auto flex w-full max-w-[510px] items-center justify-center lg:max-w-none" aria-label="Création pâtissière">
+            <motion.div
+              initial={{ opacity: 0, y: 22, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 0.2, duration: 0.9, ease: "easeOut" }}
+              className="relative aspect-[4/5] w-full max-w-[430px] overflow-hidden rounded-[48%_48%_12%_12%/38%_38%_12%_12%] border border-[#a8742a]/40 bg-white shadow-[0_28px_80px_rgba(76,44,24,.16)]"
+            >
+              <Image
+                src={heroCake}
+                alt="Gâteau chocolat artisanal Les Jumeaux"
+                fill
+                priority
+                className="object-cover object-[50%_68%] scale-[1.1]"
+                sizes="(max-width: 1024px) 82vw, 34vw"
+              />
+            </motion.div>
 
-        .corner-ornament {
-          position: absolute;
-          width: 40px;
-          height: 40px;
-          border: 1px solid #e6b325;
-          opacity: 0.3;
-        }
-        .top-left { top: 15px; left: 15px; border-right: none; border-bottom: none; }
-        .top-right { top: 15px; right: 15px; border-left: none; border-bottom: none; }
-        .bottom-left { bottom: 15px; left: 15px; border-right: none; border-top: none; }
-        .bottom-right { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+            <motion.div
+              initial={{ opacity: 0, y: -12, rotate: -10 }}
+              animate={{ opacity: 1, y: 0, rotate: -6 }}
+              transition={{ delay: 0.55, duration: 0.7 }}
+              className="absolute -left-1 top-[3%] h-28 w-28 overflow-hidden rounded-full border border-[#a8742a]/35 bg-[#f2dfc3] shadow-[0_18px_50px_rgba(86,50,21,.14)] sm:-left-7 sm:h-36 sm:w-36"
+            >
+              <Image src={heroTart} alt="Tarte artisanale" fill className="object-cover scale-[1.5]" sizes="144px" />
+            </motion.div>
 
-        .logo-section { margin-bottom: 40px; }
-        .logo-ring {
-          display: inline-block;
-          padding: 10px;
-          border-radius: 50%;
-          border: 1px double rgba(230, 179, 37, 0.3);
-          background: radial-gradient(circle, rgba(230,179,37,0.05) 0%, transparent 70%);
-        }
-        
-        .main-logo {
-          border-radius: 50%;
-        }
+            <motion.div
+              initial={{ opacity: 0, y: 16, rotate: 2 }}
+              animate={{ opacity: 1, y: 0, rotate: 6 }}
+              transition={{ delay: 0.7, duration: 0.7 }}
+              className="absolute -bottom-2 -right-1 h-24 w-36 overflow-hidden rounded-[48%] border border-[#a8742a]/35 bg-white shadow-[0_18px_50px_rgba(86,50,21,.12)] sm:-right-5 sm:h-32 sm:w-48"
+            >
+              <Image src={heroSlice} alt="Pâtisserie au chocolat" fill className="object-cover scale-[1.28]" sizes="192px" />
+            </motion.div>
 
-        .gold-tag {
-          text-transform: uppercase;
-          letter-spacing: 4px;
-          font-size: 0.75rem;
-          color: #e6b325;
-          font-weight: 500;
-          display: block;
-          margin-bottom: 20px;
-        }
+            <div className="absolute -bottom-5 left-2 max-w-48 border border-[#a8742a]/40 bg-[#fffaf2] px-4 py-3 sm:-left-8 sm:px-5">
+              <p className="font-poppins text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8a622e]">Fait maison</p>
+              <p className="mt-1 font-poppins text-sm font-semibold text-[#34231a]">Chaque jour, avec passion</p>
+            </div>
+          </section>
+        </div>
 
-        .main-title {
-          font-size: clamp(1.8rem, 5vw, 3.2rem);
-          line-height: 1.2;
-          margin-bottom: 25px;
-          font-weight: 400;
-          background: linear-gradient(to bottom, #f4e1d2, #e6b325);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
-
-        .italic-serif {
-          font-style: italic;
-          opacity: 0.9;
-        }
-
-        .divider-container {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 20px;
-          margin: 30px auto;
-          max-width: 320px;
-        }
-
-        .gold-line {
-          height: 1px;
-          flex: 1;
-          background: linear-gradient(90deg, transparent, #e6b325, transparent);
-        }
-
-        .diamond-icon { color: #e6b325; font-size: 0.8rem; }
-
-        .description {
-          font-size: 1rem;
-          line-height: 1.8;
-          color: rgba(244, 225, 210, 0.7);
-          max-width: 480px;
-          margin: 0 auto 50px;
-        }
-
-        .contact-hint {
-          font-size: 0.8rem;
-          color: rgba(230, 179, 37, 0.5);
-          margin-bottom: 20px;
-          text-transform: uppercase;
-          letter-spacing: 2px;
-        }
-
-        .social-links {
-          display: flex;
-          justify-content: center;
-          gap: 20px;
-          margin-bottom: 40px;
-        }
-
-        .social-btn {
-          width: 50px;
-          height: 50px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 50%;
-          border: 1px solid rgba(230, 179, 37, 0.2);
-          color: #f4e1d2;
-          transition: all 0.4s ease;
-          background: rgba(255, 255, 255, 0.02);
-        }
-
-        .social-btn:hover {
-          border-color: #e6b325;
-          color: #e6b325;
-          transform: translateY(-5px);
-          box-shadow: 0 5px 15px rgba(230, 179, 37, 0.1);
-        }
-
-        .copyright {
-          font-size: 0.7rem;
-          color: rgba(244, 225, 210, 0.3);
-          letter-spacing: 1px;
-          text-transform: uppercase;
-        }
-
-        @media (max-width: 640px) {
-          .content-card { padding: 40px 20px; }
-          .main-title { font-size: 1.75rem; }
-        }
-      `}</style>
-    </div>
-  )
-}
-
-function InstagramIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-    </svg>
-  )
-}
-
-function PhoneIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-    </svg>
-  )
+        <div className="flex flex-col gap-4 border-t border-[#b9812f]/25 pt-5 font-poppins text-[9px] uppercase tracking-[0.14em] text-[#826653] sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Pâtisserie Les Jumeaux</p>
+          <a
+            href="https://www.instagram.com/patisserielesjumeaux/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 transition-colors hover:text-[#a66b1f]"
+          >
+            <Instagram className="h-3.5 w-3.5" />
+            @patisserielesjumeaux
+          </a>
+        </div>
+      </div>
+    </main>
+  );
 }

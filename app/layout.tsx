@@ -9,6 +9,10 @@ import { NavigationWrapper } from "@/components/navigation-wrapper";
 import { FooterWrapper } from "@/components/footer-wrapper";
 import { BackToTopWrapper } from "@/components/back-to-top-wrapper";
 
+// Read MAINTENANCE_MODE at request time so Vercel environment changes do not
+// leave the regular site chrome inside a statically generated layout.
+export const dynamic = "force-dynamic";
+
 // =======================
 // 1. Load Google Fonts
 // =======================
@@ -165,6 +169,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const maintenanceEnabled = process.env.MAINTENANCE_MODE === "true";
+
   return (
     <ClerkProvider>
       <html
@@ -193,10 +199,22 @@ export default function RootLayout({
           `}
         </Script>
         {/* ========= LAYOUT STRUCTURE ========= */}
-        <NavigationWrapper />
+        {!maintenanceEnabled ? (
+          <div data-site-chrome="navigation">
+            <NavigationWrapper />
+          </div>
+        ) : null}
         <main>{children}</main>
-        <FooterWrapper />
-        <BackToTopWrapper />
+        {!maintenanceEnabled ? (
+          <div data-site-chrome="footer">
+            <FooterWrapper />
+          </div>
+        ) : null}
+        {!maintenanceEnabled ? (
+          <div data-site-chrome="back-to-top">
+            <BackToTopWrapper />
+          </div>
+        ) : null}
         </body>
       </html>
     </ClerkProvider>

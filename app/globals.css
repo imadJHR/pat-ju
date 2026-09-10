@@ -141,6 +141,17 @@
     overflow-x: hidden;
   }
 
+  /* The maintenance route owns the full viewport. This selector is a
+     client-side safety net for rewrites when the server layout was cached
+     with the regular site chrome. */
+  body:has(.maintenance-page) [data-site-chrome] {
+    display: none !important;
+  }
+
+  body:has(.maintenance-page) > main {
+    min-height: 100dvh;
+  }
+
   ::selection {
     background: #d7a34b;
     color: #34231a;
