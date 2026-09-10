@@ -22,24 +22,28 @@ const STORE_LOCATIONS = [
     name: "Pâtisserie Les Jumeaux — Florida",
     area: "Florida · Casablanca",
     mapUrl: "https://maps.app.goo.gl/BjBgJdZ1BNc6FM1V7",
+    embedUrl: "https://www.google.com/maps?q=33.538198,-7.6503913&z=15&output=embed",
   },
   {
     number: "02",
     name: "Boulangerie Pâtisserie Les Jumeaux",
     area: "Casablanca",
     mapUrl: "https://maps.app.goo.gl/BDEUUKjzfTjRXV3j9",
+    embedUrl: "https://www.google.com/maps?q=33.5284211,-7.6492765&z=15&output=embed",
   },
   {
     number: "03",
     name: "Pâtisserie Les Jumeaux — Aïn Sebaâ",
     area: "Ibno Badis · Aïn Sebaâ",
     mapUrl: "https://maps.app.goo.gl/UcyLTACgq87Qssu18",
+    embedUrl: "https://www.google.com/maps?q=33.6131528,-7.539925&z=15&output=embed",
   },
   {
     number: "04",
     name: "Les Jumeaux — Boulangerie & Pâtisserie",
     area: "Casablanca",
     mapUrl: "https://maps.app.goo.gl/Dv9FfkAxo4EF3UjY7",
+    embedUrl: "https://www.google.com/maps?q=33.6027549,-7.536432&z=15&output=embed",
   },
 ] as const;
 
@@ -175,8 +179,17 @@ export default function ContactPage() {
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {STORE_LOCATIONS.map((location) => (
-              <article key={location.number} className="flex min-h-[250px] flex-col border border-[#b9812f]/45 bg-[#fffaf2] p-5 transition-colors hover:bg-white sm:p-6">
-                <div className="flex items-start justify-between gap-4">
+              <article key={location.number} className="flex min-h-[430px] flex-col border border-[#b9812f]/45 bg-[#fffaf2] p-4 transition-colors hover:bg-white sm:p-5">
+                <div className="relative aspect-[16/9] w-full overflow-hidden border border-[#b9812f]/30 bg-[#f1eee9]">
+                  <iframe
+                    src={location.embedUrl}
+                    title={`Carte de ${location.name}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="absolute inset-0 h-full w-full"
+                  />
+                </div>
+                <div className="mt-5 flex items-start justify-between gap-4">
                   <span className="flex h-11 w-11 items-center justify-center border border-[#b9812f]/40 bg-[#ead4af]/30 text-[#a8742a]"><MapPin className="h-4 w-4" /></span>
                   <span className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-[#95672c]">{location.number}</span>
                 </div>
