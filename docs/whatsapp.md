@@ -1,6 +1,6 @@
 # WhatsApp Cloud API setup
 
-The webhook now uses a catalog AI assistant. See [WhatsApp AI implementation and deployment](whatsapp-ai.md) for Gemini/Redis variables, architecture, tests and rollout steps. The dated investigation sections below describe the earlier webhook rollout.
+The webhook now uses a catalog AI assistant. See [WhatsApp AI implementation and deployment](whatsapp-ai.md) for OpenRouter/Redis variables, architecture, tests and rollout steps. The dated investigation sections below describe the earlier webhook rollout.
 
 The existing Next.js 16 App Router exposes GET and POST at:
 
@@ -37,7 +37,7 @@ Do not commit the generated value. The verify token is not the access token or A
 5. Ensure the app is subscribed to the correct WABA and the business phone is registered. If necessary use Meta's `/{WABA_ID}/subscribed_apps` setup with a token having the required management permission.
 6. Send a real text from another WhatsApp account to that business number. For Meta's test number, first add/verify the recipient in API Setup. Expect:
 
-   A contextual catalog/business answer in the customer's language when `GEMINI_API_KEY` is configured, or a localized temporary fallback otherwise.
+   A contextual catalog/business answer in the customer's language when `OPENROUTER_API_KEY` is configured, or a localized temporary fallback otherwise.
 
 No live Meta send or production deployment is performed by the local tests. This requires real credentials and a deployed HTTPS endpoint. Ensure your host permits unauthenticated external requests to this endpoint without redirects or deployment protection. The Clerk proxy explicitly bypasses this webhook; other APIs retain Clerk context, including `/api/auth/me`.
 

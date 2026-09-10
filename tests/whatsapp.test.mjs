@@ -14,8 +14,8 @@ process.env.WHATSAPP_APP_SECRET = "test-app-secret";
 process.env.WHATSAPP_ACCESS_TOKEN = "test-access-token";
 process.env.WHATSAPP_PHONE_NUMBER_ID = "123456";
 process.env.WHATSAPP_BUSINESS_ACCOUNT_ID = "654321";
-delete process.env.GEMINI_API_KEY;
-delete process.env.GEMINI_MODEL;
+delete process.env.OPENROUTER_API_KEY;
+delete process.env.OPENROUTER_MODEL;
 delete process.env.UPSTASH_REDIS_REST_URL;
 delete process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -111,20 +111,23 @@ test("send helper validates configuration and sanitizes network/Meta failures", 
   await assert.rejects(sendWhatsAppTextMessage({ to: "212600000000", text: "hi" }), { message: "WhatsApp delivery failed" });
 });
 
-test("signed incoming message runs AI retrieval and sends catalog reply once through existing send helper", async () => {
-  process.env.GEMINI_API_KEY = "test-gemini-key";
+test("signed incoming message runs OpenRouter retrieval and sends catalog reply once through existing send helper", async () => {
+  process.env.OPENROUTER_API_KEY = "test-openrouter-key";
   let aiCalls = 0, sends = 0;
   globalThis.fetch = async (url, options) => {
     const body = JSON.parse(options.body);
-    if (url === "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent") {
+    if (url === "https://openrouter.ai/api/v1/chat/completions") {
       aiCalls++;
-      assert.equal(options.headers["x-goog-api-key"], "test-gemini-key");
-      const context = JSON.parse(body.systemInstruction.parts[1].text);
+      assert.equal(options.headers.Authorization, "Bearer test-openrouter-key");
+      if (body.response_format.json_schema.name === "les_jumeaux_intent") {
+        return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ intent: "product_search", searchQuery: "gateaux chocolat", category: null, flavor: "chocolat" }) } }] });
+      }
+      const context = JSON.parse(body.messages[1].content);
       assert.ok(context.matches.some(item => item.id === "2"));
-      return Response.json({ candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text: JSON.stringify({
+      return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({
         kind: "catalog", language: "darija", text: "Hada chi choix:", productIds: ["2"],
         order: { intent: false, cancel: false, productId: null, quantity: null, customerName: null, fulfillment: null, city: null, address: null },
-      }) }] } }] });
+      }) } }] });
     }
     sends++;
     assert.equal(url, "https://graph.facebook.com/v25.0/123456/messages");
@@ -136,6 +139,6 @@ test("signed incoming message runs AI retrieval and sends catalog reply once thr
     payload.entry[0].changes[0].value.messages[0].text.body = "Bghit gateaux chocolat";
     assert.equal((await post(payload)).status, 200);
     assert.equal((await post(payload)).status, 200);
-    assert.equal(aiCalls, 1); assert.equal(sends, 1);
-  } finally { delete process.env.GEMINI_API_KEY; }
+    assert.equal(aiCalls, 2); assert.equal(sends, 1);
+  } finally { delete process.env.OPENROUTER_API_KEY; }
 });

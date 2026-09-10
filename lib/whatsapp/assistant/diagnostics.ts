@@ -1,6 +1,6 @@
 import "server-only";
 
-export interface GeminiDiagnostic {
+export interface OpenRouterDiagnostic {
   httpStatus: number | null;
   errorType: string;
   message: string;
@@ -19,14 +19,14 @@ export function redactDiagnostic(value: unknown, additionalSecrets: string[] = [
       if (form) text = text.split(form).join("[REDACTED]");
     }
   }
-  return text.replace(/AIza[\w-]+|\b(?:sk|sk-proj|ghp|vcp)_[\w-]+|\bBearer\s+[^\s"']+/gi, "[REDACTED]")
+  return text.replace(/AIza[\w-]+|\bsk-or-v1-[\w-]+|\b(?:sk|sk-proj|ghp|vcp)_[\w-]+|\bBearer\s+[^\s"']+/gi, "[REDACTED]")
     .replace(/((?:api[_-]?key|access[_-]?token|secret|password)\s*[=:]\s*)[^\s&"']+/gi, "$1[REDACTED]")
     .replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, 1200);
 }
 
-export class GeminiError extends Error {
-  readonly diagnostic: GeminiDiagnostic;
-  constructor(diagnostic: GeminiDiagnostic, secrets: string[] = []) {
+export class OpenRouterError extends Error {
+  readonly diagnostic: OpenRouterDiagnostic;
+  constructor(diagnostic: OpenRouterDiagnostic, secrets: string[] = []) {
     const safe = {
       httpStatus: diagnostic.httpStatus,
       errorType: redactDiagnostic(diagnostic.errorType, secrets),
@@ -34,17 +34,17 @@ export class GeminiError extends Error {
       model: redactDiagnostic(diagnostic.model, secrets),
     };
     super(safe.message);
-    this.name = "GeminiError";
+    this.name = "OpenRouterError";
     this.diagnostic = safe;
   }
 }
 
-export function logGeminiError(error: unknown, model: string): void {
-  const diagnostic = error instanceof GeminiError ? error.diagnostic : {
+export function logOpenRouterError(error: unknown, model: string): void {
+  const diagnostic = error instanceof OpenRouterError ? error.diagnostic : {
     httpStatus: null, errorType: "ASSISTANT_VALIDATION_ERROR",
     message: "The assistant could not validate or render the generated reply.", model,
   };
-  console.error("[gemini] Generation failed", {
+  console.error("[openrouter] Generation failed", {
     httpStatus: diagnostic.httpStatus,
     errorType: redactDiagnostic(diagnostic.errorType),
     message: redactDiagnostic(diagnostic.message),

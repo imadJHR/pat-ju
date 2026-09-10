@@ -3,8 +3,8 @@ import { catalogAlternatives, getProductsByIds, referencedProductIds, searchProd
 import { ASSISTANT_CONFIG } from "./config";
 import { detectLanguage, FALLBACKS, TOO_LONG, type Language } from "./language";
 import { hasOrderIntent, orderReply, updateOrderDraft } from "./order";
-import { answerSchema, getAIProvider, getGeminiModel, type AIProvider, type IntentResult } from "./provider";
-import { GeminiError, logGeminiError } from "./diagnostics";
+import { answerSchema, getAIProvider, getOpenRouterModel, type AIProvider, type IntentResult } from "./provider";
+import { OpenRouterError, logOpenRouterError } from "./diagnostics";
 import type { Conversation } from "./types";
 
 export interface PreparedReply { text: string; conversation: Conversation; parentVersion?: string }
@@ -35,8 +35,8 @@ export async function generateAssistantReply(message: string, previous: Conversa
   const fallback = (text: string): PreparedReply => ({ text, conversation: { ...previous, language } });
   if (message.length > ASSISTANT_CONFIG.maxInputLength) return fallback(TOO_LONG[language]);
   if (!provider) {
-    logGeminiError(new GeminiError({ httpStatus: null, errorType: "MISSING_API_KEY",
-      message: "GEMINI_API_KEY is missing or blank in the server environment.", model: getGeminiModel() }), getGeminiModel());
+    logOpenRouterError(new OpenRouterError({ httpStatus: null, errorType: "MISSING_API_KEY",
+      message: "OPENROUTER_API_KEY is missing or blank in the server environment.", model: getOpenRouterModel() }), getOpenRouterModel());
     return fallback(FALLBACKS[language]);
   }
   try {
@@ -74,7 +74,7 @@ export async function generateAssistantReply(message: string, previous: Conversa
         { role: "assistant" as const, content: text }].slice(-ASSISTANT_CONFIG.maxHistoryMessages),
     } };
   } catch (error) {
-    logGeminiError(error, getGeminiModel());
+    logOpenRouterError(error, getOpenRouterModel());
     return fallback(FALLBACKS[language]);
   }
 }

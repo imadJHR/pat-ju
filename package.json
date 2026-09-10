@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test:whatsapp": "node --test tests/whatsapp.test.mjs tests/whatsapp-assistant.test.mjs",
     "test": "npm run test:whatsapp",
-    "test:gemini": "node scripts/gemini-smoke.mjs"
+    "test:openrouter": "node scripts/openrouter-smoke.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.8.3",

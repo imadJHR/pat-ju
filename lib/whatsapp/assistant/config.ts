@@ -1,9 +1,8 @@
 import "server-only";
 
 export const ASSISTANT_CONFIG = {
-  defaultModel: "gemini-2.0-flash",
-  // Gemini thinking and structured output can consume tokens before the
-  // concise WhatsApp text is complete. Keep this under the route's 60s budget.
+  defaultModel: "google/gemma-4-26b-a4b-it:free",
+  // Keep the provider request under the route's 60s budget.
   timeoutMs: 30000,
   maxOutputTokens: 8192,
   maxInputLength: 1500,

@@ -5,10 +5,12 @@ import type { CatalogProduct } from "./catalog";
 import { ASSISTANT_CONFIG } from "./config";
 import type { Language } from "./language";
 import type { Conversation } from "./types";
-import { GeminiError } from "./diagnostics";
+import { OpenRouterError } from "./diagnostics";
 
-export function getGeminiModel(): string {
-  return process.env.GEMINI_MODEL?.trim() || ASSISTANT_CONFIG.defaultModel;
+const OPENROUTER_CHAT_COMPLETIONS_URL = "https://openrouter.ai/api/v1/chat/completions";
+
+export function getOpenRouterModel(): string {
+  return process.env.OPENROUTER_MODEL?.trim() || ASSISTANT_CONFIG.defaultModel;
 }
 
 export const answerSchema = z.object({
@@ -73,140 +75,139 @@ Collect one product and quantity, name, delivery/pickup preference, then city/ad
 This is draft collection ONLY: never claim an order is submitted, paid, reserved, confirmed or sent to staff. Never promise a callback.
 No payment collection. The existing website checkout requires login; do not bypass it. Return the specified JSON structure.`;
 
-function objectSchema(properties: Record<string, unknown>) {
-  return { type: "OBJECT", properties, required: Object.keys(properties), propertyOrdering: Object.keys(properties) };
+const nullableString = { type: ["string", "null"] } as const;
+const ANSWER_JSON_SCHEMA = {
+  type: "object", additionalProperties: false,
+  properties: {
+    kind: { type: "string", enum: ["catalog", "business", "order", "other"] },
+    language: { type: "string", enum: ["darija", "fr", "ar", "en"] },
+    text: { type: "string" },
+    productIds: { type: "array", items: { type: "string" }, maxItems: ASSISTANT_CONFIG.maxProducts },
+    order: {
+      type: "object", additionalProperties: false,
+      properties: {
+        intent: { type: "boolean" }, cancel: { type: "boolean" }, productId: nullableString,
+        quantity: { type: ["number", "null"] }, customerName: nullableString,
+        fulfillment: { type: ["string", "null"], enum: ["delivery", "pickup", null] },
+        city: nullableString, address: nullableString,
+      },
+      required: ["intent", "cancel", "productId", "quantity", "customerName", "fulfillment", "city", "address"],
+    },
+  },
+  required: ["kind", "language", "text", "productIds", "order"],
+} as const;
+
+const INTENT_JSON_SCHEMA = {
+  type: "object", additionalProperties: false,
+  properties: {
+    intent: { type: "string", enum: ["greeting", "menu_request", "product_search", "price_question", "product_details", "recommendation", "order_intent", "delivery_question", "opening_hours", "location", "human_support", "unknown"] },
+    searchQuery: { type: "string" }, category: nullableString, flavor: nullableString,
+  },
+  required: ["intent", "searchQuery", "category", "flavor"],
+} as const;
+
+function responseFormat(name: string, schema: object) {
+  return { type: "json_schema", json_schema: { name, strict: true, schema } };
 }
 
-// Gemini 2.0's responseSchema uses nullable and explicit propertyOrdering.
-// Keep the transport schema simple; answerSchema still enforces strict keys,
-// lengths and array limits locally before any reply or draft is accepted.
-const GEMINI_RESPONSE_SCHEMA = objectSchema({
-  kind: { type: "STRING", enum: ["catalog", "business", "order", "other"] },
-  language: { type: "STRING", enum: ["darija", "fr", "ar", "en"] },
-  text: { type: "STRING" },
-  productIds: { type: "ARRAY", items: { type: "STRING" }, maxItems: ASSISTANT_CONFIG.maxProducts },
-  order: objectSchema({
-    intent: { type: "BOOLEAN" }, cancel: { type: "BOOLEAN" },
-    productId: { type: "STRING", nullable: true }, quantity: { type: "NUMBER", nullable: true },
-    customerName: { type: "STRING", nullable: true },
-    fulfillment: { type: "STRING", enum: ["delivery", "pickup"], nullable: true },
-    city: { type: "STRING", nullable: true }, address: { type: "STRING", nullable: true },
-  }),
-});
-const GEMINI_INTENT_SCHEMA = objectSchema({
-  intent: { type: "STRING", enum: ["greeting", "menu_request", "product_search", "price_question", "product_details", "recommendation", "order_intent", "delivery_question", "opening_hours", "location", "human_support", "unknown"] },
-  searchQuery: { type: "STRING" }, category: { type: "STRING", nullable: true }, flavor: { type: "STRING", nullable: true },
-});
+interface OpenRouterPayload {
+  error?: { code?: string | number; message?: string };
+  choices?: Array<{ finish_reason?: string | null; message?: { content?: unknown } }>;
+}
 
-export class GeminiProvider implements AIProvider {
-  constructor(private readonly apiKey: string, private readonly model = getGeminiModel()) {}
+export class OpenRouterProvider implements AIProvider {
+  constructor(private readonly apiKey: string, private readonly model = getOpenRouterModel()) {}
 
-  private failure(httpStatus: number | null, errorType: string, message: string): GeminiError {
-    return new GeminiError({ httpStatus, errorType, message, model: this.model }, [this.apiKey]);
-  }
-
-  private thinkingConfig() {
-    // Gemini 3 Flash thinks by default; minimal thinking leaves tokens for the
-    // structured WhatsApp response and avoids MAX_TOKENS on short requests.
-    return /^gemini-3(?:\\.|-)/i.test(this.model) ? { thinkingLevel: "minimal" } : undefined;
+  private failure(httpStatus: number | null, errorType: string, message: string): OpenRouterError {
+    return new OpenRouterError({ httpStatus, errorType, message, model: this.model }, [this.apiKey]);
   }
 
   private async request(body: object) {
     let response: Response;
     try {
-      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`, {
+      response = await fetch(OPENROUTER_CHAT_COMPLETIONS_URL, {
         method: "POST",
-        headers: { "x-goog-api-key": this.apiKey, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
         cache: "no-store", signal: AbortSignal.timeout(ASSISTANT_CONFIG.timeoutMs),
-        body: JSON.stringify(body),
+        body: JSON.stringify({ model: this.model, ...body }),
       });
     } catch (error) {
       const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
-      // Network exceptions can contain request URLs/headers; never log their raw message.
       throw this.failure(null, timeout ? "TIMEOUT" : "NETWORK_ERROR",
-        timeout ? "Gemini request exceeded its timeout." : "Could not reach the Gemini API.");
+        timeout ? "OpenRouter request exceeded its timeout." : "Could not reach the OpenRouter API.");
     }
-    let payload;
-    try { payload = await response.json(); } catch {
-      throw this.failure(response.status, "INVALID_API_RESPONSE", "Gemini returned a non-JSON response.");
+
+    let payload: OpenRouterPayload;
+    try { payload = await response.json() as OpenRouterPayload; } catch {
+      throw this.failure(response.status, "INVALID_API_RESPONSE", "OpenRouter returned a non-JSON response.");
     }
     if (!response.ok) {
+      const code = payload?.error?.code;
       throw this.failure(response.status,
-        typeof payload?.error?.status === "string" ? payload.error.status : "HTTP_ERROR",
-        typeof payload?.error?.message === "string" ? payload.error.message : "Gemini rejected the request without an error message.");
+        typeof code === "string" || typeof code === "number" ? String(code) : "HTTP_ERROR",
+        typeof payload?.error?.message === "string" ? payload.error.message : "OpenRouter rejected the request without an error message.");
     }
-    const candidate = payload?.candidates?.[0];
-    if (payload?.promptFeedback?.blockReason) {
-      throw this.failure(response.status, "PROMPT_BLOCKED", `Gemini blocked the prompt: ${payload.promptFeedback.blockReason}`);
+    const choice = payload?.choices?.[0];
+    if (choice?.finish_reason !== "stop") {
+      throw this.failure(response.status, "INCOMPLETE_RESPONSE", `OpenRouter finish reason: ${choice?.finish_reason ?? "MISSING_CHOICE"}`);
     }
-    if (candidate?.finishReason !== "STOP") {
-      throw this.failure(response.status, "INCOMPLETE_RESPONSE", `Gemini finish reason: ${candidate?.finishReason ?? "MISSING_CANDIDATE"}`);
+    if (typeof choice?.message?.content !== "string") {
+      throw this.failure(response.status, "INVALID_API_RESPONSE", "OpenRouter returned no model text content.");
     }
-    if (candidate?.content?.role !== "model" || !Array.isArray(candidate.content.parts)) {
-      throw this.failure(response.status, "INVALID_API_RESPONSE", "Gemini returned no model text parts.");
-    }
-    const chunks: string[] = [];
-    for (const part of candidate.content.parts) {
-      if (part?.thought !== true && typeof part?.text === "string") chunks.push(part.text);
-    }
-    return { text: chunks.join(""), httpStatus: response.status };
+    return { text: choice.message.content, httpStatus: response.status };
   }
 
   // Explicit opt-in CLI probe; no public endpoint or WhatsApp send is involved.
   async probe(): Promise<{ httpStatus: number; replyIsOK: boolean }> {
-    const response = await this.request({
-      contents: [{ role: "user", parts: [{ text: "Reply only with OK" }] }],
-      generationConfig: { maxOutputTokens: 128, candidateCount: 1 },
-    });
+    const response = await this.request({ messages: [{ role: "user", content: "Reply only with OK" }], max_tokens: 128 });
     return { httpStatus: response.httpStatus, replyIsOK: response.text.trim() === "OK" };
   }
 
   async generate(input: ProviderInput): Promise<AssistantAnswer> {
-    // Direct use of Google's official Gemini REST API; key stays in a header,
-    // never in a URL, browser bundle, prompt or log.
     const response = await this.request({
-        systemInstruction: { parts: [
-          { text: SYSTEM_INSTRUCTIONS },
-          { text: JSON.stringify({ business: BUSINESS_INFO, matches: input.matches,
-            alternatives: input.alternatives, referencedProducts: input.referencedProducts }) },
-        ] },
-        contents: [{ role: "user", parts: [{ text: JSON.stringify({ currentMessage: input.message, languageHint: input.language,
-          history: input.conversation.history, lastProductIds: input.conversation.lastProductIds, orderDraft: input.conversation.order }) }] }],
-        generationConfig: { maxOutputTokens: ASSISTANT_CONFIG.maxOutputTokens, candidateCount: 1,
-          ...(this.thinkingConfig() ? { thinkingConfig: this.thinkingConfig() } : {}),
-          responseMimeType: "application/json", responseSchema: GEMINI_RESPONSE_SCHEMA },
+      messages: [
+        { role: "system", content: SYSTEM_INSTRUCTIONS },
+        { role: "system", content: JSON.stringify({ business: BUSINESS_INFO, matches: input.matches,
+          alternatives: input.alternatives, referencedProducts: input.referencedProducts }) },
+        { role: "user", content: JSON.stringify({ currentMessage: input.message, languageHint: input.language,
+          history: input.conversation.history, lastProductIds: input.conversation.lastProductIds, orderDraft: input.conversation.order }) },
+      ],
+      max_tokens: ASSISTANT_CONFIG.maxOutputTokens,
+      response_format: responseFormat("les_jumeaux_answer", ANSWER_JSON_SCHEMA),
     });
     let answer: unknown;
     try { answer = JSON.parse(response.text); } catch {
-      throw this.failure(response.httpStatus, "INVALID_OUTPUT_JSON", "Gemini returned text that was not valid JSON.");
+      throw this.failure(response.httpStatus, "INVALID_OUTPUT_JSON", "OpenRouter returned text that was not valid JSON.");
     }
     const parsed = answerSchema.safeParse(answer);
     if (!parsed.success) {
-      // Issue codes only: Zod's complete error can include generated/customer data.
       throw this.failure(response.httpStatus, "OUTPUT_SCHEMA_ERROR",
-        `Gemini JSON failed reply validation (${[...new Set(parsed.error.issues.map(issue => issue.code))].join(", ")}).`);
+        `OpenRouter JSON failed reply validation (${[...new Set(parsed.error.issues.map(issue => issue.code))].join(", ")}).`);
     }
     return parsed.data;
   }
 
   async understand(input: { message: string; language: Language; conversation: Conversation }): Promise<IntentResult> {
     const response = await this.request({
-      systemInstruction: { parts: [{ text: `${SYSTEM_INSTRUCTIONS}
-Before catalog lookup, classify the customer message. Normalize Darija Arabizi and Arabic transliterations (for example ka3b ghzale, kaab ghzal, كعب الغزال all become searchQuery "kaab ghzal"). Do not invent catalog terms. Return only the requested intent JSON.` }] },
-      contents: [{ role: "user", parts: [{ text: JSON.stringify({ message: input.message, language: input.language, history: input.conversation.history, lastProductIds: input.conversation.lastProductIds }) }] }],
-      generationConfig: { maxOutputTokens: 256, candidateCount: 1,
-        ...(this.thinkingConfig() ? { thinkingConfig: this.thinkingConfig() } : {}), responseMimeType: "application/json", responseSchema: GEMINI_INTENT_SCHEMA },
+      messages: [
+        { role: "system", content: `${SYSTEM_INSTRUCTIONS}\nBefore catalog lookup, classify the customer message. Normalize Darija Arabizi and Arabic transliterations (for example ka3b ghzale, kaab ghzal, كعب الغزال all become searchQuery "kaab ghzal"). Do not invent catalog terms. Return only the requested intent JSON.` },
+        { role: "user", content: JSON.stringify({ message: input.message, language: input.language,
+          history: input.conversation.history, lastProductIds: input.conversation.lastProductIds }) },
+      ],
+      max_tokens: 256,
+      response_format: responseFormat("les_jumeaux_intent", INTENT_JSON_SCHEMA),
     });
     let value: unknown;
-    try { value = JSON.parse(response.text); } catch { throw this.failure(response.httpStatus, "INVALID_INTENT_JSON", "Gemini returned invalid intent JSON."); }
+    try { value = JSON.parse(response.text); } catch {
+      throw this.failure(response.httpStatus, "INVALID_INTENT_JSON", "OpenRouter returned invalid intent JSON.");
+    }
     const parsed = intentSchema.safeParse(value);
-    if (!parsed.success) throw this.failure(response.httpStatus, "INTENT_SCHEMA_ERROR", "Gemini intent did not match the required schema.");
+    if (!parsed.success) throw this.failure(response.httpStatus, "INTENT_SCHEMA_ERROR", "OpenRouter intent did not match the required schema.");
     return parsed.data;
   }
 }
 
-export function getAIProvider(): GeminiProvider | null {
-  const key = process.env.GEMINI_API_KEY?.trim();
-  return key ? new GeminiProvider(key) : null;
+export function getAIProvider(): OpenRouterProvider | null {
+  const key = process.env.OPENROUTER_API_KEY?.trim();
+  return key ? new OpenRouterProvider(key) : null;
 }
-
