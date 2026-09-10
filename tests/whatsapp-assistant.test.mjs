@@ -151,6 +151,7 @@ test("successful OpenRouter response uses the compatible API, bearer key, struct
     assert.doesNotMatch(url, /fake-key/);
     const body = JSON.parse(options.body);
     assert.equal(body.model, "test-model");
+    assert.deepEqual(body.reasoning, { effort: "none" });
     assert.equal(body.response_format.type, "json_schema");
     assert.equal(body.response_format.json_schema.strict, true);
     assert.equal(body.max_tokens, ASSISTANT_CONFIG.maxOutputTokens);
@@ -349,6 +350,7 @@ test("server probe sends the minimal OK prompt via the same OpenRouter transport
     assert.equal(options.headers.Authorization, "Bearer fake-key");
     const body = JSON.parse(options.body);
     assert.equal(body.model, "google/gemma-4-26b-a4b-it:free");
+    assert.deepEqual(body.reasoning, { effort: "none" });
     assert.deepEqual(body.messages, [{ role: "user", content: "Reply only with OK" }]);
     assert.equal(body.max_tokens, 128);
     assert.equal(body.response_format, undefined);

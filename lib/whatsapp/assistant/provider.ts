@@ -129,7 +129,9 @@ export class OpenRouterProvider implements AIProvider {
         method: "POST",
         headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
         cache: "no-store", signal: AbortSignal.timeout(ASSISTANT_CONFIG.timeoutMs),
-        body: JSON.stringify({ model: this.model, ...body }),
+        // The free router can select a reasoning-first model that spends the
+        // entire small WhatsApp budget before producing final content.
+        body: JSON.stringify({ model: this.model, reasoning: { effort: "none" }, ...body }),
       });
     } catch (error) {
       const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
