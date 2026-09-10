@@ -137,7 +137,7 @@ export class GeminiProvider implements AIProvider {
   async probe(): Promise<{ httpStatus: number; replyIsOK: boolean }> {
     const response = await this.request({
       contents: [{ role: "user", parts: [{ text: "Reply only with OK" }] }],
-      generationConfig: { maxOutputTokens: 1000, candidateCount: 1 },
+      generationConfig: { maxOutputTokens: 128, candidateCount: 1 },
     });
     return { httpStatus: response.httpStatus, replyIsOK: response.text.trim() === "OK" };
   }
@@ -153,7 +153,7 @@ export class GeminiProvider implements AIProvider {
         ] },
         contents: [{ role: "user", parts: [{ text: JSON.stringify({ currentMessage: input.message, languageHint: input.language,
           history: input.conversation.history, lastProductIds: input.conversation.lastProductIds, orderDraft: input.conversation.order }) }] }],
-        generationConfig: { maxOutputTokens: 1000, candidateCount: 1,
+        generationConfig: { maxOutputTokens: ASSISTANT_CONFIG.maxOutputTokens, candidateCount: 1,
           responseMimeType: "application/json", responseSchema: GEMINI_RESPONSE_SCHEMA },
     });
     let answer: unknown;

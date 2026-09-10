@@ -9,6 +9,7 @@ const { detectLanguage, FALLBACKS, TOO_LONG } = load("lib/whatsapp/assistant/lan
 const { updateOrderDraft, missingOrderField, orderReply, hasOrderIntent } = load("lib/whatsapp/assistant/order.ts");
 const { emptyConversation } = load("lib/whatsapp/assistant/types.ts");
 const { generateAssistantReply, renderProducts } = load("lib/whatsapp/assistant/service.ts");
+const { ASSISTANT_CONFIG } = load("lib/whatsapp/assistant/config.ts");
 const { GeminiProvider, getAIProvider } = load("lib/whatsapp/assistant/provider.ts");
 const { GeminiError, logGeminiError, redactDiagnostic } = load("lib/whatsapp/assistant/diagnostics.ts");
 const { MemoryAssistantStore, RedisAssistantStore, storageKey, getAssistantStore } = load("lib/whatsapp/assistant/store.ts");
@@ -150,6 +151,7 @@ test("Gemini request uses official API, header-only key, ordered schema and sepa
     assert.doesNotMatch(url, /fake-key/);
     const body = JSON.parse(options.body);
     assert.equal(body.generationConfig.responseMimeType, "application/json");
+    assert.equal(body.generationConfig.maxOutputTokens, ASSISTANT_CONFIG.maxOutputTokens);
     const schema = body.generationConfig.responseSchema;
     assert.deepEqual(schema.propertyOrdering, Object.keys(answer()));
     assert.deepEqual(schema.required, Object.keys(answer()));
@@ -294,6 +296,7 @@ test("server probe sends the minimal OK prompt via the same Gemini transport", a
     assert.equal(options.headers["x-goog-api-key"], "fake-key");
     const body = JSON.parse(options.body);
     assert.deepEqual(body.contents, [{ role: "user", parts: [{ text: "Reply only with OK" }] }]);
+    assert.equal(body.generationConfig.maxOutputTokens, 128);
     assert.equal(body.systemInstruction, undefined);
     assert.equal(body.generationConfig.responseSchema, undefined);
     return Response.json({ candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text: "OK" }] } }] });
