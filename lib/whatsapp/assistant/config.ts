@@ -5,7 +5,7 @@ export const ASSISTANT_CONFIG = {
   // Gemini thinking and structured output can consume tokens before the
   // concise WhatsApp text is complete. Keep this under the route's 60s budget.
   timeoutMs: 30000,
-  maxOutputTokens: 4096,
+  maxOutputTokens: 8192,
   maxInputLength: 1500,
   maxReplyLength: 2000,
   maxProducts: 3,
