@@ -1,46 +1,56 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { MoroccanDivider } from "@/components/moroccan-divider";
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import {
-  Calendar,
-  User,
-  Search,
   ArrowRight,
-  X,
+  BookOpen,
+  Calendar,
   ChevronLeft,
   ChevronRight,
-  BookOpen,
+  Search,
+  User,
+  X,
 } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
 import { getAllBlogPosts } from "@/data/blog-posts";
-import { motion } from "framer-motion";
 
-/* --------------------
-  SKELETON LOADING
--------------------- */
+const categories = [
+  { key: "all", label: "Toutes les catégories" },
+  { key: "recipes", label: "Recettes" },
+  { key: "traditions", label: "Traditions" },
+  { key: "tips", label: "Conseils" },
+  { key: "news", label: "Actualités" },
+];
+
+const formatBlogDate = (date: string) => {
+  const parsedDate = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsedDate.getTime())) return date;
+
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(parsedDate);
+};
+
+const getCategoryLabel = (category: string) =>
+  categories.find((item) => item.key === category)?.label || category;
+
 const PostCardSkeleton = () => (
-  <Card className="overflow-hidden rounded-3xl border border-[#cbad8c]/20">
-    <div className="bg-[#cbad8c]/10 h-48 w-full animate-pulse"></div>
-    <CardContent className="p-6">
-      <div className="bg-[#cbad8c]/10 h-5 w-3/4 rounded-md mb-4 animate-pulse"></div>
-      <div className="space-y-2">
-        <div className="bg-[#cbad8c]/10 h-4 w-full rounded-md animate-pulse"></div>
-        <div className="bg-[#cbad8c]/10 h-4 w-full rounded-md animate-pulse"></div>
-        <div className="bg-[#cbad8c]/10 h-4 w-2/3 rounded-md animate-pulse"></div>
+  <div className="grid min-h-[430px] animate-pulse overflow-hidden border border-[#b9812f]/30 bg-[#fffaf2] sm:grid-rows-[220px_1fr]">
+    <div className="bg-[#ead4af]/30" />
+    <div className="flex flex-col p-5 sm:p-6">
+      <div className="h-3 w-24 bg-[#ead4af]/60" />
+      <div className="mt-5 h-7 w-4/5 bg-[#ead4af]/60" />
+      <div className="mt-3 h-3 w-full bg-[#ead4af]/45" />
+      <div className="mt-2 h-3 w-5/6 bg-[#ead4af]/45" />
+      <div className="mt-auto flex justify-between border-t border-[#b9812f]/20 pt-5">
+        <div className="h-3 w-24 bg-[#ead4af]/45" />
+        <div className="h-3 w-20 bg-[#ead4af]/45" />
       </div>
-      <div className="flex justify-between items-center mt-4">
-        <div className="bg-[#cbad8c]/10 h-4 w-1/4 rounded-md animate-pulse"></div>
-        <div className="bg-[#cbad8c]/10 h-4 w-1/4 rounded-md animate-pulse"></div>
-      </div>
-      <div className="bg-[#cbad8c]/10 h-10 w-full rounded-full mt-4 animate-pulse"></div>
-    </CardContent>
-  </Card>
+    </div>
+  </div>
 );
 
 export default function BlogPage() {
@@ -49,463 +59,247 @@ export default function BlogPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const postsPerPage = 6;
 
-  const POSTS_PER_PAGE = 6;
-
-  /* --------------------
-    LOADING SIMULATION
-  -------------------- */
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 400);
     return () => clearTimeout(timer);
   }, []);
 
-  /* --------------------
-    FILTERS
-  -------------------- */
   const filteredPosts = allPosts.filter((post) => {
     const term = searchQuery.toLowerCase();
     const matchesText =
       post.title.fr.toLowerCase().includes(term) ||
       post.excerpt.fr.toLowerCase().includes(term);
-
     const matchesCategory =
       selectedCategory === "all" || post.category === selectedCategory;
 
     return matchesText && matchesCategory;
   });
-
-  /* --------------------
-    PAGINATION
-  -------------------- */
-  const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE);
+  const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
   const paginatedPosts = filteredPosts.slice(
-    (currentPage - 1) * POSTS_PER_PAGE,
-    currentPage * POSTS_PER_PAGE
+    (currentPage - 1) * postsPerPage,
+    currentPage * postsPerPage
   );
-
   const featuredPost = allPosts.length > 0 ? allPosts[0] : null;
 
-  /* --------------------
-    CONSTANTS FR
-  -------------------- */
-
-  const categories = [
-    { key: "all", label: "Toutes les catégories" },
-    { key: "recipes", label: "Recettes" },
-    { key: "traditions", label: "Traditions" },
-    { key: "tips", label: "Conseils" },
-    { key: "news", label: "Actualités" },
-  ];
-
-  /* --------------------
-    HANDLERS
-  -------------------- */
-
-  const handleClearFilters = () => {
+  const clearFilters = () => {
     setSearchQuery("");
     setSelectedCategory("all");
     setCurrentPage(1);
   };
 
-  const handleCategory = (key: string) => {
+  const selectCategory = (key: string) => {
     setSelectedCategory(key);
     setCurrentPage(1);
   };
 
-  const handlePage = (page: number) => {
+  const selectPage = (page: number) => {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  /* --------------------
-    UI
-  -------------------- */
-
   return (
-    <div className="min-h-screen bg-white">
+    <main className="min-h-screen overflow-hidden bg-[#fffaf2] text-[#34231a]">
+      <div className="border-b border-[#b9812f]/30 px-5 py-4 sm:px-8 lg:px-12 xl:px-16">
+        <nav className="mx-auto flex w-full max-w-[1600px] items-center gap-2 font-poppins text-[10px] font-semibold uppercase tracking-[0.14em] text-[#806b5e]" aria-label="Fil d’Ariane">
+          <Link href="/" className="transition-colors hover:text-[#b47720]">Accueil</Link>
+          <span className="text-[#b9812f]">/</span>
+          <span className="text-[#34231a]">Blog</span>
+        </nav>
+      </div>
 
-      {/* ---------------- HEADER ---------------- */}
-      <header className="relative overflow-hidden bg-gradient-to-b from-[#cbad8c]/5 to-white pt-24 sm:pt-28 pb-12 sm:pb-16">
-        {/* Background Decorations */}
-        <div className="absolute left-0 top-0 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#cbad8c]/10 blur-3xl" />
-        <div className="absolute right-0 bottom-0 h-96 w-96 translate-x-1/2 translate-y-1/2 rounded-full bg-[#cbad8c]/10 blur-3xl" />
-
-        <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
-          <nav className="mb-8 flex items-center gap-2 font-poppins text-sm text-neutral-600">
-            <Link href="/" className="transition-colors hover:text-[#cbad8c]">
-              Accueil
-            </Link>
-            <span>/</span>
-            <span className="font-medium text-[#cbad8c]">Blog</span>
-          </nav>
-
-          <div className="mx-auto max-w-4xl text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#cbad8c]/30 bg-white/80 px-5 py-2.5 font-poppins text-sm font-semibold text-[#8b7355] shadow-sm backdrop-blur-sm"
-            >
-              <BookOpen className="h-4 w-4 text-[#cbad8c]" />
-              Découvertes Gourmandes
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="mb-3 font-playfair text-4xl font-semibold text-neutral-900 sm:text-5xl lg:text-6xl"
-            >
-              Notre Blog
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="mb-6 font-great-vibes text-3xl text-[#cbad8c] sm:text-4xl"
-            >
-              Traditions & Saveurs
-            </motion.p>
-
-            <MoroccanDivider className="mb-6" />
-
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="mx-auto max-w-3xl font-poppins text-base leading-relaxed text-neutral-600 sm:text-lg"
-            >
+      <section className="border-b border-[#b9812f]/30 px-5 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16 xl:px-16">
+        <div className="mx-auto grid w-full max-w-[1600px] overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] lg:grid-cols-[64%_36%]">
+          <div className="flex min-h-[390px] flex-col justify-between p-6 sm:min-h-[460px] sm:p-10 lg:p-14">
+            <div className="flex items-center gap-3 font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#95672c]">
+              <BookOpen className="h-4 w-4" />
+              Découvertes gourmandes
+            </div>
+            <div className="py-14 sm:py-20">
+              <h1 className="max-w-5xl font-poppins text-[clamp(3.5rem,9vw,8.5rem)] font-extrabold uppercase leading-[0.78] tracking-[-0.075em] text-[#34231a]">
+                Notre<span className="block text-[#b9812f]">Blog</span>
+              </h1>
+            </div>
+            <p className="max-w-3xl font-poppins text-sm leading-[1.8] text-[#735c4d] sm:text-base">
               Découvrez les secrets de la pâtisserie marocaine, nos recettes ancestrales et notre héritage culinaire transmis de génération en génération.
-            </motion.p>
+            </p>
+          </div>
+
+          <div className="grid border-t border-[#b9812f]/35 bg-[#34231a] text-white lg:border-l lg:border-t-0">
+            {["Recettes", "Traditions", "Savoir-faire"].map((label, index) => (
+              <div key={label} className="flex min-h-32 items-end justify-between border-b border-[#d7a34b]/30 p-6 last:border-b-0 sm:p-8 lg:min-h-0">
+                <span className="font-poppins text-xs font-bold uppercase tracking-[0.16em] text-[#efd49b]">0{index + 1}</span>
+                <span className="font-poppins text-xl font-bold uppercase tracking-[-0.02em] sm:text-2xl">{label}</span>
+              </div>
+            ))}
           </div>
         </div>
-      </header>
+      </section>
 
-      {/* ---------------- CONTENT ---------------- */}
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      {featuredPost && !searchQuery && selectedCategory === "all" && currentPage === 1 && (
+        <section className="border-b border-[#b9812f]/30 px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
+          <div className="mx-auto w-full max-w-[1600px]">
+            <div className="mb-6 flex items-end justify-between gap-4 border-b border-[#b9812f]/30 pb-4">
+              <div>
+                <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#95672c]">Sélection de la maison</p>
+                <h2 className="mt-2 font-poppins text-3xl font-extrabold uppercase tracking-[-0.045em] text-[#34231a] sm:text-5xl">À la une</h2>
+              </div>
+              <span className="hidden font-poppins text-[10px] font-semibold uppercase tracking-[0.16em] text-[#806b5e] sm:block">Le journal Les Jumeaux</span>
+            </div>
 
-        {/* SEARCH */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="flex flex-col md:flex-row justify-between items-center gap-4 mb-12"
-        >
-          <div className="relative w-full md:max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#cbad8c]/50 h-4 w-4" />
-            <Input
+            <article className="group grid overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] lg:grid-cols-[52%_48%]">
+              <Link href={`/blog/${featuredPost.slug}`} className="relative min-h-[320px] overflow-hidden bg-[#f1eee9] sm:min-h-[460px] lg:min-h-[560px]" aria-label={`Lire ${featuredPost.title.fr}`}>
+                <Image src={featuredPost.image} alt={featuredPost.title.fr} fill priority className="object-cover transition-transform duration-500 group-hover:scale-[1.025]" sizes="(max-width: 1023px) 100vw, 52vw" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#34231a]/20 via-transparent to-transparent" />
+              </Link>
+
+              <div className="flex min-w-0 flex-col p-6 sm:p-10 lg:p-12">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#b9812f]/25 pb-5">
+                  <span className="border border-[#b9812f]/45 px-3 py-1.5 font-poppins text-[9px] font-bold uppercase tracking-[0.16em] text-[#704717]">{getCategoryLabel(featuredPost.category)}</span>
+                  <span className="font-poppins text-[10px] font-semibold uppercase tracking-[0.12em] text-[#806b5e]">Article vedette</span>
+                </div>
+                <h3 className="mt-9 font-poppins text-[clamp(2rem,4vw,4.7rem)] font-extrabold leading-[0.95] tracking-[-0.055em] text-[#34231a]">{featuredPost.title.fr}</h3>
+                <p className="mt-6 font-poppins text-sm leading-[1.8] text-[#735c4d] sm:text-base">{featuredPost.excerpt.fr}</p>
+                <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 font-poppins text-[10px] font-semibold uppercase tracking-[0.08em] text-[#806b5e]">
+                  <span className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-[#b47720]" />{featuredPost.author}</span>
+                  <span className="flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-[#b47720]" />{formatBlogDate(featuredPost.date)}</span>
+                </div>
+                <Link href={`/blog/${featuredPost.slug}`} className="group/link mt-10 inline-flex min-h-12 w-fit items-center gap-5 border border-[#34231a] bg-[#34231a] px-5 py-3 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:border-[#b47720] hover:bg-[#b47720] sm:mt-auto sm:px-7">
+                  Lire l&apos;article
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover/link:translate-x-1" />
+                </Link>
+              </div>
+            </article>
+          </div>
+        </section>
+      )}
+
+      <section className="border-b border-[#b9812f]/30 px-5 py-10 sm:px-8 sm:py-12 lg:px-12 xl:px-16">
+        <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 border border-[#b9812f]/45 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <label className="relative block w-full sm:max-w-xl">
+            <span className="sr-only">Rechercher un article</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#95672c]" />
+            <input
+              type="search"
               placeholder="Rechercher un article..."
               value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
                 setCurrentPage(1);
               }}
-              className="rounded-full border-[#cbad8c]/20 bg-white pl-10 font-poppins text-sm focus-visible:ring-[#cbad8c]"
+              className="min-h-12 w-full border border-[#b9812f]/40 bg-[#fffaf2] pl-11 pr-4 font-poppins text-sm text-[#34231a] outline-none transition-colors placeholder:text-[#806b5e]/70 focus:border-[#34231a]"
             />
-          </div>
-
+          </label>
           {(searchQuery || selectedCategory !== "all") && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleClearFilters}
-              className="font-poppins text-sm text-[#cbad8c] hover:bg-[#cbad8c]/5"
-            >
-              <X className="mr-1 h-4 w-4" />
-              Réinitialiser
-            </Button>
+            <button type="button" onClick={clearFilters} className="inline-flex min-h-12 items-center justify-center gap-2 border border-[#b9812f]/40 px-5 font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-[#704717] transition-colors hover:bg-[#34231a] hover:text-white">
+              <X className="h-4 w-4" />Réinitialiser
+            </button>
           )}
-        </motion.div>
+        </div>
+      </section>
 
-        {/* FEATURED POST */}
-        {featuredPost &&
-          !searchQuery &&
-          selectedCategory === "all" &&
-          currentPage === 1 && (
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="mb-16"
-            >
-              <div className="mb-6 flex items-center gap-3">
-                <h2 className="font-playfair text-3xl font-semibold text-neutral-900">
-                  À la une
-                </h2>
-                <div className="h-0.5 flex-1 bg-gradient-to-r from-[#cbad8c] to-transparent"></div>
+      <section className="px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
+        <div className="mx-auto grid w-full max-w-[1600px] gap-8 lg:grid-cols-[270px_minmax(0,1fr)] xl:gap-12">
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+            <div className="border border-[#b9812f]/45 bg-[#fffaf2]">
+              <div className="border-b border-[#b9812f]/30 p-5">
+                <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.18em] text-[#95672c]">Explorer</p>
+                <h2 className="mt-2 font-poppins text-xl font-extrabold uppercase tracking-[-0.025em] text-[#34231a]">Catégories</h2>
               </div>
+              <div className="grid p-3">
+                {categories.map((category) => (
+                  <button key={category.key} type="button" onClick={() => selectCategory(category.key)} aria-pressed={selectedCategory === category.key} className={`flex min-h-11 items-center justify-between border-b border-[#b9812f]/20 px-3 text-left font-poppins text-[10px] font-bold uppercase tracking-[0.08em] transition-colors last:border-b-0 ${selectedCategory === category.key ? "bg-[#34231a] text-white" : "text-[#704717] hover:bg-[#ead4af]/35"}`}>
+                    {category.label}<ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                ))}
+              </div>
+            </div>
 
-              <Card className="group grid md:grid-cols-2 overflow-hidden rounded-3xl border border-[#cbad8c]/20 bg-white shadow-sm hover:shadow-lg transition-all">
-                <div className="relative w-full min-h-[300px] md:min-h-[400px]">
-                  <Image
-                    src={featuredPost.image}
-                    alt={featuredPost.title.fr}
-                    fill
-                    className="object-cover transition-transform group-hover:scale-105"
-                  />
-                </div>
-
-                <div className="p-6 sm:p-8 flex flex-col justify-center">
-                  <Badge className="rounded-full bg-[#cbad8c]/10 px-4 py-1.5 font-poppins text-xs text-[#8b7355] hover:bg-[#cbad8c]/20 w-fit mb-4">
-                    {categories.find((c) => c.key === featuredPost.category)
-                      ?.label || featuredPost.category}
-                  </Badge>
-
-                  <h3 className="font-playfair text-2xl sm:text-3xl font-semibold text-neutral-900 mb-3">
-                    {featuredPost.title.fr}
-                  </h3>
-
-                  <p className="font-poppins text-neutral-600 mb-6 line-clamp-3">
-                    {featuredPost.excerpt.fr}
-                  </p>
-
-                  <div className="flex items-center gap-6 font-poppins text-sm text-neutral-500 mb-6">
-                    <div className="flex items-center gap-2">
-                      <User className="h-4 w-4" /> {featuredPost.author}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4" /> {featuredPost.date}
-                    </div>
+            <div className="border border-[#b9812f]/45 bg-[#fffaf2]">
+              <div className="border-b border-[#b9812f]/30 p-5">
+                <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.18em] text-[#95672c]">À découvrir</p>
+                <h2 className="mt-2 font-poppins text-xl font-extrabold uppercase tracking-[-0.025em] text-[#34231a]">Articles récents</h2>
+              </div>
+              {allPosts.slice(0, 3).map((post, index) => (
+                <Link key={post.id} href={`/blog/${post.slug}`} className="group grid grid-cols-[72px_1fr] gap-3 border-b border-[#b9812f]/20 p-3 last:border-b-0 hover:bg-white">
+                  <div className="relative min-h-[72px] overflow-hidden bg-[#f1eee9]">
+                    <Image src={post.image} alt={post.title.fr} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="72px" />
                   </div>
-
-                  <Link href={`/blog/${featuredPost.slug}`}>
-                    <Button className="group rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] font-poppins font-semibold text-white shadow-md hover:opacity-90">
-                      Lire l&apos;article
-                      <ArrowRight className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </Link>
-                </div>
-              </Card>
-            </motion.section>
-          )}
-
-        <div className="grid lg:grid-cols-4 gap-8 lg:gap-12">
-          
-          {/* ---------------- SIDEBAR ---------------- */}
-          <aside className="lg:col-span-1 space-y-8">
-
-            {/* Categories */}
-            <Card className="overflow-hidden rounded-3xl border border-[#cbad8c]/20 bg-white shadow-sm">
-              <CardHeader className="border-b border-[#cbad8c]/10 bg-gradient-to-r from-[#cbad8c]/5 to-transparent p-5">
-                <CardTitle className="font-playfair text-xl text-neutral-900">
-                  Catégories
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent className="p-5 space-y-2">
-                {categories.map((cat) => (
-                  <Button
-                    key={cat.key}
-                    variant={selectedCategory === cat.key ? "default" : "ghost"}
-                    onClick={() => handleCategory(cat.key)}
-                    className={`w-full justify-start rounded-full font-poppins text-sm transition-all ${
-                      selectedCategory === cat.key
-                        ? "bg-gradient-to-r from-[#cbad8c] to-[#b89968] text-white shadow-sm"
-                        : "text-neutral-600 hover:bg-[#cbad8c]/5 hover:text-[#8b7355]"
-                    }`}
-                  >
-                    {cat.label}
-                  </Button>
-                ))}
-              </CardContent>
-            </Card>
-
-            {/* Recent Posts */}
-            <Card className="overflow-hidden rounded-3xl border border-[#cbad8c]/20 bg-white shadow-sm">
-              <CardHeader className="border-b border-[#cbad8c]/10 bg-gradient-to-r from-[#cbad8c]/5 to-transparent p-5">
-                <CardTitle className="font-playfair text-xl text-neutral-900">
-                  Articles récents
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent className="p-5 space-y-4">
-                {allPosts.slice(0, 3).map((post) => (
-                  <Link
-                    key={post.id}
-                    href={`/blog/${post.slug}`}
-                    className="block group"
-                  >
-                    <div className="flex gap-3 items-center rounded-xl p-2 transition-colors hover:bg-[#cbad8c]/5">
-                      <div className="w-16 h-16 relative rounded-xl overflow-hidden shrink-0 ring-2 ring-[#cbad8c]/10">
-                        <Image
-                          src={post.image}
-                          alt={post.title.fr}
-                          fill
-                          className="object-cover transition-transform group-hover:scale-110"
-                        />
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-poppins font-semibold text-sm text-neutral-900 line-clamp-2 group-hover:text-[#cbad8c] transition-colors">
-                          {post.title.fr}
-                        </h4>
-                        <p className="font-poppins text-xs text-neutral-500 mt-1">
-                          {post.date}
-                        </p>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </CardContent>
-            </Card>
+                  <div className="min-w-0 py-1">
+                    <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.12em] text-[#95672c]">0{index + 1}</p>
+                    <h3 className="mt-1 line-clamp-2 font-poppins text-xs font-bold leading-snug text-[#34231a] transition-colors group-hover:text-[#b47720]">{post.title.fr}</h3>
+                    <p className="mt-1 font-poppins text-[9px] text-[#806b5e]">{formatBlogDate(post.date)}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </aside>
 
-          {/* ---------------- MAIN POSTS ---------------- */}
-          <div className="lg:col-span-3">
+          <div className="min-w-0">
+            <div className="mb-6 flex flex-col justify-between gap-3 border-b border-[#b9812f]/30 pb-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.18em] text-[#95672c]">Le journal</p>
+                <h2 className="mt-2 font-poppins text-3xl font-extrabold uppercase tracking-[-0.04em] text-[#34231a] sm:text-4xl">Tous les articles</h2>
+              </div>
+              <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.1em] text-[#806b5e]">{filteredPosts.length} article{filteredPosts.length > 1 ? "s" : ""}</p>
+            </div>
 
             {isLoading ? (
-              <div className="grid sm:grid-cols-2 gap-6 lg:gap-8">
-                <PostCardSkeleton />
-                <PostCardSkeleton />
-                <PostCardSkeleton />
-                <PostCardSkeleton />
-              </div>
+              <div className="grid gap-5 sm:grid-cols-2 xl:gap-6"><PostCardSkeleton /><PostCardSkeleton /><PostCardSkeleton /><PostCardSkeleton /></div>
             ) : paginatedPosts.length > 0 ? (
               <>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.5 }}
-                  className="grid sm:grid-cols-2 gap-6 lg:gap-8"
-                >
-                  {paginatedPosts.map((post, index) => (
-                    <motion.div
-                      key={post.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: index * 0.05 }}
-                    >
-                      <Card className="group h-full flex flex-col overflow-hidden rounded-3xl border border-[#cbad8c]/20 bg-white shadow-sm hover:shadow-lg transition-all hover:-translate-y-1">
-                        <div className="relative w-full h-52">
-                          <Image
-                            src={post.image}
-                            alt={post.title.fr}
-                            fill
-                            className="object-cover transition-transform group-hover:scale-105"
-                          />
-
-                          <Link
-                            href={`/blog/${post.slug}`}
-                            className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"
-                          />
-
-                          <Badge className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 font-poppins text-xs text-[#8b7355] backdrop-blur-sm">
-                            {categories.find((c) => c.key === post.category)?.label}
-                          </Badge>
+                <div className="grid gap-5 sm:grid-cols-2 xl:gap-6">
+                  {paginatedPosts.map((post) => (
+                    <article key={post.id} className="group flex min-h-[470px] flex-col overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] transition-colors hover:bg-white">
+                      <Link href={`/blog/${post.slug}`} className="relative min-h-[230px] overflow-hidden bg-[#f1eee9]" aria-label={`Lire ${post.title.fr}`}>
+                        <Image src={post.image} alt={post.title.fr} fill className="object-cover transition-transform duration-500 group-hover:scale-[1.035]" sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 38vw" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#34231a]/15 via-transparent to-transparent" />
+                        <span className="absolute left-3 top-3 border border-[#a8742a]/50 bg-[#fffaf2]/95 px-2.5 py-1 font-poppins text-[9px] font-bold uppercase tracking-[0.14em] text-[#704717]">{getCategoryLabel(post.category)}</span>
+                      </Link>
+                      <div className="flex flex-1 flex-col p-5 sm:p-6">
+                        <h3 className="font-poppins text-xl font-extrabold leading-tight tracking-[-0.03em] text-[#34231a] sm:text-2xl">
+                          <Link href={`/blog/${post.slug}`} className="transition-colors hover:text-[#b47720]">{post.title.fr}</Link>
+                        </h3>
+                        <p className="mt-3 line-clamp-3 font-poppins text-xs leading-[1.7] text-[#735c4d] sm:text-sm">{post.excerpt.fr}</p>
+                        <Link href={`/blog/${post.slug}`} className="mt-5 inline-flex w-fit items-center gap-2 border-b border-[#8e6228] pb-1 font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-[#5c3d1d] transition-colors hover:text-[#b47720]">Lire l&apos;article <ArrowRight className="h-3.5 w-3.5" /></Link>
+                        <div className="mt-auto flex flex-wrap justify-between gap-3 border-t border-[#b9812f]/25 pt-5 font-poppins text-[9px] font-semibold uppercase tracking-[0.06em] text-[#806b5e]">
+                          <span className="flex items-center gap-1.5"><User className="h-3.5 w-3.5 text-[#b47720]" />{post.author}</span>
+                          <span className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5 text-[#b47720]" />{formatBlogDate(post.date)}</span>
                         </div>
-
-                        <CardContent className="p-6 flex flex-col flex-1">
-                          <h2 className="font-playfair text-xl font-semibold text-neutral-900 mb-3 line-clamp-2">
-                            <Link
-                              href={`/blog/${post.slug}`}
-                              className="hover:text-[#cbad8c] transition-colors"
-                            >
-                              {post.title.fr}
-                            </Link>
-                          </h2>
-
-                          <p className="font-poppins text-neutral-600 text-sm mb-4 line-clamp-3 flex-grow">
-                            {post.excerpt.fr}
-                          </p>
-
-                          <div className="flex justify-between items-center font-poppins text-xs text-neutral-500 mt-auto pt-4 border-t border-[#cbad8c]/10">
-                            <span className="flex items-center gap-2">
-                              <User className="h-3.5 w-3.5" /> {post.author}
-                            </span>
-
-                            <span className="flex items-center gap-2">
-                              <Calendar className="h-3.5 w-3.5" /> {post.date}
-                            </span>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
+                      </div>
+                    </article>
                   ))}
-                </motion.div>
+                </div>
 
-                {/* PAGINATION */}
                 {totalPages > 1 && (
-                  <div className="flex justify-center items-center gap-2 mt-12">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handlePage(currentPage - 1)}
-                      disabled={currentPage === 1}
-                      className="h-10 w-10 rounded-full border-[#cbad8c]/30 bg-white hover:border-[#cbad8c] hover:bg-[#cbad8c]/5 disabled:opacity-50"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </Button>
+                  <nav className="mt-10 flex items-center justify-center gap-2 border-t border-[#b9812f]/30 pt-8" aria-label="Pagination des articles">
+                    <button type="button" onClick={() => selectPage(currentPage - 1)} disabled={currentPage === 1} className="flex h-11 w-11 items-center justify-center border border-[#b9812f]/45 text-[#34231a] transition-colors hover:bg-[#34231a] hover:text-white disabled:cursor-not-allowed disabled:opacity-35" aria-label="Page précédente"><ChevronLeft className="h-4 w-4" /></button>
+                    {Array.from({ length: Math.min(totalPages, 5) }, (_, index) => {
+                      let pageNumber;
+                      if (totalPages <= 5) pageNumber = index + 1;
+                      else if (currentPage <= 3) pageNumber = index + 1;
+                      else if (currentPage >= totalPages - 2) pageNumber = totalPages - 4 + index;
+                      else pageNumber = currentPage - 2 + index;
 
-                    {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                      let pageNum;
-                      if (totalPages <= 5) {
-                        pageNum = i + 1;
-                      } else if (currentPage <= 3) {
-                        pageNum = i + 1;
-                      } else if (currentPage >= totalPages - 2) {
-                        pageNum = totalPages - 4 + i;
-                      } else {
-                        pageNum = currentPage - 2 + i;
-                      }
-
-                      return (
-                        <Button
-                          key={pageNum}
-                          variant="outline"
-                          size="icon"
-                          onClick={() => handlePage(pageNum)}
-                          className={`h-10 w-10 rounded-full font-poppins text-sm font-semibold transition-all ${
-                            currentPage === pageNum
-                              ? "border-[#cbad8c] bg-gradient-to-r from-[#cbad8c] to-[#b89968] text-white shadow-md hover:opacity-90"
-                              : "border-[#cbad8c]/30 bg-white text-neutral-700 hover:border-[#cbad8c] hover:bg-[#cbad8c]/5"
-                          }`}
-                        >
-                          {pageNum}
-                        </Button>
-                      );
+                      return <button key={pageNumber} type="button" onClick={() => selectPage(pageNumber)} aria-current={currentPage === pageNumber ? "page" : undefined} className={`h-11 w-11 border font-poppins text-xs font-bold transition-colors ${currentPage === pageNumber ? "border-[#34231a] bg-[#34231a] text-white" : "border-[#b9812f]/45 text-[#34231a] hover:bg-[#ead4af]/35"}`}>{pageNumber}</button>;
                     })}
-
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handlePage(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                      className="h-10 w-10 rounded-full border-[#cbad8c]/30 bg-white hover:border-[#cbad8c] hover:bg-[#cbad8c]/5 disabled:opacity-50"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
+                    <button type="button" onClick={() => selectPage(currentPage + 1)} disabled={currentPage === totalPages} className="flex h-11 w-11 items-center justify-center border border-[#b9812f]/45 text-[#34231a] transition-colors hover:bg-[#34231a] hover:text-white disabled:cursor-not-allowed disabled:opacity-35" aria-label="Page suivante"><ChevronRight className="h-4 w-4" /></button>
+                  </nav>
                 )}
               </>
             ) : (
-              /* NO RESULTS */
-              <div className="flex flex-col items-center justify-center text-center min-h-[400px] rounded-3xl border border-[#cbad8c]/20 bg-white p-8">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#cbad8c]/10">
-                  <BookOpen className="h-8 w-8 text-[#cbad8c]" />
-                </div>
-                <h3 className="font-playfair text-2xl font-semibold text-neutral-900 mb-2">
-                  Aucun article trouvé
-                </h3>
-                <p className="font-poppins text-neutral-600 mb-6 max-w-sm">
-                  Essayez de modifier votre recherche ou les filtres sélectionnés.
-                </p>
-
-                <Button
-                  onClick={handleClearFilters}
-                  className="rounded-full bg-gradient-to-r from-[#cbad8c] to-[#b89968] font-poppins font-semibold text-white shadow-md hover:opacity-90"
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Réinitialiser les filtres
-                </Button>
+              <div className="flex min-h-[420px] flex-col items-center justify-center border border-[#b9812f]/45 bg-white p-8 text-center">
+                <div className="flex h-14 w-14 items-center justify-center border border-[#b9812f]/45 bg-[#fffaf2] text-[#b47720]"><BookOpen className="h-6 w-6" /></div>
+                <h3 className="mt-6 font-poppins text-2xl font-extrabold uppercase tracking-[-0.03em] text-[#34231a]">Aucun article trouvé</h3>
+                <p className="mt-3 max-w-sm font-poppins text-sm leading-relaxed text-[#735c4d]">Essayez de modifier votre recherche ou les filtres sélectionnés.</p>
+                <button type="button" onClick={clearFilters} className="mt-7 inline-flex min-h-12 items-center gap-2 bg-[#34231a] px-6 font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#b47720]"><X className="h-4 w-4" />Réinitialiser les filtres</button>
               </div>
             )}
           </div>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
