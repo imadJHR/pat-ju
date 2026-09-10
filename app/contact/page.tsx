@@ -12,8 +12,36 @@ import {
   Phone,
   Send,
   Loader2,
+  ArrowUpRight,
 } from "lucide-react";
 import { BUSINESS_INFO } from "@/data/business";
+
+const STORE_LOCATIONS = [
+  {
+    number: "01",
+    name: "Pâtisserie Les Jumeaux — Florida",
+    area: "Florida · Casablanca",
+    mapUrl: "https://maps.app.goo.gl/BjBgJdZ1BNc6FM1V7",
+  },
+  {
+    number: "02",
+    name: "Boulangerie Pâtisserie Les Jumeaux",
+    area: "Casablanca",
+    mapUrl: "https://maps.app.goo.gl/BDEUUKjzfTjRXV3j9",
+  },
+  {
+    number: "03",
+    name: "Pâtisserie Les Jumeaux — Aïn Sebaâ",
+    area: "Ibno Badis · Aïn Sebaâ",
+    mapUrl: "https://maps.app.goo.gl/UcyLTACgq87Qssu18",
+  },
+  {
+    number: "04",
+    name: "Les Jumeaux — Boulangerie & Pâtisserie",
+    area: "Casablanca",
+    mapUrl: "https://maps.app.goo.gl/Dv9FfkAxo4EF3UjY7",
+  },
+] as const;
 
 const InfoItem = ({
   icon: Icon,
@@ -131,6 +159,37 @@ export default function ContactPage() {
             <InfoItem icon={Phone} number="02" title="Téléphone"><a href={`tel:${BUSINESS_INFO.contact.phone2.replace(/\s/g, "")}`} className="transition-colors hover:text-[#b47720]">{BUSINESS_INFO.contact.phone2}</a></InfoItem>
             <InfoItem icon={Phone} number="03" title="Téléphone"><a href={`tel:${BUSINESS_INFO.contact.phone.replace(/\s/g, "")}`} className="transition-colors hover:text-[#b47720]">{BUSINESS_INFO.contact.phone}</a></InfoItem>
             <InfoItem icon={Mail} number="04" title="Email"><a href={`mailto:${BUSINESS_INFO.contact.email}`} className="transition-colors hover:text-[#b47720]">{BUSINESS_INFO.contact.email}</a></InfoItem>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-[#b9812f]/30 px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16">
+        <div className="mx-auto w-full max-w-[1600px]">
+          <div className="mb-6 flex flex-col justify-between gap-3 border-b border-[#b9812f]/30 pb-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.18em] text-[#95672c]">Nous retrouver</p>
+              <h2 className="mt-2 font-poppins text-3xl font-extrabold uppercase tracking-[-0.04em] text-[#34231a] sm:text-5xl">Nos adresses</h2>
+            </div>
+            <p className="max-w-sm font-poppins text-xs leading-relaxed text-[#735c4d] sm:text-right">Choisissez votre boutique et ouvrez l&apos;itinéraire directement dans Google Maps.</p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {STORE_LOCATIONS.map((location) => (
+              <article key={location.number} className="flex min-h-[250px] flex-col border border-[#b9812f]/45 bg-[#fffaf2] p-5 transition-colors hover:bg-white sm:p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <span className="flex h-11 w-11 items-center justify-center border border-[#b9812f]/40 bg-[#ead4af]/30 text-[#a8742a]"><MapPin className="h-4 w-4" /></span>
+                  <span className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-[#95672c]">{location.number}</span>
+                </div>
+                <div className="mt-auto pt-10">
+                  <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.16em] text-[#95672c]">{location.area}</p>
+                  <h3 className="mt-2 font-poppins text-lg font-extrabold leading-tight tracking-[-0.025em] text-[#34231a]">{location.name}</h3>
+                  <a href={location.mapUrl} target="_blank" rel="noopener noreferrer" className="group mt-5 inline-flex items-center gap-2 border-b border-[#8e6228] pb-1 font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-[#5c3d1d] transition-colors hover:text-[#b47720]">
+                    Voir sur Google Maps
+                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
