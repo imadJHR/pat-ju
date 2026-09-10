@@ -13,7 +13,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  Sparkles,
   Upload,
   User,
 } from "lucide-react";
@@ -268,8 +267,7 @@ export function CustomCakeForm() {
       <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
         <div className="overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2]">
           <div className="bg-[#34231a] p-5 text-white sm:p-6">
-            <Sparkles className="h-5 w-5 text-[#e4bd72]" />
-            <h3 className="mt-4 font-poppins text-xl font-bold leading-tight tracking-[-0.025em]">Résumé de votre demande</h3>
+            <h3 className="font-poppins text-xl font-bold leading-tight tracking-[-0.025em]">Résumé de votre demande</h3>
             <p className="mt-2 font-poppins text-[9px] font-semibold uppercase tracking-[0.16em] text-white/60">Pâtisserie Les Jumeaux</p>
           </div>
 
