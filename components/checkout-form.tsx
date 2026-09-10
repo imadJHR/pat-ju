@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Check, Loader2, ShoppingBag, ShieldCheck, Truck } from "lucide-react";
+import { Banknote, Check, Loader2, MessageCircle, ShoppingBag, Truck } from "lucide-react";
 import * as z from "zod";
 
 import { Input } from "@/components/ui/input";
@@ -177,7 +177,7 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
             <span className="grid h-10 w-10 shrink-0 place-items-center bg-[#34231a] text-white"><Check className="h-4 w-4" /></span>
             <div>
               <h3 className="font-poppins text-sm font-bold text-[#34231a]">Paiement à la livraison</h3>
-              <p className="mt-1 font-poppins text-xs leading-5 text-[#70574a]">Payez en espèces ou par carte lors de la réception.</p>
+              <p className="mt-1 font-poppins text-xs leading-5 text-[#70574a]">Payez votre commande en espèces au moment de la réception.</p>
             </div>
           </div>
         </div>
@@ -218,8 +218,8 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
           </div>
 
           <div className="flex gap-3 border border-white/15 p-3 text-[10px] leading-5 text-white/70">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#d7a34b]" />
-            Confirmation via WhatsApp après validation. Vos données sont sécurisées.
+            <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#d7a34b]" />
+            Confirmation via WhatsApp après validation de la commande.
           </div>
 
           <button type="submit" disabled={isProcessing || items.length === 0} className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#d7a34b] px-4 font-poppins text-xs font-bold uppercase tracking-[0.1em] text-[#34231a] transition-colors hover:bg-[#efd49b] disabled:cursor-not-allowed disabled:opacity-50">
@@ -228,7 +228,7 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
 
           <div className="grid grid-cols-2 gap-2 pt-1">
             <span className="flex items-center justify-center gap-2 border border-white/15 py-2 text-[10px]"><Truck className="h-3.5 w-3.5 text-[#d7a34b]" />Livraison</span>
-            <span className="flex items-center justify-center gap-2 border border-white/15 py-2 text-[10px]"><ShieldCheck className="h-3.5 w-3.5 text-[#d7a34b]" />Sécurisé</span>
+            <span className="flex items-center justify-center gap-2 border border-white/15 px-2 py-2 text-center text-[10px]"><Banknote className="h-3.5 w-3.5 shrink-0 text-[#d7a34b]" />Paiement à la livraison</span>
           </div>
         </div>
       </aside>
