@@ -135,7 +135,15 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background: #fffaf2;
+    color: #34231a;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: #d7a34b;
+    color: #34231a;
   }
 
   /* Enhanced responsive typography scaling */

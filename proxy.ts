@@ -4,10 +4,24 @@ import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server
 const clerk = clerkMiddleware();
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  const pathname = request.nextUrl.pathname;
+
   // Meta authenticates this public endpoint using the verify token / signature.
   // Keep it independent of Clerk session handling and authentication redirects.
-  if (request.nextUrl.pathname === "/api/whatsapp/webhook") {
+  if (pathname === "/api/whatsapp/webhook") {
     return NextResponse.next();
+  }
+
+  const maintenanceEnabled = process.env.MAINTENANCE_MODE === "true";
+  const isApiRoute = pathname.startsWith("/api/");
+
+  // Maintenance applies only to visitor-facing pages. APIs stay available so
+  // WhatsApp, order processing, and authenticated server operations keep working.
+  if (maintenanceEnabled && !isApiRoute && pathname !== "/maintenance") {
+    const maintenanceUrl = request.nextUrl.clone();
+    maintenanceUrl.pathname = "/maintenance";
+    maintenanceUrl.search = "";
+    return NextResponse.rewrite(maintenanceUrl);
   }
 
   // Other APIs still need Clerk context (for example /api/auth/me).

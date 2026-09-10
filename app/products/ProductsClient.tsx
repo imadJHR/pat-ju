@@ -14,13 +14,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useCart } from "@/hooks/use-cart";
 import { products } from "@/data/products";
 import {
   Search,
-  Filter,
   ChevronDown,
   X,
   Star,
@@ -34,7 +33,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
-const PRODUCTS_PER_PAGE = 15;
+const PRODUCTS_PER_PAGE = 12;
 const LOCAL_STORAGE_PAGE_KEY = "productsCurrentPage";
 
 const categoriesFR = {
@@ -209,13 +208,13 @@ export default function ProductsClient() {
   ].reduce((a, b) => a + b, 0);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-dvh bg-[#fffaf2]">
       {/* HERO HEADER */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#cbad8c]/5 to-white pt-24 pb-12 sm:pt-28 sm:pb-16">
-        <div className="absolute left-0 top-0 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#cbad8c]/10 blur-3xl" />
-        <div className="absolute right-0 bottom-0 h-96 w-96 translate-x-1/2 translate-y-1/2 rounded-full bg-[#cbad8c]/10 blur-3xl" />
+      <section className="relative overflow-hidden border-b border-[#b9812f]/35 bg-[#fffaf2] pb-14 pt-16 sm:pb-20 sm:pt-20">
+        <div className="absolute -left-32 top-6 h-72 w-[620px] rounded-[50%] border border-[#b9812f]/20" />
+        <div className="absolute -right-32 bottom-0 h-80 w-[680px] rounded-[50%] border border-[#b9812f]/20" />
 
-        <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12 xl:px-16">
           <nav className="mb-8 flex items-center gap-2 font-poppins text-sm text-neutral-600">
             <Link href="/" className="transition-colors hover:text-[#cbad8c]">
               Accueil
@@ -224,12 +223,12 @@ export default function ProductsClient() {
             <span className="font-medium text-[#cbad8c]">Produits</span>
           </nav>
 
-          <div className="mx-auto max-w-4xl text-center">
+          <div className="max-w-5xl">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#cbad8c]/30 bg-white/80 px-5 py-2.5 font-poppins text-sm font-semibold text-[#8b7355] shadow-sm backdrop-blur-sm"
+              className="mb-6 inline-flex items-center gap-2 border border-[#b9812f]/35 bg-transparent px-4 py-2 font-poppins text-[10px] font-semibold uppercase tracking-[0.14em] text-[#80541f]"
             >
               <Sparkles className="h-4 w-4 fill-[#cbad8c] text-[#cbad8c]" />
               Collection artisanale
@@ -239,7 +238,7 @@ export default function ProductsClient() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="mb-3 font-playfair text-4xl font-semibold text-neutral-900 sm:text-5xl lg:text-6xl"
+              className="mb-4 font-poppins text-[clamp(3.4rem,8vw,8rem)] font-extrabold uppercase leading-[0.84] tracking-[-0.065em] text-[#34231a]"
             >
               {t.title}
             </motion.h1>
@@ -248,18 +247,18 @@ export default function ProductsClient() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="mb-6 font-great-vibes text-3xl text-[#cbad8c] sm:text-4xl"
+              className="mb-7 font-poppins text-sm font-semibold uppercase tracking-[0.18em] text-[#a66b1f]"
             >
               {t.subtitle}
             </motion.p>
 
-            <MoroccanDivider className="mb-6" />
+            <MoroccanDivider className="mb-7 max-w-lg" />
 
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="mx-auto max-w-3xl font-poppins text-base leading-relaxed text-neutral-600 sm:text-lg"
+              className="max-w-3xl font-poppins text-sm leading-7 text-[#6f5546] sm:text-base"
             >
               {t.description}
             </motion.p>
@@ -268,11 +267,11 @@ export default function ProductsClient() {
       </section>
 
       {/* CONTENT */}
-      <section className="pb-20">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-12 sm:py-16">
+        <div className="mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12 xl:px-16">
           {/* CENTER FILTERS BAR */}
           <div className="mb-8">
-            <Card className="overflow-hidden rounded-3xl border border-[#cbad8c]/20 bg-white shadow-sm">
+            <Card className="overflow-hidden rounded-none border border-[#b9812f]/40 bg-[#fffaf2] shadow-none">
               <CardContent className="p-4 sm:p-6">
                 {/* Mobile Filter Toggle */}
                 <div className="mb-4 flex items-center justify-between gap-4 lg:hidden">
@@ -533,7 +532,7 @@ export default function ProductsClient() {
             <>
               <motion.div
                 layout
-                className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+                className="grid grid-cols-1 gap-3 lg:grid-cols-2"
               >
                 {currentProducts.map((product, index) => (
                   <motion.div
