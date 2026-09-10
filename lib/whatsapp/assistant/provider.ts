@@ -105,6 +105,12 @@ export class GeminiProvider implements AIProvider {
     return new GeminiError({ httpStatus, errorType, message, model: this.model }, [this.apiKey]);
   }
 
+  private thinkingConfig() {
+    // Gemini 3 Flash thinks by default; minimal thinking leaves tokens for the
+    // structured WhatsApp response and avoids MAX_TOKENS on short requests.
+    return /^gemini-3(?:\\.|-)/i.test(this.model) ? { thinkingLevel: "minimal" } : undefined;
+  }
+
   private async request(body: object) {
     let response: Response;
     try {
@@ -167,6 +173,7 @@ export class GeminiProvider implements AIProvider {
         contents: [{ role: "user", parts: [{ text: JSON.stringify({ currentMessage: input.message, languageHint: input.language,
           history: input.conversation.history, lastProductIds: input.conversation.lastProductIds, orderDraft: input.conversation.order }) }] }],
         generationConfig: { maxOutputTokens: ASSISTANT_CONFIG.maxOutputTokens, candidateCount: 1,
+          ...(this.thinkingConfig() ? { thinkingConfig: this.thinkingConfig() } : {}),
           responseMimeType: "application/json", responseSchema: GEMINI_RESPONSE_SCHEMA },
     });
     let answer: unknown;
@@ -184,9 +191,11 @@ export class GeminiProvider implements AIProvider {
 
   async understand(input: { message: string; language: Language; conversation: Conversation }): Promise<IntentResult> {
     const response = await this.request({
-      systemInstruction: { parts: [{ text: `${SYSTEM_INSTRUCTIONS}\nBefore catalog lookup, classify the customer message. Normalize Darija Arabizi and Arabic transliterations (for example ka3b ghzale, kaab ghzal, كعب الغزال all become searchQuery "kaab ghzal"). Do not invent catalog terms. Return only the requested intent JSON.` }] },
+      systemInstruction: { parts: [{ text: `${SYSTEM_INSTRUCTIONS}
+Before catalog lookup, classify the customer message. Normalize Darija Arabizi and Arabic transliterations (for example ka3b ghzale, kaab ghzal, كعب الغزال all become searchQuery "kaab ghzal"). Do not invent catalog terms. Return only the requested intent JSON.` }] },
       contents: [{ role: "user", parts: [{ text: JSON.stringify({ message: input.message, language: input.language, history: input.conversation.history, lastProductIds: input.conversation.lastProductIds }) }] }],
-      generationConfig: { maxOutputTokens: 256, candidateCount: 1, responseMimeType: "application/json", responseSchema: GEMINI_INTENT_SCHEMA },
+      generationConfig: { maxOutputTokens: 256, candidateCount: 1,
+        ...(this.thinkingConfig() ? { thinkingConfig: this.thinkingConfig() } : {}), responseMimeType: "application/json", responseSchema: GEMINI_INTENT_SCHEMA },
     });
     let value: unknown;
     try { value = JSON.parse(response.text); } catch { throw this.failure(response.httpStatus, "INVALID_INTENT_JSON", "Gemini returned invalid intent JSON."); }
@@ -200,3 +209,4 @@ export function getAIProvider(): GeminiProvider | null {
   const key = process.env.GEMINI_API_KEY?.trim();
   return key ? new GeminiProvider(key) : null;
 }
+
