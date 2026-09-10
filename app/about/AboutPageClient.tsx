@@ -338,7 +338,7 @@ export default function AboutPageClient() {
               description={content.values.traditionDesc} 
             />
             <ValueCard 
-              icon={Lightbulb} 
+              icon={Lightbulb}
               title={content.values.innovation} 
               description={content.values.innovationDesc} 
             />
