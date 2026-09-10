@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { MoroccanDivider } from "@/components/moroccan-divider"
-import { Gem, ScrollText, Sparkles, ArrowRight } from "lucide-react"
+import { Gem, ScrollText, Lightbulb, ArrowRight } from "lucide-react"
 import { motion } from "framer-motion"
 
 // --- Composant réutilisable ValueCard ---
@@ -338,7 +338,7 @@ export default function AboutPageClient() {
               description={content.values.traditionDesc} 
             />
             <ValueCard 
-              icon={Sparkles} 
+              icon={Lightbulb} 
               title={content.values.innovation} 
               description={content.values.innovationDesc} 
             />

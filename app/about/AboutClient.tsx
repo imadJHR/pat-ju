@@ -4,7 +4,7 @@ import type { ElementType } from "react";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, CakeSlice, Gem, MapPin, ScrollText, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, CakeSlice, Gem, Lightbulb, MapPin, ScrollText } from "lucide-react";
 import { motion } from "framer-motion";
 
 import heritageImage from "@/public/a2.jpg";
@@ -331,7 +331,7 @@ export default function AboutClient() {
           <div className="mt-10 grid gap-3 md:grid-cols-3">
             <ValueCard icon={Gem} index="01" title={t.values.quality} description={t.values.qualityDesc} />
             <ValueCard icon={ScrollText} index="02" title={t.values.tradition} description={t.values.traditionDesc} />
-            <ValueCard icon={Sparkles} index="03" title={t.values.innovation} description={t.values.innovationDesc} />
+            <ValueCard icon={Lightbulb} index="03" title={t.values.innovation} description={t.values.innovationDesc} />
           </div>
         </div>
       </section>

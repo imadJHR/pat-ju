@@ -15,7 +15,6 @@ import {
   ChevronLeft,
   ChevronRight,
   BookOpen,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -150,7 +149,7 @@ export default function BlogPage() {
               transition={{ duration: 0.6 }}
               className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#cbad8c]/30 bg-white/80 px-5 py-2.5 font-poppins text-sm font-semibold text-[#8b7355] shadow-sm backdrop-blur-sm"
             >
-              <Sparkles className="h-4 w-4 fill-[#cbad8c] text-[#cbad8c]" />
+              <BookOpen className="h-4 w-4 text-[#cbad8c]" />
               Découvertes Gourmandes
             </motion.div>
 

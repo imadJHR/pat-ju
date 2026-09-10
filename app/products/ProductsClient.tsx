@@ -25,7 +25,7 @@ import {
   Star,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
+  CakeSlice,
   SlidersHorizontal,
 } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
@@ -230,7 +230,7 @@ export default function ProductsClient() {
               transition={{ duration: 0.6 }}
               className="mb-6 inline-flex items-center gap-2 border border-[#b9812f]/35 bg-transparent px-4 py-2 font-poppins text-[10px] font-semibold uppercase tracking-[0.14em] text-[#80541f]"
             >
-              <Sparkles className="h-4 w-4 fill-[#cbad8c] text-[#cbad8c]" />
+              <CakeSlice className="h-4 w-4 text-[#cbad8c]" />
               Collection artisanale
             </motion.div>
 
