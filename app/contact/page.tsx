@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useState } from "react";
+import { BUSINESS_INFO } from "@/data/business";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -194,36 +195,34 @@ export default function ContactPage() {
         <section className="mb-12 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:mb-16 lg:grid-cols-4 lg:gap-6">
           <InfoItem icon={MapPin} title="Adresse">
             <p>
-              Lot. Elfath 2 - N° 115 - Florida Sidi Maarouf,
-              <br />
-              Casablanca, Maroc
+              {BUSINESS_INFO.contact.address}
             </p>
           </InfoItem>
 
           <InfoItem icon={Phone} title="Téléphone">
             <a
-              href="tel:+212522581023"
+              href={`tel:${BUSINESS_INFO.contact.phone2.replace(/\s/g, "")}`}
               className="transition-colors duration-300 hover:text-[#cbad8c]"
             >
-              +212 522 581 023
+              {BUSINESS_INFO.contact.phone2}
             </a>
           </InfoItem>
 
           <InfoItem icon={Phone} title="Téléphone">
             <a
-              href="tel:+212607062207"
+              href={`tel:${BUSINESS_INFO.contact.phone.replace(/\s/g, "")}`}
               className="transition-colors duration-300 hover:text-[#cbad8c]"
             >
-              +212 607 062 207
+              {BUSINESS_INFO.contact.phone}
             </a>
           </InfoItem>
 
           <InfoItem icon={Mail} title="Email">
             <a
-              href="mailto:contact@lesjumeaux.ma"
+              href={`mailto:${BUSINESS_INFO.contact.email}`}
               className="break-all transition-colors duration-300 hover:text-[#cbad8c]"
             >
-              contact@lesjumeaux.ma
+              {BUSINESS_INFO.contact.email}
             </a>
           </InfoItem>
         </section>
@@ -417,7 +416,7 @@ export default function ContactPage() {
                     Lundi - Vendredi
                   </p>
                   <p className="text-sm font-semibold text-neutral-950 sm:text-base">
-                    8:00 - 20:00
+                    {BUSINESS_INFO.openingHours.weekdays}
                   </p>
                 </div>
 
@@ -426,7 +425,7 @@ export default function ContactPage() {
                     Samedi
                   </p>
                   <p className="text-sm font-semibold text-neutral-950 sm:text-base">
-                    9:00 - 21:00
+                    {BUSINESS_INFO.openingHours.saturday}
                   </p>
                 </div>
 
@@ -435,7 +434,7 @@ export default function ContactPage() {
                     Dimanche
                   </p>
                   <p className="text-sm font-semibold text-neutral-950 sm:text-base">
-                    10:00 - 18:00
+                    {BUSINESS_INFO.openingHours.sunday}
                   </p>
                 </div>
               </CardContent>

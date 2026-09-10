@@ -4,6 +4,7 @@ import { validWebhookSignature, verifyWebhookChallenge } from "@/lib/whatsapp/se
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 const MAX_BODY_BYTES = 1024 * 1024;
 
 export function GET(request: Request) {
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV !== "production") console.info("[whatsapp] Webhook received", { messageCount: messages.length });
   // Await delivery: there is no durable queue. Acknowledging before sending would
   // lose replies on serverless shutdown. Failures return 503 so Meta can retry.
-  const results = await Promise.allSettled(messages.map(handleIncomingWhatsAppMessage));
+  const results = await Promise.allSettled(messages.map(message => handleIncomingWhatsAppMessage(message)));
   if (results.some(result => result.status === "rejected")) {
     console.error("[whatsapp] Incoming message processing failed");
     return new Response("Processing unavailable", { status: 503 });

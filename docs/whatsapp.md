@@ -1,5 +1,7 @@
 # WhatsApp Cloud API setup
 
+The webhook now uses a catalog AI assistant. See [WhatsApp AI implementation and deployment](whatsapp-ai.md) for Gemini/Redis variables, architecture, tests and rollout steps. The dated investigation sections below describe the earlier webhook rollout.
+
 The existing Next.js 16 App Router exposes GET and POST at:
 
 **Callback URL: `https://www.lesjumeaux.ma/api/whatsapp/webhook`**
@@ -35,7 +37,7 @@ Do not commit the generated value. The verify token is not the access token or A
 5. Ensure the app is subscribed to the correct WABA and the business phone is registered. If necessary use Meta's `/{WABA_ID}/subscribed_apps` setup with a token having the required management permission.
 6. Send a real text from another WhatsApp account to that business number. For Meta's test number, first add/verify the recipient in API Setup. Expect:
 
-   `Salam 👋 Merci d’avoir contacté Les Jumeaux. Comment pouvons-nous vous aider ?`
+   A contextual catalog/business answer in the customer's language when `GEMINI_API_KEY` is configured, or a localized temporary fallback otherwise.
 
 No live Meta send or production deployment is performed by the local tests. This requires real credentials and a deployed HTTPS endpoint. Ensure your host permits unauthenticated external requests to this endpoint without redirects or deployment protection. The Clerk proxy explicitly bypasses this webhook; other APIs retain Clerk context, including `/api/auth/me`.
 
@@ -45,10 +47,10 @@ No live Meta send or production deployment is performed by the local tests. This
 - POST validates the raw-body HMAC SHA-256 when `WHATSAPP_APP_SECRET` is present. Missing App Secret fails closed with 503 in production; unsigned fixtures are allowed only outside production when no secret is configured.
 - Invalid JSON/envelopes return 400; invalid signatures return 403; bodies over 1 MiB return 413. Optional nested fields are ignored safely.
 - Status/unsupported/echo/own-number events return 200 without a reply. Only incoming text addressed to the configured phone/WABA is handled.
-- Sending stays inside the request with an 8-second network timeout. 200 follows successful processing; delivery failures return 503 for Meta retries. This avoids losing background work on serverless shutdown. For immediate acknowledgement under sustained traffic, add a durable queue before returning 200.
-- Duplicate IDs share an in-flight promise and successful IDs are retained for seven days, capped at 10,000 **per process**. There is no shared database in this project (the legacy account store uses local JSON). This is best-effort: restarts, multiple instances, cache eviction, or a timeout after Meta accepted a send can duplicate replies. TODO: replace the isolated handler's maps with shared atomic claims and a durable outbox before scaling. No exactly-once guarantee is claimed.
+- AI generation and sending stay inside the request, with 18-second AI and 8-second Meta timeouts and a 60-second route budget. Definite delivery rejection/storage failures return 503 for retries. Ambiguous sends are suppressed to avoid duplicate replies; this can lose a reply. For immediate acknowledgement under sustained traffic, add a durable queue before returning 200.
+- The assistant stores prepared replies and a seven-day message-ID ledger, with serialized per-phone updates. Optional shared Redis provides cross-instance state; without it, the bounded memory adapter is process-local and loses state on restart/eviction. See the AI guide for the precise at-most-once tradeoff, TTLs and production setup; no exactly-once delivery guarantee is claimed.
 - No message text, profile names, sender numbers, credentials, or raw Meta errors are logged. Diagnostic logs contain counts and numeric API error codes only.
-- Graph API version is centralized in `lib/whatsapp/send.ts` (`v25.0`). No AI/product lookup is included.
+- Graph API version is centralized in `lib/whatsapp/send.ts` (`v25.0`). The server-only assistant retrieves the existing catalog and business facts.
 
 ## Local checks
 

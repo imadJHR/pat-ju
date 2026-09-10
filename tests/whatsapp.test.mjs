@@ -1,32 +1,7 @@
 import assert from "node:assert/strict";
 import { test, after } from "node:test";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { createRequire } from "node:module";
 import { createHmac } from "node:crypto";
-import ts from "typescript";
-
-// Compile the actual TypeScript modules with the existing compiler, without
-// adding a test framework. Only Next's server-only marker is stubbed in Node.
-const require = createRequire(import.meta.url);
-const cache = new Map();
-function load(file) {
-  file = path.resolve(file);
-  if (cache.has(file)) return cache.get(file).exports;
-  const module = { exports: {} };
-  cache.set(file, module);
-  const code = ts.transpileModule(readFileSync(file, "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  const localRequire = name => {
-    if (name === "server-only") return {};
-    if (name.startsWith("@/")) return load(`${name.slice(2)}.ts`);
-    if (name.startsWith(".")) return load(path.resolve(path.dirname(file), `${name}.ts`));
-    return require(name);
-  };
-  new Function("require", "module", "exports", code)(localRequire, module, module.exports);
-  return module.exports;
-}
+import { load } from "./load-ts.mjs";
 const route = load("app/api/whatsapp/webhook/route.ts");
 const { parseWhatsAppWebhook } = load("lib/whatsapp/payload.ts");
 const { sendWhatsAppTextMessage } = load("lib/whatsapp/send.ts");
@@ -39,6 +14,10 @@ process.env.WHATSAPP_APP_SECRET = "test-app-secret";
 process.env.WHATSAPP_ACCESS_TOKEN = "test-access-token";
 process.env.WHATSAPP_PHONE_NUMBER_ID = "123456";
 process.env.WHATSAPP_BUSINESS_ACCOUNT_ID = "654321";
+delete process.env.GEMINI_API_KEY;
+delete process.env.GEMINI_MODEL;
+delete process.env.UPSTASH_REDIS_REST_URL;
+delete process.env.UPSTASH_REDIS_REST_TOKEN;
 
 function fixture(id = "wamid.test") {
   return { object: "whatsapp_business_account", entry: [{ id: "654321", changes: [{ field: "messages", value: {
@@ -92,7 +71,7 @@ test("incoming text replies once including concurrent retries; statuses, own mes
     calls++;
     assert.equal(url, "https://graph.facebook.com/v25.0/123456/messages");
     assert.equal(options.headers.Authorization, "Bearer test-access-token");
-    assert.deepEqual(JSON.parse(options.body), { messaging_product: "whatsapp", to: "212600000000", type: "text", text: { body: "Salam 👋 Merci d’avoir contacté Les Jumeaux. Comment pouvons-nous vous aider ?" } });
+    assert.deepEqual(JSON.parse(options.body), { messaging_product: "whatsapp", to: "212600000000", type: "text", text: { body: "Ma9dertch njawb 3la talab dyalk daba. T9der t3awed tsowlni b tariqa okhra?" } });
     return Response.json({ messages: [{ id: "wamid.reply" }] });
   };
   const responses = await Promise.all([post(fixture()), post(fixture())]);
@@ -130,4 +109,33 @@ test("send helper validates configuration and sanitizes network/Meta failures", 
   process.env.WHATSAPP_ACCESS_TOKEN = "test-access-token";
   globalThis.fetch = async () => { throw new Error("private network details"); };
   await assert.rejects(sendWhatsAppTextMessage({ to: "212600000000", text: "hi" }), { message: "WhatsApp delivery failed" });
+});
+
+test("signed incoming message runs AI retrieval and sends catalog reply once through existing send helper", async () => {
+  process.env.GEMINI_API_KEY = "test-gemini-key";
+  let aiCalls = 0, sends = 0;
+  globalThis.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    if (url === "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent") {
+      aiCalls++;
+      assert.equal(options.headers["x-goog-api-key"], "test-gemini-key");
+      const context = JSON.parse(body.systemInstruction.parts[1].text);
+      assert.ok(context.matches.some(item => item.id === "2"));
+      return Response.json({ candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text: JSON.stringify({
+        kind: "catalog", language: "darija", text: "Hada chi choix:", productIds: ["2"],
+        order: { intent: false, cancel: false, productId: null, quantity: null, customerName: null, fulfillment: null, city: null, address: null },
+      }) }] } }] });
+    }
+    sends++;
+    assert.equal(url, "https://graph.facebook.com/v25.0/123456/messages");
+    assert.match(body.text.body, /Royal chocolat — 180 DH\/kg/);
+    return Response.json({ messages: [{ id: "real-path-test" }] });
+  };
+  try {
+    const payload = fixture("ai-integration");
+    payload.entry[0].changes[0].value.messages[0].text.body = "Bghit gateaux chocolat";
+    assert.equal((await post(payload)).status, 200);
+    assert.equal((await post(payload)).status, 200);
+    assert.equal(aiCalls, 1); assert.equal(sends, 1);
+  } finally { delete process.env.GEMINI_API_KEY; }
 });

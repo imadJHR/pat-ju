@@ -4,6 +4,10 @@ import { record } from "./payload";
 // Centralized version; review Meta's version lifecycle when upgrading.
 export const WHATSAPP_GRAPH_API_VERSION = "v25.0";
 
+export class WhatsAppDeliveryError extends Error {
+  constructor(public readonly uncertain: boolean) { super("WhatsApp delivery failed"); }
+}
+
 export async function sendWhatsAppTextMessage({ to, text }: { to: string; text: string }): Promise<string> {
   const token = process.env.WHATSAPP_ACCESS_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -24,7 +28,7 @@ export async function sendWhatsAppTextMessage({ to, text }: { to: string; text: 
     });
   } catch {
     console.error("[whatsapp] Meta request failed or timed out");
-    throw new Error("WhatsApp delivery failed");
+    throw new WhatsAppDeliveryError(true);
   }
   const payload = record(await response.json().catch(() => null));
   if (!response.ok) {
@@ -34,9 +38,9 @@ export async function sendWhatsAppTextMessage({ to, text }: { to: string; text: 
       code: typeof error.code === "number" ? error.code : undefined,
       subcode: typeof error.error_subcode === "number" ? error.error_subcode : undefined,
     });
-    throw new Error("WhatsApp delivery failed");
+    throw new WhatsAppDeliveryError(response.status >= 500);
   }
   const id = Array.isArray(payload.messages) ? record(payload.messages[0]).id : undefined;
-  if (typeof id !== "string" || !id) throw new Error("Invalid WhatsApp delivery acknowledgement");
+  if (typeof id !== "string" || !id) throw new WhatsAppDeliveryError(true);
   return id;
 }

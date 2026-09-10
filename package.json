@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint app components hooks lib types utils proxy.ts next.config.ts",
     "typecheck": "tsc --noEmit",
-    "test:whatsapp": "node --test tests/whatsapp.test.mjs"
+    "test:whatsapp": "node --test tests/whatsapp.test.mjs tests/whatsapp-assistant.test.mjs",
+    "test": "npm run test:whatsapp"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.8.3",

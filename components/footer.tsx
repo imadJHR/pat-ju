@@ -1,6 +1,7 @@
 "use client";
 
 import { MoroccanDivider } from "./moroccan-divider";
+import { BUSINESS_INFO } from "@/data/business";
 import { Facebook, Instagram, Phone, Mail, MapPin, Sparkles } from "lucide-react";
 
 const quickLinks = [
@@ -13,13 +14,7 @@ const quickLinks = [
 ];
 
 export function Footer() {
-  const contactInfo = {
-    phone: "+212 607 062 207",
-    phone2: "+212 522 581 023",
-    email: "contact@lesjumeaux.ma",
-    address:
-      "Lot. Elfath 2 - N° 115 - Florida Sidi Maarouf, Casablanca, Morocco",
-  };
+  const contactInfo = BUSINESS_INFO.contact;
 
   const copyrightText = `© ${new Date().getFullYear()} Pâtisserie Les Jumeaux. Tous droits réservés.`;
 

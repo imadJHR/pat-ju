@@ -24,6 +24,8 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 For the WhatsApp Cloud API webhook, production environment variables, and Meta Developers setup, see [docs/whatsapp.md](docs/whatsapp.md).
 
+For the catalog AI assistant, shared conversation memory, Vercel rollout steps and WhatsApp test messages, see [docs/whatsapp-ai.md](docs/whatsapp-ai.md).
+
 To learn more about Next.js, take a look at the following resources:
 
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.

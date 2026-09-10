@@ -25,6 +25,7 @@ import {
   CreditCard,
 } from "lucide-react"
 import { useCart } from "@/hooks/use-cart"
+import { SHIPPING_CONFIG } from "@/data/business"
 
 type Translatable = { fr?: string; en?: string; ar?: string }
 
@@ -101,7 +102,7 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
   })
 
   const subtotal = getSubtotal()
-  const shipping = subtotal >= 500 ? 0 : 30
+  const shipping = subtotal >= SHIPPING_CONFIG.freeThreshold ? 0 : SHIPPING_CONFIG.fee
   const total = subtotal + shipping
 
   const getSafeProductName = (item: CartItem): string => {
@@ -423,9 +424,9 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
                   </span>
                 </div>
 
-                {subtotal < 500 && (
+                {subtotal < SHIPPING_CONFIG.freeThreshold && (
                   <p className="font-poppins text-[10px] sm:text-xs text-[#cbad8c] bg-[#cbad8c]/10 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-center">
-                    +{(500 - subtotal).toFixed(0)} MAD pour livraison gratuite
+                    +{(SHIPPING_CONFIG.freeThreshold - subtotal).toFixed(0)} MAD pour livraison gratuite
                   </p>
                 )}
 

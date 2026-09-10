@@ -39,7 +39,7 @@ export function parseWhatsAppWebhook(payload: unknown): IncomingWhatsAppMessage[
         const id = string(message.id);
         const from = string(message.from);
         const type = string(message.type);
-        if (!id || !from || !type || message.from_me === true || message.is_echo === true) continue;
+        if (!id || id.length > 256 || !from || !/^\d{7,15}$/.test(from) || !type || message.from_me === true || message.is_echo === true) continue;
         const contact = array(value.contacts).map(record).find(contact => contact.wa_id === from);
         messages.push({
           id, from, type,

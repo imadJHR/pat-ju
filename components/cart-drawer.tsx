@@ -8,6 +8,7 @@ import { ShoppingCart, Plus, Minus, Trash2, ShoppingBag } from "lucide-react"
 import { useCart } from "@/hooks/use-cart"
 import Link from "next/link"
 import Image from "next/image"
+import { SHIPPING_CONFIG } from "@/data/business"
 
 type Language = "en" | "fr" | "ar"
 
@@ -106,12 +107,6 @@ const translations = {
     freeShippingThreshold: "أضف {amount} {currency} أخرى للحصول على شحن مجاني",
   },
 }
-
-const SHIPPING_CONFIG = {
-  fee: 30,
-  freeThreshold: 500,
-  currency: "MAD",
-} as const
 
 export function CartDrawer({ language }: CartDrawerProps) {
   const {
