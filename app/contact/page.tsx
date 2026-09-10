@@ -22,28 +22,28 @@ const STORE_LOCATIONS = [
     name: "Pâtisserie Les Jumeaux — Florida",
     area: "Florida · Casablanca",
     mapUrl: "https://maps.app.goo.gl/BjBgJdZ1BNc6FM1V7",
-    embedUrl: "https://www.google.com/maps?q=33.538198,-7.6503913&z=15&output=embed",
+    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.6503913,33.538198&z=14&l=map&size=600,300&pt=-7.6503913,33.538198,pm2rdm",
   },
   {
     number: "02",
     name: "Boulangerie Pâtisserie Les Jumeaux",
     area: "Casablanca",
     mapUrl: "https://maps.app.goo.gl/BDEUUKjzfTjRXV3j9",
-    embedUrl: "https://www.google.com/maps?q=33.5284211,-7.6492765&z=15&output=embed",
+    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.6492765,33.5284211&z=14&l=map&size=600,300&pt=-7.6492765,33.5284211,pm2rdm",
   },
   {
     number: "03",
     name: "Pâtisserie Les Jumeaux — Aïn Sebaâ",
     area: "Ibno Badis · Aïn Sebaâ",
     mapUrl: "https://maps.app.goo.gl/UcyLTACgq87Qssu18",
-    embedUrl: "https://www.google.com/maps?q=33.6131528,-7.539925&z=15&output=embed",
+    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.539925,33.6131528&z=14&l=map&size=600,300&pt=-7.539925,33.6131528,pm2rdm",
   },
   {
     number: "04",
     name: "Les Jumeaux — Boulangerie & Pâtisserie",
     area: "Casablanca",
     mapUrl: "https://maps.app.goo.gl/Dv9FfkAxo4EF3UjY7",
-    embedUrl: "https://www.google.com/maps?q=33.6027549,-7.536432&z=15&output=embed",
+    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.536432,33.6027549&z=14&l=map&size=600,300&pt=-7.536432,33.6027549,pm2rdm",
   },
 ] as const;
 
@@ -180,14 +180,14 @@ export default function ContactPage() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {STORE_LOCATIONS.map((location) => (
               <article key={location.number} className="flex min-h-[430px] flex-col border border-[#b9812f]/45 bg-[#fffaf2] p-4 transition-colors hover:bg-white sm:p-5">
-                <div className="relative aspect-[16/9] w-full overflow-hidden border border-[#b9812f]/30 bg-[#f1eee9]">
-                  <iframe
-                    src={location.embedUrl}
-                    title={`Carte de ${location.name}`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="absolute inset-0 h-full w-full"
-                  />
+                <div
+                  className="relative aspect-[16/9] w-full overflow-hidden border border-[#b9812f]/30 bg-[#f1eee9] bg-cover bg-center"
+                  style={{ backgroundImage: `url("${location.staticMapUrl}")` }}
+                  role="img"
+                  aria-label={`Carte de ${location.name}`}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#34231a]/20 via-transparent to-transparent" />
+                  <span className="absolute bottom-2 left-2 border border-white/70 bg-[#fffaf2]/95 px-2 py-1 font-poppins text-[8px] font-bold uppercase tracking-[0.12em] text-[#704717]">Carte · {location.area}</span>
                 </div>
                 <div className="mt-5 flex items-start justify-between gap-4">
                   <span className="flex h-11 w-11 items-center justify-center border border-[#b9812f]/40 bg-[#ead4af]/30 text-[#a8742a]"><MapPin className="h-4 w-4" /></span>
@@ -238,19 +238,17 @@ export default function ContactPage() {
 
           <aside className="space-y-6">
             <div className="overflow-hidden border border-[#b9812f]/45 bg-[#f1eee9]">
-              <div className="relative aspect-[4/3] w-full min-h-[320px]">
-                <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3324.032609598285!2d-7.619024984796358!3d33.5786196807374!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xda7d2ed4a9b695b%3A0x5a7d3a0e6b5f4c5e!2sPlace%20Mohammed%20V!5e0!3m2!1sen!2sma!4v1663412345678"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title="Localisation de notre boutique à Casablanca"
-                  className="absolute inset-0 h-full w-full"
-                />
-              </div>
+              <a
+                href={STORE_LOCATIONS[0].mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative block aspect-[4/3] w-full min-h-[320px] bg-cover bg-center"
+                style={{ backgroundImage: `url("${STORE_LOCATIONS[0].staticMapUrl}")` }}
+                aria-label="Ouvrir la carte de notre boutique Florida sur Google Maps"
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-[#34231a]/25 via-transparent to-transparent" />
+                <span className="absolute bottom-4 left-4 border border-white/70 bg-[#fffaf2]/95 px-3 py-2 font-poppins text-[9px] font-bold uppercase tracking-[0.12em] text-[#704717]">Florida · ouvrir sur Google Maps</span>
+              </a>
             </div>
 
             <section className="border border-[#b9812f]/45 bg-[#fffaf2]">
