@@ -1,15 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { SignInButton } from "@clerk/nextjs";
 
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-
 import customCakeImage from "@/public/a1.jpg";
-import heroCake from "@/public/pat (1).jpg";
+
+const benefits = [
+  "Envoyez votre demande en toute sécurité",
+  "Retrouvez facilement vos échanges",
+  "Recevez la confirmation de notre atelier",
+];
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -17,98 +21,72 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       {!loading && !user ? (
-        <div className="auth-gate-page relative min-h-[calc(100dvh-72px)] overflow-hidden bg-[#fffaf2] text-[#34231a]">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-            <div className="absolute -left-[30vw] top-[16%] h-[58vw] min-h-[520px] w-[74vw] rounded-[50%] border border-[#c7943c]/20" />
-            <div className="absolute -right-[24vw] -top-[14vw] h-[72vw] min-h-[620px] w-[70vw] rounded-[50%] border border-[#c7943c]/20" />
-            <div className="absolute left-[48%] top-[17%] h-2 w-2 rotate-45 border border-[#a8742a]/60" />
-            <div className="absolute bottom-[18%] left-[8%] h-3 w-3 rotate-45 border border-[#a8742a]/45" />
-            <div className="absolute right-[10%] top-[30%] h-56 w-56 rounded-full bg-[#e5c78f]/20 blur-3xl" />
-          </div>
-
-          <div className="relative mx-auto grid min-h-[calc(100dvh-72px)] w-full max-w-[1600px] items-center gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-16 lg:px-12 lg:py-12 xl:px-16">
+        <main className="auth-gate-page min-h-[calc(100dvh-72px)] bg-[#fffaf2] px-5 py-8 text-[#34231a] sm:px-8 sm:py-12 lg:px-12 lg:py-16 xl:px-16">
+          <div className="mx-auto grid min-h-[calc(100dvh-200px)] w-full max-w-[1500px] overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] lg:grid-cols-[46%_54%]">
             <motion.section
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, ease: "easeOut" }}
-              className="relative order-2 mx-auto w-full max-w-[540px] lg:order-1"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.55 }}
+              className="relative min-h-[300px] overflow-hidden bg-[#f1eee9] sm:min-h-[430px] lg:min-h-[650px]"
               aria-label="Créations personnalisées"
             >
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[48%_48%_12%_12%/38%_38%_12%_12%] border border-[#a8742a]/40 bg-white shadow-[0_28px_80px_rgba(76,44,24,.16)]">
-                <Image
-                  src={customCakeImage}
-                  alt="Créations pâtissières Les Jumeaux"
-                  fill
-                  priority
-                  className="object-cover object-center"
-                  sizes="(max-width: 1024px) 86vw, 40vw"
-                />
-              </div>
-
-              <div className="absolute -right-2 top-[8%] h-28 w-28 rotate-6 overflow-hidden rounded-full border border-[#a8742a]/35 bg-[#f2dfc3] shadow-[0_18px_50px_rgba(86,50,21,.14)] sm:-right-7 sm:h-36 sm:w-36">
-                <Image src={heroCake} alt="Gâteau chocolat artisanal" fill className="object-cover object-[50%_68%] scale-[1.12]" sizes="144px" />
-              </div>
-
-              <div className="absolute -bottom-4 left-2 max-w-52 border border-[#a8742a]/40 bg-[#fffaf2] px-4 py-3 sm:-left-8 sm:px-5">
-                <p className="font-poppins text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8a622e]">Fait maison</p>
-                <p className="mt-1 font-poppins text-sm font-semibold text-[#34231a]">Une création, une histoire</p>
+              <Image
+                src={customCakeImage}
+                alt="Créations pâtissières personnalisées Les Jumeaux"
+                fill
+                priority
+                className="object-cover object-center"
+                sizes="(max-width: 1024px) 100vw, 46vw"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#34231a]/45 via-transparent to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8">
+                <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#f2d79d]">Création artisanale</p>
+                <p className="mt-2 max-w-sm font-poppins text-lg font-semibold leading-snug sm:text-2xl">Une idée personnelle, réalisée avec le savoir-faire Les Jumeaux.</p>
               </div>
             </motion.section>
 
             <motion.section
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.12, duration: 0.7, ease: "easeOut" }}
-              className="relative order-1 lg:order-2"
+              transition={{ delay: 0.08, duration: 0.55 }}
+              className="flex flex-col justify-center p-6 sm:p-10 lg:p-12 xl:p-16"
             >
-              <div className="mb-6 inline-flex items-center gap-2.5 border border-[#b9812f]/35 bg-[#fffaf2]/85 px-4 py-2 backdrop-blur-xl sm:px-5">
-                <Sparkles className="h-4 w-4 fill-[#bc812c] text-[#bc812c]" />
-                <span className="font-poppins text-[10px] font-bold uppercase tracking-[0.22em] text-[#82551f] sm:text-xs">
-                  Votre espace gourmand
-                </span>
+              <div className="flex h-12 w-12 items-center justify-center border border-[#b9812f]/40 bg-[#ead4af]/30 text-[#a8742a]">
+                <ShieldCheck className="h-6 w-6" />
               </div>
+              <p className="mt-7 font-poppins text-[10px] font-semibold uppercase tracking-[0.22em] text-[#95672c]">
+                Votre espace gourmand
+              </p>
+              <h1 className="mt-4 max-w-3xl font-poppins text-[clamp(2.5rem,6vw,5.7rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.065em] text-[#34231a]">
+                Connectez-vous
+                <span className="block text-[#b47720]">pour commencer</span>
+              </h1>
+              <p className="mt-6 max-w-xl font-poppins text-sm leading-7 text-[#6f5546] sm:text-base sm:leading-8">
+                Un compte est nécessaire pour protéger votre demande de gâteau personnalisé et vous permettre de suivre les échanges avec notre atelier.
+              </p>
 
-              <div className="max-w-[700px] border border-[#b9812f]/25 bg-[#fffdf8]/90 p-6 shadow-[0_24px_70px_rgba(76,44,24,.1)] backdrop-blur-xl sm:p-9 lg:p-12">
-                <div className="mb-7 flex h-14 w-14 items-center justify-center border border-[#b9812f]/30 bg-[#ead4af]/30 text-[#a8742a]">
-                  <ShieldCheck className="h-7 w-7" />
-                </div>
+              <ul className="mt-7 grid gap-3 border-y border-[#b9812f]/25 py-5">
+                {benefits.map((benefit) => (
+                  <li key={benefit} className="flex items-center gap-3 font-poppins text-xs text-[#735c4d] sm:text-sm">
+                    <Check className="h-4 w-4 shrink-0 text-[#b47720]" />
+                    {benefit}
+                  </li>
+                ))}
+              </ul>
 
-                <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.24em] text-[#82551f]">Presque prêt</p>
-                <h1 className="mt-4 font-poppins text-[clamp(2.6rem,6vw,5.5rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.07em] text-[#34231a]">
-                  Connectez-vous
-                  <span className="block text-[#bc812c]">pour commencer</span>
-                </h1>
+              <SignInButton mode="modal">
+                <Button className="group mt-7 h-14 w-full rounded-none border border-[#34231a] bg-[#34231a] px-5 font-poppins text-xs font-bold uppercase tracking-[0.11em] text-white shadow-none transition-colors hover:border-[#b47720] hover:bg-[#b47720] sm:w-fit sm:px-8">
+                  Se connecter / Créer un compte
+                  <ArrowUpRight className="ml-3 h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </Button>
+              </SignInButton>
 
-                <div className="mt-7 flex max-w-[360px] items-center gap-3">
-                  <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#bc812c] to-[#bc812c]" />
-                  <span className="text-sm text-[#bc812c]">✦</span>
-                  <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#bc812c] to-[#bc812c]" />
-                </div>
-
-                <p className="mt-7 max-w-xl font-poppins text-sm leading-7 text-[#654b3c] sm:text-base sm:leading-8">
-                  Connectez-vous pour envoyer votre demande et créer un gâteau unique pour votre prochain moment précieux.
-                </p>
-
-                <div className="mt-8 border-l-2 border-[#bc812c] bg-[#ead4af]/20 px-4 py-3">
-                  <p className="font-poppins text-xs leading-6 text-[#725642] sm:text-sm">
-                    Un compte est requis pour protéger vos demandes et vous permettre de retrouver facilement vos échanges avec notre atelier.
-                  </p>
-                </div>
-
-                <SignInButton mode="modal">
-                  <Button className="group mt-8 h-14 w-full rounded-none bg-[#34231a] px-6 font-poppins text-sm font-bold uppercase tracking-[0.12em] text-white shadow-lg transition-colors hover:bg-[#bc812c] sm:h-16 sm:text-base">
-                    Se connecter / Créer un compte
-                    <ArrowUpRight className="ml-3 h-5 w-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-                  </Button>
-                </SignInButton>
-
-                <p className="mt-5 font-poppins text-[10px] uppercase tracking-[0.14em] text-[#967b68]">
-                  Simple, sécurisé et prêt en quelques secondes
-                </p>
-              </div>
+              <p className="mt-4 font-poppins text-[9px] uppercase tracking-[0.13em] text-[#967b68]">
+                Connexion simple et sécurisée
+              </p>
             </motion.section>
           </div>
-        </div>
+        </main>
       ) : (
         <>{children}</>
       )}
