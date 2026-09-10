@@ -8,7 +8,7 @@ const { searchProducts, referencedProductIds, getProductsByIds } = load("lib/wha
 const { detectLanguage, FALLBACKS, TOO_LONG } = load("lib/whatsapp/assistant/language.ts");
 const { updateOrderDraft, missingOrderField, orderReply, hasOrderIntent } = load("lib/whatsapp/assistant/order.ts");
 const { emptyConversation } = load("lib/whatsapp/assistant/types.ts");
-const { generateAssistantReply, renderProducts } = load("lib/whatsapp/assistant/service.ts");
+const { generateAssistantReply, renderProducts, heuristicIntent } = load("lib/whatsapp/assistant/service.ts");
 const { ASSISTANT_CONFIG } = load("lib/whatsapp/assistant/config.ts");
 const { GeminiProvider, getAIProvider } = load("lib/whatsapp/assistant/provider.ts");
 const { GeminiError, logGeminiError, redactDiagnostic } = load("lib/whatsapp/assistant/diagnostics.ts");
@@ -178,6 +178,38 @@ test("Gemini rejects API errors, safety blocks, truncated output, empty candidat
     globalThis.fetch = async () => response;
     await assert.rejects(new GeminiProvider("fake").generate(input));
   }
+});
+
+test("Darija transliterations resolve kaab ghzal and simple messages classify as intents", () => {
+  for (const query of ["Bghit ka3b ghzale", "kaab ghzal", "kaab el ghzal", "كعب الغزال", "3ndkom kaab ghzal?"]) {
+    const found = searchProducts(query);
+    assert.ok(found.length > 0, query);
+    assert.ok(found.some(item => /gazelle/i.test(item.name.fr)));
+  }
+  assert.equal(heuristicIntent("Salam", "darija").intent, "greeting");
+  assert.equal(heuristicIntent("Menu", "fr").intent, "menu_request");
+  assert.equal(heuristicIntent("Produit", "fr").intent, "menu_request");
+  assert.equal(heuristicIntent("Bghit cadeau nsefto lbnti 3ndha anniversaire", "darija").intent, "recommendation");
+  assert.equal(heuristicIntent("wach kayn livraison?", "darija").intent, "delivery_question");
+  assert.equal(heuristicIntent("ch7al taman?", "darija").intent, "price_question");
+});
+
+test("no exact product does not inject unrelated alternatives, while menu does", async () => {
+  const noMatch = await generateAssistantReply("gâteau licorne galactique", emptyConversation(), provider({ kind: "catalog", language: "fr", text: "Ce produit n’est pas trouvé dans notre catalogue.", productIds: [], order: patch() }));
+  assert.doesNotMatch(noMatch.text, /1\./);
+  const menu = await generateAssistantReply("Menu", emptyConversation(), provider({ kind: "catalog", language: "fr", text: "Voici notre menu:", productIds: ["1", "2", "3"], order: patch() }));
+  assert.match(menu.text, /1\./);
+});
+
+test("Gemini intent normalization runs before catalog search and only normalized results reach final response", async () => {
+  let understood = false;
+  const intentProvider = {
+    understand: async input => { understood = true; assert.equal(input.message, "Bghit ka3b ghzale"); return { intent: "product_search", searchQuery: "kaab ghzal", category: null, flavor: null }; },
+    generate: async context => { assert.ok(context.matches.length > 0); assert.ok(context.matches.some(item => /gazelle/i.test(item.name.fr))); return { kind: "catalog", language: "darija", text: "Akid, 3ndna:", productIds: context.matches.slice(0, 1).map(item => item.id), order: patch() }; },
+  };
+  const result = await generateAssistantReply("Bghit ka3b ghzale", emptyConversation(), intentProvider);
+  assert.equal(understood, true);
+  assert.match(result.text, /Corne de gazelle/);
 });
 
 test("Gemini factory reads only Gemini credentials and uses exact default or configured model", async () => {

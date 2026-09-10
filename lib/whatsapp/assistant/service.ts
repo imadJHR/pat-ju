@@ -3,11 +3,23 @@ import { catalogAlternatives, getProductsByIds, referencedProductIds, searchProd
 import { ASSISTANT_CONFIG } from "./config";
 import { detectLanguage, FALLBACKS, TOO_LONG, type Language } from "./language";
 import { hasOrderIntent, orderReply, updateOrderDraft } from "./order";
-import { answerSchema, getAIProvider, getGeminiModel, type AIProvider } from "./provider";
+import { answerSchema, getAIProvider, getGeminiModel, type AIProvider, type IntentResult } from "./provider";
 import { GeminiError, logGeminiError } from "./diagnostics";
 import type { Conversation } from "./types";
 
 export interface PreparedReply { text: string; conversation: Conversation; parentVersion?: string }
+
+export function heuristicIntent(message: string): IntentResult {
+  const value = message.toLowerCase().trim();
+  if (/^(salam|salut|bonjour|hello|hi|slm|سلام|مرحبا)[!. ]*$/.test(value)) return { intent: "greeting", searchQuery: "", category: null, flavor: null };
+  if (/^(menu|produit|products?|catalogue|catalog|لائحة|المنتوجات|المنتجات)[!. ]*$/.test(value)) return { intent: "menu_request", searchQuery: "", category: null, flavor: null };
+  if (/livraison|delivery|التوصيل|التوصيل/.test(value)) return { intent: "delivery_question", searchQuery: "", category: null, flavor: null };
+  if (/horaires?|heure|opening|وقتاش|متى كتفتحو/.test(value)) return { intent: "opening_hours", searchQuery: "", category: null, flavor: null };
+  if (/adresse|location|فين|العنوان|المحل/.test(value)) return { intent: "location", searchQuery: "", category: null, flavor: null };
+  if (/\b(ch7al|taman|prix|price|combien|الثمن|شحال)\b/.test(value)) return { intent: "price_question", searchQuery: value, category: null, flavor: null };
+  if (/\b(cadeau|gift|anniversaire|birthday|هدية|عيد ميلاد)\b/.test(value)) return { intent: "recommendation", searchQuery: value, category: "gift", flavor: null };
+  return { intent: "product_search", searchQuery: value, category: null, flavor: null };
+}
 
 export function renderProducts(products: CatalogProduct[], language: Language): string {
   const unavailable = { fr: "indisponible", darija: "ma kaynch f stock", ar: "غير متوفر", en: "out of stock" };
@@ -28,12 +40,15 @@ export async function generateAssistantReply(message: string, previous: Conversa
     return fallback(FALLBACKS[language]);
   }
   try {
-    const matches = searchProducts(message);
+    const understanding = provider.understand ? await provider.understand({ message, language, conversation: previous }) : heuristicIntent(message);
+    const query = understanding.searchQuery || message;
+    const matches = ["greeting", "menu_request", "delivery_question", "opening_hours", "location", "human_support", "unknown"].includes(understanding.intent)
+      ? [] : searchProducts(query);
     const references = getProductsByIds(referencedProductIds(message, previous.lastProductIds));
     const orderProduct = getProductsByIds(previous.order.productId ? [previous.order.productId] : []);
     // Keep all displayed products available to the model even for an ambiguous follow-up.
     const contextual = getProductsByIds(previous.lastProductIds);
-    const alternatives = matches.length || references.length ? [] : catalogAlternatives();
+    const alternatives = (understanding.intent === "menu_request" || understanding.intent === "recommendation") && !matches.length ? catalogAlternatives() : [];
     const known = [...matches, ...references, ...contextual, ...orderProduct, ...alternatives];
     const answer = answerSchema.parse(await provider.generate({ message, language, conversation: previous,
       matches, alternatives, referencedProducts: [...new Map([...references, ...contextual, ...orderProduct].map(item => [item.id, item])).values()] }));

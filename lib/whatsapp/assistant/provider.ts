@@ -24,6 +24,12 @@ export const answerSchema = z.object({
   }).strict(),
 }).strict();
 
+export const intentSchema = z.object({
+  intent: z.enum(["greeting", "menu_request", "product_search", "price_question", "product_details", "recommendation", "order_intent", "delivery_question", "opening_hours", "location", "human_support", "unknown"]),
+  searchQuery: z.string().max(200), category: z.string().max(80).nullable(), flavor: z.string().max(80).nullable(),
+}).strict();
+export type IntentResult = z.infer<typeof intentSchema>;
+
 export type AssistantAnswer = z.infer<typeof answerSchema>;
 export interface ProviderInput {
   message: string;
@@ -33,7 +39,10 @@ export interface ProviderInput {
   alternatives: CatalogProduct[];
   referencedProducts: CatalogProduct[];
 }
-export interface AIProvider { generate(input: ProviderInput): Promise<AssistantAnswer> }
+export interface AIProvider {
+  generate(input: ProviderInput): Promise<AssistantAnswer>;
+  understand?(input: { message: string; language: Language; conversation: Conversation }): Promise<IntentResult>;
+}
 
 export const SYSTEM_INSTRUCTIONS = `You are the WhatsApp assistant for Pâtisserie Les Jumeaux in Morocco.
 Answer only using the supplied business facts and catalog records. Missing/null facts are unknown: say so.
@@ -83,6 +92,10 @@ const GEMINI_RESPONSE_SCHEMA = objectSchema({
     fulfillment: { type: "STRING", enum: ["delivery", "pickup"], nullable: true },
     city: { type: "STRING", nullable: true }, address: { type: "STRING", nullable: true },
   }),
+});
+const GEMINI_INTENT_SCHEMA = objectSchema({
+  intent: { type: "STRING", enum: ["greeting", "menu_request", "product_search", "price_question", "product_details", "recommendation", "order_intent", "delivery_question", "opening_hours", "location", "human_support", "unknown"] },
+  searchQuery: { type: "STRING" }, category: { type: "STRING", nullable: true }, flavor: { type: "STRING", nullable: true },
 });
 
 export class GeminiProvider implements AIProvider {
@@ -166,6 +179,19 @@ export class GeminiProvider implements AIProvider {
       throw this.failure(response.httpStatus, "OUTPUT_SCHEMA_ERROR",
         `Gemini JSON failed reply validation (${[...new Set(parsed.error.issues.map(issue => issue.code))].join(", ")}).`);
     }
+    return parsed.data;
+  }
+
+  async understand(input: { message: string; language: Language; conversation: Conversation }): Promise<IntentResult> {
+    const response = await this.request({
+      systemInstruction: { parts: [{ text: `${SYSTEM_INSTRUCTIONS}\nBefore catalog lookup, classify the customer message. Normalize Darija Arabizi and Arabic transliterations (for example ka3b ghzale, kaab ghzal, كعب الغزال all become searchQuery "kaab ghzal"). Do not invent catalog terms. Return only the requested intent JSON.` }] },
+      contents: [{ role: "user", parts: [{ text: JSON.stringify({ message: input.message, language: input.language, history: input.conversation.history, lastProductIds: input.conversation.lastProductIds }) }] }],
+      generationConfig: { maxOutputTokens: 256, candidateCount: 1, responseMimeType: "application/json", responseSchema: GEMINI_INTENT_SCHEMA },
+    });
+    let value: unknown;
+    try { value = JSON.parse(response.text); } catch { throw this.failure(response.httpStatus, "INVALID_INTENT_JSON", "Gemini returned invalid intent JSON."); }
+    const parsed = intentSchema.safeParse(value);
+    if (!parsed.success) throw this.failure(response.httpStatus, "INTENT_SCHEMA_ERROR", "Gemini intent did not match the required schema.");
     return parsed.data;
   }
 }

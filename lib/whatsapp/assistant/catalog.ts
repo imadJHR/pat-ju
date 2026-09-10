@@ -17,9 +17,10 @@ const groups = [
   ["citron", "lemon", "ليمون", "حامض"],
   ["caramel", "كراميل"], ["noisette", "hazelnut", "بندق"],
   ["framboise", "raspberry", "توت"], ["pain", "bread", "خبز"],
+  ["gazelle", "ghzal", "ghzale", "kaab", "ka3b", "kaab el", "كعب الغزال", "كعب", "الغزال"],
 ];
 const aliases = new Map(groups.flatMap(group => group.map(word => [normalize(word), group[0]] as const)));
-const stop = new Set(normalize("bghit bghiti bghina 3ndkom 3ndkoum wach katdirou je cherche recherche veux voudrais vous avez avezvous un une des du de d au aux a la le les l et en pour bonjour salam svp merci please i want would like looking for do you have some any with and the is there عندكم عندك بغيت اريد ابحث عن هل لديكم لديكم كاين شي شنو الثمن taman ch7al had dyal b 3afak chno ncommandi commander order عيد prix price dh mad kg").split(" "));
+const stop = new Set(normalize("bghit bghiti bghina 3ndkom 3ndkoum wach katdirou je cherche recherche veux voudrais vous avez avezvous un une des du de d au aux a la le les l el il et en pour bonjour salam svp merci please i want would like looking for do you have some any with and the is there عندكم عندك بغيت اريد ابحث عن هل لديكم لديكم كاين شي شنو الثمن taman ch7al had dyal b 3afak chno ncommandi commander order عيد prix price dh mad kg").split(" "));
 
 function tokens(value: string): string[] {
   return normalize(value).split(" ").filter(Boolean).map(token => {
