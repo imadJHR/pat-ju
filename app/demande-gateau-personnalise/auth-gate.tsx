@@ -8,15 +8,21 @@ import { SignInButton } from "@clerk/nextjs";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import customCakeImage from "@/public/a1.jpg";
+import recruitmentImage from "@/public/a2.jpg";
 
-const benefits = [
-  "Envoyez votre demande en toute sécurité",
-  "Retrouvez facilement vos échanges",
-  "Recevez la confirmation de notre atelier",
-];
-
-export function AuthGate({ children }: { children: React.ReactNode }) {
+export function AuthGate({ children, variant = "custom-cake" }: { children: React.ReactNode; variant?: "custom-cake" | "recruitment" }) {
   const { user, loading } = useAuth();
+  const isRecruitment = variant === "recruitment";
+  const image = isRecruitment ? recruitmentImage : customCakeImage;
+  const imageAlt = isRecruitment ? "Coffret de pâtisseries Les Jumeaux" : "Créations pâtissières personnalisées Les Jumeaux";
+  const eyebrow = isRecruitment ? "Votre candidature" : "Votre espace gourmand";
+  const titleAccent = isRecruitment ? "pour postuler" : "pour commencer";
+  const description = isRecruitment
+    ? "Un compte est nécessaire pour protéger votre candidature et vous permettre de retrouver facilement les informations liées à votre demande."
+    : "Un compte est nécessaire pour protéger votre demande de gâteau personnalisé et vous permettre de suivre les échanges avec notre atelier.";
+  const benefits = isRecruitment
+    ? ["Envoyez votre candidature en toute simplicité", "Retrouvez la confirmation de votre envoi", "Recevez les nouvelles de notre équipe recrutement"]
+    : ["Envoyez votre demande en toute sécurité", "Retrouvez facilement vos échanges", "Recevez la confirmation de notre atelier"];
 
   return (
     <>
@@ -31,8 +37,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               aria-label="Créations personnalisées"
             >
               <Image
-                src={customCakeImage}
-                alt="Créations pâtissières personnalisées Les Jumeaux"
+                src={image}
+                alt={imageAlt}
                 fill
                 priority
                 className="object-cover object-center"
@@ -55,14 +61,14 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                 <ShieldCheck className="h-6 w-6" />
               </div>
               <p className="mt-7 font-poppins text-[10px] font-semibold uppercase tracking-[0.22em] text-[#95672c]">
-                Votre espace gourmand
+                {eyebrow}
               </p>
               <h1 className="mt-4 max-w-3xl font-poppins text-[clamp(2.5rem,6vw,5.7rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.065em] text-[#34231a]">
                 Connectez-vous
-                <span className="block text-[#b47720]">pour commencer</span>
+                <span className="block text-[#b47720]">{titleAccent}</span>
               </h1>
               <p className="mt-6 max-w-xl font-poppins text-sm leading-7 text-[#6f5546] sm:text-base sm:leading-8">
-                Un compte est nécessaire pour protéger votre demande de gâteau personnalisé et vous permettre de suivre les échanges avec notre atelier.
+                {description}
               </p>
 
               <ul className="mt-7 grid gap-3 border-y border-[#b9812f]/25 py-5">
