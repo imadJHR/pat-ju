@@ -5,6 +5,7 @@ import { HeroSection } from "@/components/hero-section"
 import { ProductShowcase } from "@/components/product-showcase"
 import { AboutSection } from "@/components/about-section"
 import { TestimonialsSection } from "@/components/testimonials-section"
+import { BoutiquesSection, HeritageStrip, MomentsSection } from "@/components/home-experience-sections"
 import { QuickViewModal } from "@/components/quick-view-modal"
 import { useCart } from "@/hooks/use-cart"
 import { products } from "@/data/products"
@@ -79,8 +80,11 @@ export default function HomePage() {
   return (  
     <>
       <HeroSection  />
+      <HeritageStrip />
       <ProductShowcase onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
+      <MomentsSection />
       <AboutSection />
+      <BoutiquesSection />
       <TestimonialsSection  />
       <QuickViewModal
         product={selectedProduct}
