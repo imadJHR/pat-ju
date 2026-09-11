@@ -152,7 +152,7 @@ function AccountAction() {
   if (loading) return <div className="h-10 w-10 border border-[#a8742a]/35 bg-white" />;
 
   if (user) {
-    return <UserButton appearance={{ elements: { avatarBox: "h-9 w-9 rounded-none border border-[#a8742a]/35" } }} />;
+    return <UserButton />;
   }
 
   return (

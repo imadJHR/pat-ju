@@ -8,6 +8,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { NavigationWrapper } from "@/components/navigation-wrapper";
 import { FooterWrapper } from "@/components/footer-wrapper";
 import { BackToTopWrapper } from "@/components/back-to-top-wrapper";
+import { clerkAppearance } from "@/components/clerk-appearance";
 
 // Read MAINTENANCE_MODE at request time so Vercel environment changes do not
 // leave the regular site chrome inside a statically generated layout.
@@ -172,7 +173,7 @@ export default function RootLayout({
   const maintenanceEnabled = process.env.MAINTENANCE_MODE === "true";
 
   return (
-    <ClerkProvider>
+    <ClerkProvider appearance={clerkAppearance}>
       <html
         lang="fr"
         className={`${poppins.variable} ${greatVibes.variable} ${playfairDisplay.variable} antialiased`}
