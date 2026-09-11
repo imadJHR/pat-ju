@@ -11,6 +11,7 @@ import { SignInButton, UserButton } from "@clerk/nextjs";
 import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-cart";
 import { CartDrawer } from "./cart-drawer";
+import { clerkUserButtonAppearance } from "@/components/clerk-appearance";
 
 const navItems = [
   { label: "Accueil", href: "/" },
@@ -152,7 +153,7 @@ function AccountAction() {
   if (loading) return <div className="h-10 w-10 border border-[#a8742a]/35 bg-white" />;
 
   if (user) {
-    return <UserButton />;
+    return <UserButton appearance={clerkUserButtonAppearance} />;
   }
 
   return (

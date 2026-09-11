@@ -70,3 +70,73 @@ export const clerkAppearance = {
     shimmer: false,
   },
 } as const;
+
+/** Dedicated overrides for the compact account control in the site header. */
+export const clerkUserButtonAppearance = {
+  variables: {
+    colorForeground: "#34231a",
+    colorMutedForeground: "#735c4d",
+    colorBackground: "#fffaf2",
+    colorBorder: "rgba(185, 129, 47, 0.35)",
+    fontFamily: "var(--font-poppins), sans-serif",
+    borderRadius: "0px",
+  },
+  elements: {
+    userButtonBox: {
+      display: "flex",
+      alignItems: "center",
+    },
+    userButtonTrigger: {
+      width: "40px",
+      height: "40px",
+      padding: "0px",
+      border: "1px solid rgba(168, 116, 42, 0.4)",
+      borderRadius: "0px",
+      backgroundColor: "transparent",
+      boxShadow: "none",
+    },
+    userButtonAvatarBox: {
+      width: "32px",
+      height: "32px",
+      border: "0px",
+      borderRadius: "0px",
+    },
+    userButtonPopoverRootBox: {
+      zIndex: "100",
+    },
+    userButtonPopoverCard: {
+      width: "min(22rem, calc(100vw - 2rem))",
+      border: "1px solid rgba(185, 129, 47, 0.35)",
+      borderRadius: "0px",
+      backgroundColor: "#fffaf2",
+      boxShadow: "0 18px 45px rgba(52, 35, 26, 0.14)",
+      overflow: "hidden",
+    },
+    userButtonPopoverMain: {
+      backgroundColor: "#fffaf2",
+    },
+    userButtonPopoverActionButton: {
+      borderRadius: "0px",
+      color: "#34231a",
+      fontFamily: "var(--font-poppins), sans-serif",
+      fontSize: "0.875rem",
+    },
+    userButtonPopoverActionButtonIconBox: {
+      color: "#b47720",
+    },
+    userButtonPopoverFooter: {
+      borderTop: "1px solid rgba(185, 129, 47, 0.25)",
+      backgroundColor: "#f8eee2",
+    },
+    userPreviewMainIdentifier: {
+      color: "#34231a",
+      fontFamily: "var(--font-poppins), sans-serif",
+      fontWeight: "600",
+    },
+    userPreviewSecondaryIdentifier: {
+      color: "#735c4d",
+      fontFamily: "var(--font-poppins), sans-serif",
+      fontSize: "0.75rem",
+    },
+  },
+} as const;
