@@ -8,6 +8,7 @@ const staticRoutes = [
   '',
   '/about',
   '/contact',
+  '/recrutement',
   '/products',
   '/blog',
   '/api',

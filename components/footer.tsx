@@ -12,6 +12,7 @@ const links = [
   { label: "À propos", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
+  { label: "Rejoignez-nous", href: "/recrutement" },
 ];
 
 export function Footer() {

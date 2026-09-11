@@ -20,6 +20,7 @@ const navItems = [
   { label: "À propos", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
+  { label: "Recrutement", href: "/recrutement" },
 ];
 
 export function Navigation() {
