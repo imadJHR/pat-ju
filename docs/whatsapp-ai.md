@@ -8,7 +8,7 @@ rendering, order-draft memory, duplicate protection and localized fallbacks rema
 
 - API: `POST https://openrouter.ai/api/v1/chat/completions`
 - Authentication: `Authorization: Bearer OPENROUTER_API_KEY`
-- Default model: `google/gemma-4-26b-a4b-it:free`
+- Default model: `google/gemma-4-26b-a4b-it`
 - Override: `OPENROUTER_MODEL`
 
 The provider uses OpenAI-compatible `messages` and strict JSON Schema response formats.
@@ -28,7 +28,7 @@ Required in Vercel Production:
 | Variable | Purpose |
 | --- | --- |
 | `OPENROUTER_API_KEY` | Server-only OpenRouter credential. Missing/blank uses the safe fallback. |
-| `OPENROUTER_MODEL` | Optional override. Set to `google/gemma-4-26b-a4b-it:free` for an explicit production pin. |
+| `OPENROUTER_MODEL` | Optional override. Set to `google/gemma-4-26b-a4b-it` for an explicit production pin. |
 | `WHATSAPP_VERIFY_TOKEN` | Existing webhook verification token. |
 | `WHATSAPP_ACCESS_TOKEN` | Existing Meta server credential. |
 | `WHATSAPP_PHONE_NUMBER_ID` | Existing WhatsApp sender ID. |
@@ -59,7 +59,7 @@ npm run test:openrouter
 ## Redeploy
 
 1. In Vercel, add `OPENROUTER_API_KEY` to Production as a sensitive variable.
-2. Add `OPENROUTER_MODEL=google/gemma-4-26b-a4b-it:free` to Production.
+2. Add `OPENROUTER_MODEL=google/gemma-4-26b-a4b-it` to Production.
 3. Keep all existing WhatsApp and optional Upstash variables unchanged.
 4. Remove `GEMINI_API_KEY` and `GEMINI_MODEL`; the application no longer uses them.
 5. Commit and push these changes to the branch connected to Vercel, or run `vercel --prod`.

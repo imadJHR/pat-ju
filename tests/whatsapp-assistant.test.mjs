@@ -229,7 +229,7 @@ test("OpenRouter factory reads only OpenRouter credentials and honors the model 
     process.env.OPENROUTER_API_KEY = "   ";
     assert.equal(getAIProvider(), null);
     process.env.OPENROUTER_API_KEY = "  openrouter-test-key  ";
-    for (const [setting, expected] of [[undefined, "google/gemma-4-26b-a4b-it:free"], ["   ", "google/gemma-4-26b-a4b-it:free"], ["  custom-model  ", "custom-model"]]) {
+    for (const [setting, expected] of [[undefined, "google/gemma-4-26b-a4b-it"], ["   ", "google/gemma-4-26b-a4b-it"], ["  custom-model  ", "custom-model"]]) {
       if (setting === undefined) delete process.env.OPENROUTER_MODEL;
       else process.env.OPENROUTER_MODEL = setting;
       globalThis.fetch = async (url, options) => {
@@ -305,7 +305,7 @@ test("OpenRouter reports missing configuration, timeout, provider error and inva
   try {
     await generateAssistantReply("Bonjour", emptyConversation(), null);
     assert.equal(logs[0][1].errorType, "MISSING_API_KEY");
-    assert.equal(logs[0][1].model, "google/gemma-4-26b-a4b-it:free");
+    assert.equal(logs[0][1].model, "google/gemma-4-26b-a4b-it");
     globalThis.fetch = async () => { const error = new Error("private request header secret"); error.name = "TimeoutError"; throw error; };
     await assert.rejects(new OpenRouterProvider("fake-key").probe(), error => {
       assert.equal(error.diagnostic.errorType, "TIMEOUT");
@@ -339,7 +339,7 @@ test("diagnostics redact before truncating, cover encoded secrets and never log 
   const logs = [];
   console.error = (...args) => logs.push(args);
   try {
-    logOpenRouterError(new Error("unknown private credential/customer output"), "google/gemma-4-26b-a4b-it:free");
+    logOpenRouterError(new Error("unknown private credential/customer output"), "google/gemma-4-26b-a4b-it");
     assert.doesNotMatch(JSON.stringify(logs), /unknown private credential|customer output|stack/);
   } finally { console.error = savedError; }
 });
@@ -349,7 +349,7 @@ test("server probe sends the minimal OK prompt via the same OpenRouter transport
     assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
     assert.equal(options.headers.Authorization, "Bearer fake-key");
     const body = JSON.parse(options.body);
-    assert.equal(body.model, "google/gemma-4-26b-a4b-it:free");
+    assert.equal(body.model, "google/gemma-4-26b-a4b-it");
     assert.deepEqual(body.reasoning, { effort: "none" });
     assert.deepEqual(body.messages, [{ role: "user", content: "Reply only with OK" }]);
     assert.equal(body.max_tokens, 128);

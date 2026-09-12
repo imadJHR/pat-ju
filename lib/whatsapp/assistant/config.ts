@@ -1,7 +1,7 @@
 import "server-only";
 
 export const ASSISTANT_CONFIG = {
-  defaultModel: "google/gemma-4-26b-a4b-it:free",
+  defaultModel: "google/gemma-4-26b-a4b-it",
   // Keep the provider request under the route's 60s budget.
   timeoutMs: 30000,
   maxOutputTokens: 8192,
