@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint app components hooks lib types utils proxy.ts next.config.ts",
     "typecheck": "tsc --noEmit",
-    "test:whatsapp": "node --test tests/whatsapp.test.mjs tests/whatsapp-assistant.test.mjs",
+    "test:whatsapp": "node --test tests/whatsapp.test.mjs tests/whatsapp-assistant.test.mjs tests/openrouter-intent.test.mjs",
     "test": "npm run test:whatsapp && npm run test:recruitment",
     "test:recruitment": "node --test tests/recruitment.test.mjs",
     "test:openrouter": "node scripts/openrouter-smoke.mjs"
