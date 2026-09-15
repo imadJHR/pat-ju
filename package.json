@@ -9,8 +9,9 @@
     "lint": "eslint app components hooks lib types utils proxy.ts next.config.ts",
     "typecheck": "tsc --noEmit",
     "test:whatsapp": "node --test tests/whatsapp.test.mjs tests/whatsapp-assistant.test.mjs tests/openrouter-intent.test.mjs",
-    "test": "npm run test:whatsapp && npm run test:recruitment",
+    "test": "npm run test:whatsapp && npm run test:recruitment && npm run test:catalog",
     "test:recruitment": "node --test tests/recruitment.test.mjs",
+    "test:catalog": "node --test tests/public-catalog.test.mjs",
     "test:openrouter": "node scripts/openrouter-smoke.mjs"
   },
   "dependencies": {

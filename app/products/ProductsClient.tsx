@@ -17,7 +17,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useCart } from "@/hooks/use-cart";
-import { products } from "@/data/products";
+import { PRODUCT_PRICE_FILTER_MAX, PUBLIC_CATEGORIES, publicProducts } from "@/lib/public-catalog";
 import {
   Search,
   ChevronDown,
@@ -38,11 +38,7 @@ const LOCAL_STORAGE_PAGE_KEY = "productsCurrentPage";
 
 const categoriesFR = {
   all: "Tous les Produits",
-  patisseries: "Pâtisseries",
-  boulangerie: "Boulangerie",
-  viennoiserie: "Viennoiserie",
-  beldi: "Beldi",
-  sale: "Salé",
+  ...PUBLIC_CATEGORIES,
 } as const;
 
 type CategoryKey = keyof typeof categoriesFR;
@@ -76,7 +72,7 @@ export default function ProductsClient() {
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>("all");
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 500]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, PRODUCT_PRICE_FILTER_MAX]);
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState("default");
   const [currentPage, setCurrentPage] = useState(1);
@@ -89,6 +85,8 @@ export default function ProductsClient() {
     if (param && param in categoriesFR) {
       setSelectedCategory(param);
     }
+    const query = searchParams.get("q")?.trim() || "";
+    setSearchQuery(query);
   }, [searchParams]);
 
   useEffect(() => {
@@ -111,7 +109,7 @@ export default function ProductsClient() {
   }, [searchQuery, selectedCategory, priceRange, minRating, sortBy]);
 
   const filteredAndSortedProducts = useMemo(() => {
-    const filtered = products.filter((product) => {
+    const filtered = publicProducts.filter((product) => {
       if (searchQuery) {
         const s = searchQuery.toLowerCase();
         const match =
@@ -160,12 +158,12 @@ export default function ProductsClient() {
   );
 
   const selectedProduct = selectedProductId
-    ? products.find((p) => p.id === selectedProductId)
+    ? publicProducts.find((p) => p.id === selectedProductId)
     : null;
 
   const handleAddToCart = useCallback(
     (productId: string, quantity?: number) => {
-      const product = products.find((p) => p.id === productId);
+      const product = publicProducts.find((p) => p.id === productId);
       if (!product) return;
 
       const prepared = {
@@ -188,7 +186,7 @@ export default function ProductsClient() {
   const clearAllFilters = () => {
     setSearchQuery("");
     setSelectedCategory("all");
-    setPriceRange([0, 500]);
+    setPriceRange([0, PRODUCT_PRICE_FILTER_MAX]);
     setMinRating(0);
     setSortBy("default");
     setCurrentPage(1);
@@ -338,7 +336,7 @@ export default function ProductsClient() {
                       <Slider
                         value={priceRange}
                         onValueChange={(v) => setPriceRange(v as [number, number])}
-                        max={500}
+                        max={PRODUCT_PRICE_FILTER_MAX}
                         step={5}
                         className="[&_[role=slider]]:bg-[#cbad8c]"
                       />
@@ -464,7 +462,7 @@ export default function ProductsClient() {
                           <Slider
                             value={priceRange}
                             onValueChange={(v) => setPriceRange(v as [number, number])}
-                            max={500}
+                            max={PRODUCT_PRICE_FILTER_MAX}
                             step={5}
                           />
                         </div>
@@ -532,7 +530,7 @@ export default function ProductsClient() {
             <>
               <motion.div
                 layout
-                className="grid grid-cols-1 gap-3 lg:grid-cols-2"
+                className="grid grid-cols-2 gap-3 lg:grid-cols-2"
               >
                 {currentProducts.map((product, index) => (
                   <motion.div

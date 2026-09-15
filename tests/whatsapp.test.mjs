@@ -8,7 +8,7 @@ const { sendWhatsAppTextMessage } = load("lib/whatsapp/send.ts");
 const originalEnv = { ...process.env };
 const originalFetch = globalThis.fetch;
 after(() => { process.env = originalEnv; globalThis.fetch = originalFetch; });
-process.env.NODE_ENV = "production";
+process.env.NODE_ENV = "test";
 process.env.WHATSAPP_VERIFY_TOKEN = "test-verify-token";
 process.env.WHATSAPP_APP_SECRET = "test-app-secret";
 process.env.WHATSAPP_ACCESS_TOKEN = "test-access-token";
@@ -60,9 +60,24 @@ test("POST rejects invalid signatures, malformed JSON, oversized input and missi
   assert.equal((await post("{")).status, 400);
   assert.equal((await post("null")).status, 400);
   assert.equal((await post("x".repeat(1024 * 1024 + 1))).status, 413);
+  process.env.NODE_ENV = "production";
   delete process.env.WHATSAPP_APP_SECRET;
   assert.equal((await post(fixture())).status, 503);
+  process.env.NODE_ENV = "test";
   process.env.WHATSAPP_APP_SECRET = "test-app-secret";
+});
+
+test("GET verification still works while production POST fails clearly without Redis storage", async () => {
+  process.env.NODE_ENV = "production";
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = "https://lesjumeaux.ma/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=test-verify-token&hub.challenge=redis-check";
+  try {
+    assert.equal(route.GET(new Request(url)).status, 200);
+    assert.equal((await post(fixture("missing-redis"))).status, 503);
+  } finally {
+    process.env.NODE_ENV = "test";
+  }
 });
 
 test("incoming text replies once including concurrent retries; statuses, own messages and foreign accounts do not reply", async () => {

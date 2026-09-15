@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, ShoppingBag, UserCircle2, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, UserCircle2, X } from "lucide-react";
 import { SignInButton, UserButton } from "@clerk/nextjs";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -25,7 +25,9 @@ const navItems = [
 
 export function Navigation() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [productSearch, setProductSearch] = useState("");
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "auto";
@@ -35,6 +37,18 @@ export function Navigation() {
   }, [mobileOpen]);
 
   useEffect(() => setMobileOpen(false), [pathname]);
+
+  const handleProductSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = productSearch.trim();
+    if (!query) {
+      router.push("/products");
+      setMobileOpen(false);
+      return;
+    }
+    router.push(`/products?q=${encodeURIComponent(query)}`);
+    setMobileOpen(false);
+  };
 
   return (
     <>
@@ -68,6 +82,20 @@ export function Navigation() {
               );
             })}
           </nav>
+
+          <form onSubmit={handleProductSearch} className="hidden min-w-0 flex-1 justify-center xl:flex">
+            <label className="relative block w-full max-w-[280px]">
+              <span className="sr-only">Rechercher un produit</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a6828]" />
+              <input
+                type="search"
+                value={productSearch}
+                onChange={(event) => setProductSearch(event.target.value)}
+                placeholder="Chercher un produit..."
+                className="h-10 w-full border border-[#a8742a]/35 bg-white/45 pl-9 pr-3 font-poppins text-xs text-[#34231a] outline-none transition-colors placeholder:text-[#806b5e]/70 focus:border-[#34231a] focus:bg-white"
+              />
+            </label>
+          </form>
 
           <div className="flex items-center gap-2">
             <AccountAction />
@@ -123,6 +151,19 @@ export function Navigation() {
               </div>
 
               <nav className="flex flex-1 flex-col justify-center" aria-label="Navigation mobile">
+                <form onSubmit={handleProductSearch} className="mb-6">
+                  <label className="relative block">
+                    <span className="sr-only">Rechercher un produit</span>
+                    <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a6828]" />
+                    <input
+                      type="search"
+                      value={productSearch}
+                      onChange={(event) => setProductSearch(event.target.value)}
+                      placeholder="Chercher un produit..."
+                      className="h-12 w-full border border-[#a8742a]/40 bg-white/55 pl-11 pr-4 font-poppins text-sm text-[#34231a] outline-none placeholder:text-[#806b5e]/70 focus:border-[#34231a]"
+                    />
+                  </label>
+                </form>
                 {navItems.map((item, index) => (
                   <Link
                     key={item.href}

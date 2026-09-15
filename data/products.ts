@@ -2706,38 +2706,6 @@ export const products: Product[] = [
     reviewCount: 112,
   },
   {
-    id: "97",
-    unit: "piece",
-    name: {
-      en: "Double Chocolate Cake",
-      fr: "Cake Double Chocolat",
-      ar: "كيك الشوكولاتة المزدوجة",
-    },
-    description: {
-      en: "A rich and decadent chocolate cake for true cocoa lovers, featuring a moist chocolate sponge packed with melting dark chocolate chips.",
-      fr: "Un cake riche et intense pour les amoureux du chocolat, composé d'une base moelleuse au cacao parsemée de généreuses pépites de chocolat noir fondantes.",
-      ar: "كيك شوكولاتة غني ومكثف لعشاق الكاكاو، يتميز بقوام طري مليء بحبيبات الشوكولاتة الداكنة التي تذوب في الفم.",
-    },
-    price: 701,
-    originalPrice: 0,
-    images: [pat49.src],
-    category: {
-      en: "Pastries",
-      fr: "Pâtisseries",
-      ar: "حلويات",
-    },
-    ingredients: {
-      en: ["Dark Chocolate", "Cocoa Powder", "Chocolate Chips", "Butter", "Flour", "Eggs"],
-      fr: ["Chocolat Noir", "Cacao en Poudre", "Pépites de Chocolat", "Beurre", "Farine", "Oeufs"],
-      ar: ["شوكولاتة داكنة", "بودرة الكاكاو", "حبيبات الشوكولاتة", "زبدة", "دقيق", "بيض"],
-    },
-    isNew: false,
-    isBestseller: false,
-    inStock: true,
-    rating: 4.9,
-    reviewCount: 128,
-  },
-  {
   id: "98",
   unit: "piece",
   name: {

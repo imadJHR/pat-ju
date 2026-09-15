@@ -21,12 +21,58 @@ export function heuristicIntent(message: string): IntentResult {
   return { intent: "product_search", searchQuery: value, category: null, flavor: null };
 }
 
-export function renderProducts(products: CatalogProduct[], language: Language): string {
+function asksForProductLink(message: string): boolean {
+  return /\b(lien|link|url|page|site)\b|رابط|لينك/.test(message.toLowerCase());
+}
+
+export const SUGGESTED_QUESTIONS: Record<Language, string[]> = {
+  fr: [
+    "Quels gâteaux au chocolat avez-vous ?",
+    "Voir le catalogue des produits ?",
+    "Contact et localisation boutique Florida ?",
+    "Contact et localisation boutique Aïn Sebaâ ?",
+    "Contact et localisation des autres boutiques ?",
+  ],
+  darija: [
+    "Chno 3ndkom chocolat ?",
+    "3tini lien dyal catalogue produits",
+    "Contact w localisation dyal boutique Florida ?",
+    "Contact w localisation dyal boutique Aïn Sebaâ ?",
+    "Contact w localisation dyal les autres boutiques ?",
+  ],
+  ar: [
+    "ما هي حلويات الشوكولاتة المتوفرة؟",
+    "أرسلوا لي رابط كتالوج المنتجات",
+    "ما contact وموقع محل Florida؟",
+    "ما contact وموقع محل Aïn Sebaâ؟",
+    "ما contact وموقع باقي المحلات؟",
+  ],
+  en: [
+    "What chocolate cakes do you have?",
+    "Send me the product catalog link",
+    "Contact and location for Florida shop?",
+    "Contact and location for Aïn Sebaâ shop?",
+    "Contact and location for the other shops?",
+  ],
+};
+
+export function renderSuggestedQuestions(language: Language): string {
+  const titles: Record<Language, string> = {
+    fr: "Vous pouvez aussi demander :",
+    darija: "T9der tswelni 7ta 3la :",
+    ar: "يمكنك أيضاً أن تسأل:",
+    en: "You can also ask:",
+  };
+  return [titles[language], ...SUGGESTED_QUESTIONS[language].map(question => `- ${question}`)].join("\n");
+}
+
+export function renderProducts(products: CatalogProduct[], language: Language, includeLinks = false): string {
   const unavailable = { fr: "indisponible", darija: "ma kaynch f stock", ar: "غير متوفر", en: "out of stock" };
   return products.map((product, index) => {
     const name = product.name[language === "darija" ? "fr" : language] || product.name.fr || product.name.en || product.name.ar;
     const price = product.price === null ? "" : ` — ${product.price} DH${product.unit ? `/${product.unit}` : ""}`;
-    return `${index + 1}. ${name.trim()}${price}${product.inStock ? "" : ` (${unavailable[language]})`}`;
+    const line = `${index + 1}. ${name.trim()}${price}${product.inStock ? "" : ` (${unavailable[language]})`}`;
+    return includeLinks && product.url ? `${line}\n${product.url}` : line;
   }).join("\n");
 }
 
@@ -65,7 +111,9 @@ export async function generateAssistantReply(message: string, previous: Conversa
     const base = collecting ? orderReply(order, replyLanguage, known.find(item => item.id === order.productId)) : answer.text;
     // Limit order suggestions to when product selection is still needed.
     const shown = collecting && order.productId ? [] : recommended;
-    const text = [base, renderProducts(shown, replyLanguage)].filter(Boolean).join("\n\n").trim();
+    const textWithoutSuggestions = [base, renderProducts(shown, replyLanguage, asksForProductLink(message))].filter(Boolean).join("\n\n").trim();
+    const textWithSuggestions = [textWithoutSuggestions, renderSuggestedQuestions(replyLanguage)].filter(Boolean).join("\n\n").trim();
+    const text = textWithSuggestions.length <= ASSISTANT_CONFIG.maxReplyLength ? textWithSuggestions : textWithoutSuggestions;
     if (!text || text.length > ASSISTANT_CONFIG.maxReplyLength || (text.match(/\p{Extended_Pictographic}/gu)?.length ?? 0) > 1) throw new Error("Invalid assistant reply");
     return { text, conversation: {
       language: replyLanguage, order,

@@ -19,7 +19,7 @@ export function QuickViewModal({ product, isOpen, onClose, onAddToCart }: QuickV
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
-  const unit = product?.unit || "kg";
+  const unit = (product as (Product & { normalizedUnit?: "kg" | "piece" }) | null)?.normalizedUnit || product?.unit || "kg";
   const quantityStep = product?.quantityStep || (unit === "piece" ? 1 : 0.5);
   const minimum = quantityStep;
 

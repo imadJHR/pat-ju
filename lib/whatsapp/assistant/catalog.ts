@@ -1,6 +1,6 @@
 import "server-only";
-import { products } from "@/data/products";
 import type { Product } from "@/types/product";
+import { getPublicProductsByIds, normalizeUnit, publicProducts } from "@/lib/public-catalog";
 import { normalize } from "./language";
 import { ASSISTANT_CONFIG } from "./config";
 
@@ -42,8 +42,10 @@ function closeWord(a: string, b: string): boolean {
   return edits + (a.length - i) + (b.length - j) <= 1;
 }
 
-export type CatalogProduct = Pick<Product, "id" | "name" | "description" | "category" | "ingredients" | "inStock" | "unit" | "quantityStep"> & {
+export type CatalogProduct = Pick<Product, "id" | "name" | "description" | "category" | "ingredients" | "inStock" | "quantityStep"> & {
   price: number | null;
+  unit: "kg" | "piece";
+  url?: string;
 };
 
 export function productContext(product: Product): CatalogProduct {
@@ -51,18 +53,16 @@ export function productContext(product: Product): CatalogProduct {
     id: product.id, name: product.name, description: product.description,
     category: product.category, ingredients: product.ingredients, inStock: product.inStock,
     price: Number.isFinite(product.price) && product.price >= 0 ? product.price : null,
-    unit: product.unit, quantityStep: product.quantityStep,
+    unit: normalizeUnit(product), quantityStep: product.quantityStep,
+    url: "url" in product && typeof product.url === "string" ? product.url : undefined,
   };
 }
 
 export function getProductsByIds(ids: readonly string[]): CatalogProduct[] {
-  return ids.flatMap(id => {
-    const product = products.find(item => item.id === id);
-    return product ? [productContext(product)] : [];
-  }).slice(0, ASSISTANT_CONFIG.maxProducts);
+  return getPublicProductsByIds(ids).map(productContext).slice(0, ASSISTANT_CONFIG.maxProducts);
 }
 
-export function searchProducts(query: string, source: readonly Product[] = products): CatalogProduct[] {
+export function searchProducts(query: string, source: readonly Product[] = publicProducts): CatalogProduct[] {
   // Quantity attached to a unit is not a catalog/price filter. Bare prices remain searchable.
   const searchText = query.replace(/\b\d+(?:[.,]\d+)?\s*(?:kg|kilos?|g|pieces?|pièces?|pcs)\b/gi, " ");
   const terms = [...new Set(tokens(searchText).filter(token => !stop.has(token)))];
@@ -90,7 +90,7 @@ export function searchProducts(query: string, source: readonly Product[] = produ
 }
 
 export function catalogAlternatives(): CatalogProduct[] {
-  return products.filter(product => product.inStock).slice(0, ASSISTANT_CONFIG.maxProducts).map(productContext);
+  return publicProducts.filter(product => product.inStock).slice(0, ASSISTANT_CONFIG.maxProducts).map(productContext);
 }
 
 export function referencedProductIds(message: string, previousIds: string[]): string[] {

@@ -8,7 +8,7 @@ import { TestimonialsSection } from "@/components/testimonials-section"
 import { BoutiquesSection, HeritageStrip, MomentsSection } from "@/components/home-experience-sections"
 import { QuickViewModal } from "@/components/quick-view-modal"
 import { useCart } from "@/hooks/use-cart"
-import { products } from "@/data/products"
+import { publicProducts } from "@/lib/public-catalog"
 import type { Product } from "@/types/product"
 import MaintenancePage from "@/components/mainteance" // Assurez-vous que l'orthographe est correcte (maintenance)
 
@@ -41,7 +41,7 @@ export default function HomePage() {
   }, [])
 
   const handleAddToCart = (productId: string, quantity?: number) => {
-    const product = products.find(p => p.id === productId);
+    const product = publicProducts.find(p => p.id === productId);
 
     if (product) {
       const productForCart = {
@@ -55,7 +55,7 @@ export default function HomePage() {
   };
 
   const handleQuickView = (productId: string) => {
-    const product = products.find((p) => p.id === productId)
+    const product = publicProducts.find((p) => p.id === productId)
     if (product) {
       setSelectedProduct(product)
       setIsQuickViewOpen(true)

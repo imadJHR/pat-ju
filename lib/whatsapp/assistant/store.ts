@@ -83,6 +83,7 @@ export class RedisAssistantStore implements AssistantStore {
 
 const memoryStore = new MemoryAssistantStore();
 let sharedStore: RedisAssistantStore | undefined;
+let memoryFallbackWarningShown = false;
 export function getAssistantStore(): AssistantStore {
   const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
@@ -90,6 +91,14 @@ export function getAssistantStore(): AssistantStore {
     // Never silently fall back to isolated memory when shared storage fails.
     if (!url || !token) throw new Error("Incomplete assistant storage configuration");
     return sharedStore ??= new RedisAssistantStore(url, token);
+  }
+  if (process.env.NODE_ENV === "production") {
+    console.error("[whatsapp] Redis assistant storage is required in production");
+    throw new Error("Assistant Redis storage is required in production");
+  }
+  if (!memoryFallbackWarningShown) {
+    memoryFallbackWarningShown = true;
+    console.warn("[whatsapp] Using in-memory assistant storage; configure Upstash Redis for production persistence");
   }
   return memoryStore;
 }

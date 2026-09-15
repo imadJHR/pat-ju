@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
 
 import { BUSINESS_INFO } from "@/data/business";
 
@@ -52,6 +52,28 @@ export function Footer() {
               <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-start gap-3 hover:text-[#a66b1f]"><Phone className="mt-0.5 h-4 w-4 shrink-0" />{contact.phone}</a>
               <a href={`mailto:${contact.email}`} className="flex items-start gap-3 break-all hover:text-[#a66b1f]"><Mail className="mt-0.5 h-4 w-4 shrink-0" />{contact.email}</a>
               <p className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{contact.address}</p>
+              <div className="border-t border-[#b9812f]/25 pt-4">
+                <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-[#9a6828]">Localisations Google Maps</p>
+                <ul className="mt-3 space-y-3">
+                  {BUSINESS_INFO.locations.map((location) => (
+                    <li key={location.mapUrl}>
+                      <a
+                        href={location.mapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group grid grid-cols-[18px_1fr_auto] gap-2 text-xs leading-5 hover:text-[#a66b1f]"
+                      >
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9a6828]" />
+                        <span>
+                          <span className="block font-semibold text-[#34231a] group-hover:text-[#a66b1f]">{location.name}</span>
+                          <span className="block text-[#806b5e]">{location.area}</span>
+                        </span>
+                        <ArrowUpRight className="mt-1 h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </div>

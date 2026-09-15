@@ -16,36 +16,7 @@ import {
 } from "lucide-react";
 import { BUSINESS_INFO } from "@/data/business";
 
-const STORE_LOCATIONS = [
-  {
-    number: "01",
-    name: "Pâtisserie Les Jumeaux — Florida",
-    area: "Florida · Casablanca",
-    mapUrl: "https://maps.app.goo.gl/BjBgJdZ1BNc6FM1V7",
-    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.6503913,33.538198&z=14&l=map&size=600,300&pt=-7.6503913,33.538198,pm2rdm",
-  },
-  {
-    number: "02",
-    name: "Boulangerie Pâtisserie Les Jumeaux",
-    area: "Casablanca",
-    mapUrl: "https://maps.app.goo.gl/BDEUUKjzfTjRXV3j9",
-    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.6492765,33.5284211&z=14&l=map&size=600,300&pt=-7.6492765,33.5284211,pm2rdm",
-  },
-  {
-    number: "03",
-    name: "Pâtisserie Les Jumeaux — Aïn Sebaâ",
-    area: "Ibno Badis · Aïn Sebaâ",
-    mapUrl: "https://maps.app.goo.gl/UcyLTACgq87Qssu18",
-    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.539925,33.6131528&z=14&l=map&size=600,300&pt=-7.539925,33.6131528,pm2rdm",
-  },
-  {
-    number: "04",
-    name: "Les Jumeaux — Boulangerie & Pâtisserie",
-    area: "Casablanca",
-    mapUrl: "https://maps.app.goo.gl/Dv9FfkAxo4EF3UjY7",
-    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.536432,33.6027549&z=14&l=map&size=600,300&pt=-7.536432,33.6027549,pm2rdm",
-  },
-] as const;
+const STORE_LOCATIONS = BUSINESS_INFO.locations;
 
 const InfoItem = ({
   icon: Icon,

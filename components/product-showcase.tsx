@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight, CakeSlice } from "lucide-react";
 
 import { ProductCard } from "./product-card";
-import { products } from "@/data/products";
+import { publicProducts } from "@/lib/public-catalog";
 import customCakeImage from "@/public/a1.jpg";
 
 interface ProductShowcaseProps {
@@ -25,21 +25,13 @@ const categoriesFR = {
 
 type CategoryKey = keyof typeof categoriesFR;
 
-const categoryByLabel: Record<string, CategoryKey> = {
-  Pâtisseries: "patisseries",
-  Boulangerie: "boulangerie",
-  Viennoiserie: "viennoiserie",
-  Salé: "sale",
-  Beldi: "beldi",
-};
-
 export function ProductShowcase({ onAddToCart, onQuickView }: ProductShowcaseProps) {
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>("all");
   const [displayCount, setDisplayCount] = useState(8);
 
   const filteredProducts = useMemo(() => {
-    if (selectedCategory === "all") return products;
-    return products.filter((product) => categoryByLabel[product.category.fr] === selectedCategory);
+    if (selectedCategory === "all") return publicProducts;
+    return publicProducts.filter((product) => product.categoryKey === selectedCategory);
   }, [selectedCategory]);
 
   const displayedProducts = filteredProducts.slice(0, displayCount);
@@ -81,7 +73,7 @@ export function ProductShowcase({ onAddToCart, onQuickView }: ProductShowcasePro
         </div>
 
         {displayedProducts.length > 0 ? (
-          <div className="mt-8 grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-2">
             {displayedProducts.map((product, index) => (
               <Fragment key={product.id}>
                 <ProductCard
@@ -93,7 +85,7 @@ export function ProductShowcase({ onAddToCart, onQuickView }: ProductShowcasePro
                 />
 
                 {index === 3 && selectedCategory === "all" ? (
-                  <article className="relative min-h-[460px] overflow-hidden border border-[#b9812f]/45 bg-[#34231a] lg:col-span-2 lg:min-h-[540px]">
+                  <article className="relative col-span-2 min-h-[460px] overflow-hidden border border-[#b9812f]/45 bg-[#34231a] lg:min-h-[540px]">
                     <Image
                       src={customCakeImage}
                       alt="Créations personnalisées Les Jumeaux"

@@ -8,7 +8,7 @@ const { searchProducts, referencedProductIds, getProductsByIds } = load("lib/wha
 const { detectLanguage, FALLBACKS, TOO_LONG } = load("lib/whatsapp/assistant/language.ts");
 const { updateOrderDraft, missingOrderField, orderReply, hasOrderIntent } = load("lib/whatsapp/assistant/order.ts");
 const { emptyConversation } = load("lib/whatsapp/assistant/types.ts");
-const { generateAssistantReply, renderProducts, heuristicIntent } = load("lib/whatsapp/assistant/service.ts");
+const { generateAssistantReply, renderProducts, renderSuggestedQuestions, heuristicIntent } = load("lib/whatsapp/assistant/service.ts");
 const { ASSISTANT_CONFIG } = load("lib/whatsapp/assistant/config.ts");
 const { OpenRouterProvider, getAIProvider } = load("lib/whatsapp/assistant/provider.ts");
 const { OpenRouterError, logOpenRouterError, redactDiagnostic } = load("lib/whatsapp/assistant/diagnostics.ts");
@@ -39,7 +39,7 @@ test("multilingual search returns actual chocolate cakes with catalog prices and
       const original = products.find(product => product.id === item.id);
       assert.ok(original);
       assert.equal(item.price, original.price);
-      assert.equal(item.unit, original.unit);
+      assert.equal(item.unit, original.unit === "piece" ? "piece" : "kg");
       assert.match(JSON.stringify(item), /chocolat/i);
     }
   }
@@ -79,6 +79,9 @@ test("follow-up second item preserves displayed order and server renders real un
   const first = await generateAssistantReply("Bghit gateaux chocolat", emptyConversation(), provider(answer()));
   assert.deepEqual(first.conversation.lastProductIds, ["1", "2"]);
   assert.match(first.text, /180 DH\/kg/);
+  assert.match(first.text, /T9der tswelni 7ta 3la/);
+  assert.match(first.text, /lien dyal catalogue produits/);
+  assert.match(first.text, /boutique Florida/);
   const second = await generateAssistantReply("ch7al taman tani wahed?", first.conversation, {
     generate: async context => {
       assert.deepEqual(context.conversation.lastProductIds, ["1", "2"]);
@@ -90,6 +93,13 @@ test("follow-up second item preserves displayed order and server renders real un
   assert.equal(second.conversation.history.length, 4);
   assert.deepEqual(referencedProductIds("the third", ["1", "2"]), []);
   assert.deepEqual(referencedProductIds("الثاني", ["1", "2"]), ["2"]);
+});
+
+test("suggested questions are fixed by language and are not part of provider text", () => {
+  assert.match(renderSuggestedQuestions("fr"), /Voir le catalogue des produits/);
+  assert.match(renderSuggestedQuestions("darija"), /Contact w localisation dyal boutique Florida/);
+  assert.match(renderSuggestedQuestions("ar"), /رابط كتالوج المنتجات/);
+  assert.match(renderSuggestedQuestions("en"), /product catalog link/);
 });
 
 test("invalid product IDs and malformed provider answers produce localized safe fallback without state mutation", async () => {
@@ -372,6 +382,54 @@ test("memory TTL, capacity, isolation and locks remain bounded and recover after
   await assert.rejects(store.withLock("a", async () => { throw new Error(); }));
   assert.equal(await store.withLock("a", async () => 1), 1);
   assert.doesNotMatch(storageKey("conversation", "212600000000"), /212600000000/);
+});
+
+test("assistant store selection requires Redis in production but keeps a warned memory fallback outside production", () => {
+  const savedWarn = console.warn;
+  const savedError = console.error;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  console.error = () => {};
+  const previousNodeEnv = process.env.NODE_ENV;
+  try {
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    process.env.NODE_ENV = "development";
+    assert.ok(getAssistantStore() instanceof MemoryAssistantStore);
+    assert.ok(getAssistantStore() instanceof MemoryAssistantStore);
+    assert.equal(warnings.filter(([message]) => String(message).includes("Using in-memory assistant storage")).length, 1);
+
+    process.env.NODE_ENV = "production";
+    assert.throws(getAssistantStore, /Redis storage is required in production/);
+    process.env.UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+    assert.throws(getAssistantStore, /Incomplete assistant storage configuration/);
+    process.env.UPSTASH_REDIS_REST_TOKEN = "test-token";
+    assert.ok(getAssistantStore() instanceof RedisAssistantStore);
+  } finally {
+    console.warn = savedWarn;
+    console.error = savedError;
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  }
+});
+
+test("conversation memory, follow-up context and order draft survive a storage round trip", async () => {
+  const store = new MemoryAssistantStore();
+  const key = storageKey("conversation", "123456:212600000000");
+  const conversation = {
+    version: "lj:whatsapp:message:test",
+    language: "darija",
+    history: [{ role: "user", content: "Bghit gateaux chocolat" }, { role: "assistant", content: "Hadi chi options" }],
+    lastProductIds: ["1", "2"],
+    order: { active: true, productId: "2", quantity: 1, customerName: "Amine", fulfillment: "delivery", city: "Casablanca", address: "12 rue des Fleurs" },
+  };
+  await store.set(key, conversation, ASSISTANT_CONFIG.conversationTtlSeconds);
+  const loaded = await store.get(key);
+  assert.deepEqual(loaded, conversation);
+  assert.deepEqual(referencedProductIds("ch7al taman tani wahed?", loaded.lastProductIds), ["2"]);
+  assert.equal(missingOrderField(loaded.order), null);
 });
 
 test("concurrent duplicate messages generate/send once and different phone contexts remain isolated", async () => {

@@ -2,6 +2,7 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 
+import { BUSINESS_INFO } from "@/data/business";
 import celebrationImage from "@/public/pat (1).jpg";
 import giftImage from "@/public/a2.jpg";
 import sharingImage from "@/public/a3.jpg";
@@ -48,32 +49,7 @@ const moments: Array<{
   },
 ];
 
-const stores = [
-  {
-    number: "01",
-    name: "Les Jumeaux — Florida",
-    area: "Florida · Sidi Maarouf",
-    href: "https://maps.app.goo.gl/BjBgJdZ1BNc6FM1V7",
-  },
-  {
-    number: "02",
-    name: "Boulangerie Pâtisserie Les Jumeaux",
-    area: "Casablanca",
-    href: "https://maps.app.goo.gl/BDEUUKjzfTjRXV3j9",
-  },
-  {
-    number: "03",
-    name: "Les Jumeaux — Aïn Sebaâ",
-    area: "Ibno Badis · Aïn Sebaâ",
-    href: "https://maps.app.goo.gl/UcyLTACgq87Qssu18",
-  },
-  {
-    number: "04",
-    name: "Les Jumeaux — Boulangerie & Pâtisserie",
-    area: "Casablanca",
-    href: "https://maps.app.goo.gl/Dv9FfkAxo4EF3UjY7",
-  },
-] as const;
+const stores = BUSINESS_INFO.locations;
 
 export function HeritageStrip() {
   return (
@@ -188,7 +164,7 @@ export function BoutiquesSection() {
               {stores.map((store) => (
                 <a
                   key={store.number}
-                  href={store.href}
+                  href={store.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group grid grid-cols-[38px_1fr_auto] items-center gap-3 py-5 transition-colors hover:bg-[#f8eee2] sm:grid-cols-[48px_1fr_auto] sm:px-3"
