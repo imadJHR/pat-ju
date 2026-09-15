@@ -141,7 +141,10 @@ export async function generateAssistantReply(message: string, previous: Conversa
     if (/^\/bot on$|^reprendre bot$|^resume bot$/i.test(message.trim())) {
       return { text: "Bot mode réactivé.", conversation: { ...previous, language, handoffActive: false, handoffAcknowledged: false } };
     }
-    return { text: "", conversation: previous };
+    // Older conversations may still carry the pre-contact handoff flag. The
+    // current flow keeps the bot available after sharing staff contact, so
+    // automatically clear that legacy flag when the customer writes again.
+    previous = { ...previous, handoffActive: false };
   }
   if (asksForRecruitment(message)) {
     const text = recruitmentReply(language);
