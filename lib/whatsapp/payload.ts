@@ -4,6 +4,7 @@ export interface IncomingWhatsAppMessage {
   timestamp?: string;
   type: string;
   text?: string;
+  interactiveId?: string;
   location?: { latitude: number; longitude: number; name?: string; address?: string };
   profileName?: string;
   phoneNumberId?: string;
@@ -43,10 +44,15 @@ export function parseWhatsAppWebhook(payload: unknown): IncomingWhatsAppMessage[
         if (!id || id.length > 256 || !from || !/^\d{7,15}$/.test(from) || !type || message.from_me === true || message.is_echo === true) continue;
         const contact = array(value.contacts).map(record).find(contact => contact.wa_id === from);
         const location = parseLocation(message.location);
+        const interactive = record(message.interactive);
+        const buttonReply = record(interactive.button_reply);
+        const listReply = record(interactive.list_reply);
+        const interactiveText = string(buttonReply.title) || string(listReply.title);
         messages.push({
           id, from, type,
           timestamp: string(message.timestamp),
-          text: string(record(message.text).body),
+          text: string(record(message.text).body) || interactiveText,
+          ...(string(buttonReply.id) || string(listReply.id) ? { interactiveId: string(buttonReply.id) || string(listReply.id) } : {}),
           ...(location ? { location } : {}),
           profileName: string(record(contact?.profile).name),
           phoneNumberId: string(metadata.phone_number_id),

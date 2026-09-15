@@ -64,3 +64,12 @@ export async function sendWhatsAppImageMessage({ to, imageUrl, caption }: { to: 
   }
   return sendWhatsAppPayload({ to, payload: { type: "image", image: { link: imageUrl, ...(caption?.trim() ? { caption } : {}) } } });
 }
+
+export async function sendWhatsAppButtonsMessage({ to, body, buttons }: { to: string; body: string; buttons: { id: string; title: string }[] }): Promise<string> {
+  if (!body.trim() || body.length > 1024 || buttons.length < 1 || buttons.length > 3 || buttons.some(button => !button.id || button.id.length > 256 || !button.title || button.title.length > 20)) {
+    throw new Error("Invalid WhatsApp buttons message");
+  }
+  return sendWhatsAppPayload({ to, payload: { type: "interactive", interactive: {
+    type: "button", body: { text: body }, action: { buttons: buttons.map(button => ({ type: "reply", reply: button })) },
+  } } });
+}

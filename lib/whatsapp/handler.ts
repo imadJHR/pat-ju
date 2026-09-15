@@ -1,6 +1,6 @@
 import "server-only";
 import type { IncomingWhatsAppMessage } from "./payload";
-import { sendWhatsAppImageMessage, sendWhatsAppTextMessage, WhatsAppDeliveryError } from "./send";
+import { sendWhatsAppButtonsMessage, sendWhatsAppImageMessage, sendWhatsAppTextMessage, WhatsAppDeliveryError } from "./send";
 import { generateAssistantReply, type PreparedReply } from "./assistant/service";
 import { ASSISTANT_CONFIG } from "./assistant/config";
 import { getAssistantStore, storageKey, type AssistantStore } from "./assistant/store";
@@ -12,13 +12,14 @@ interface HandlerDependencies {
   generate: typeof generateAssistantReply;
   send: typeof sendWhatsAppTextMessage;
   sendImage?: typeof sendWhatsAppImageMessage;
+  sendButtons?: typeof sendWhatsAppButtonsMessage;
   notifyStaff?: typeof notifyStaffAboutWhatsAppOrder;
   notifyStaffMessage?: typeof notifyStaffMessage;
 }
 type MessageStatus = "prepared" | "sending" | "sent";
 
 export async function handleIncomingWhatsAppMessage(message: IncomingWhatsAppMessage, dependencies?: HandlerDependencies): Promise<void> {
-  if (!["text", "location"].includes(message.type) || (!message.text && !message.location) || !/^\d{7,15}$/.test(message.from)) return;
+  if (!["text", "interactive", "location"].includes(message.type) || (!message.text && !message.location) || !/^\d{7,15}$/.test(message.from)) return;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
   if (!phoneNumberId) throw new Error("WhatsApp phone number is not configured");
   if (message.phoneNumberId !== phoneNumberId) return;
@@ -32,9 +33,9 @@ export async function handleIncomingWhatsAppMessage(message: IncomingWhatsAppMes
     `https://www.google.com/maps/search/?api=1&query=${message.location.latitude},${message.location.longitude}`,
   ].filter(Boolean).join("\n") : undefined;
   if (!message.id || message.id.length > 256 || !messageText) return;
-  const { store, generate, send, sendImage, notifyStaff, notifyStaffMessage: notifyMessage } = dependencies ?? {
+  const { store, generate, send, sendImage, sendButtons, notifyStaff, notifyStaffMessage: notifyMessage } = dependencies ?? {
     store: getAssistantStore(), generate: generateAssistantReply, send: sendWhatsAppTextMessage,
-    sendImage: sendWhatsAppImageMessage, notifyStaff: notifyStaffAboutWhatsAppOrder, notifyStaffMessage,
+    sendImage: sendWhatsAppImageMessage, sendButtons: sendWhatsAppButtonsMessage, notifyStaff: notifyStaffAboutWhatsAppOrder, notifyStaffMessage,
   };
   const conversationKey = storageKey("conversation", `${phoneNumberId}:${message.from}`);
   const messageKey = storageKey("message", `${phoneNumberId}:${message.id}`);
@@ -73,6 +74,10 @@ export async function handleIncomingWhatsAppMessage(message: IncomingWhatsAppMes
         } catch {
           console.error("[whatsapp] Product image send failed; text reply was preserved");
         }
+      }
+      for (const buttons of reply.buttons ?? []) {
+        try { if (sendButtons) await sendButtons({ to: message.from, body: buttons.body, buttons: buttons.buttons }); }
+        catch { console.error("[whatsapp] Interactive buttons failed; text reply was preserved"); }
       }
     } catch (error) {
       if (error instanceof WhatsAppDeliveryError && error.uncertain) {

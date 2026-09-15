@@ -4,7 +4,7 @@ import { catalogAlternatives, getProductsByIds, referencedProductIds, searchProd
 import { ASSISTANT_CONFIG } from "./config";
 import { detectLanguage, FALLBACKS, TOO_LONG, type Language } from "./language";
 import { buildConfirmedOrder, confirmedOrderText, createOrderReference, type ConfirmedWhatsAppOrder } from "./confirmed-orders";
-import { hasOrderIntent, isExplicitConfirmation, isHumanHandoffRequest, orderReply, resolveNearestPickupText, updateOrderDraft } from "./order";
+import { hasOrderIntent, isExplicitConfirmation, isHumanHandoffRequest, missingOrderField, orderReply, resolveNearestPickupText, updateOrderDraft } from "./order";
 import { answerSchema, getAIProvider, getOpenRouterModel, type AIProvider, type IntentResult } from "./provider";
 import { OpenRouterError, logOpenRouterError } from "./diagnostics";
 import type { Conversation } from "./types";
@@ -14,6 +14,7 @@ export interface PreparedReply {
   conversation: Conversation;
   parentVersion?: string;
   media?: { type: "image"; url: string; caption?: string }[];
+  buttons?: { body: string; buttons: { id: string; title: string }[] }[];
   confirmedOrder?: ConfirmedWhatsAppOrder;
   notifyStaff?: boolean;
   staffNotification?: { subject: string; text: string };
@@ -222,7 +223,10 @@ export async function generateAssistantReply(message: string, previous: Conversa
       : textWithoutSuggestions;
     const text = textWithSuggestions.length <= ASSISTANT_CONFIG.maxReplyLength ? textWithSuggestions : textWithoutSuggestions;
     if (!text || text.length > ASSISTANT_CONFIG.maxReplyLength || (text.match(/\p{Extended_Pictographic}/gu)?.length ?? 0) > 1) throw new Error("Invalid assistant reply");
-    return { text, media: collecting ? [] : productImageMedia(shown), conversation: {
+    const missing = missingOrderField(order);
+    const buttons = collecting && missing === "fulfillment" ? [{ body: "Choisissez le mode de réception", buttons: [{ id: "delivery", title: "Livraison" }, { id: "pickup", title: "Retrait" }] }] :
+      collecting && missing === null ? [{ body: "Confirmer cette commande ?", buttons: [{ id: "confirm", title: "Confirmer" }, { id: "cancel", title: "Annuler" }] }] : undefined;
+    return { text, buttons, media: collecting ? [] : productImageMedia(shown), conversation: {
       language: replyLanguage, order,
       lastProductIds: shown.length ? shown.map(item => item.id) : previous.lastProductIds,
       history: [...previous.history, { role: "user" as const, content: message },
