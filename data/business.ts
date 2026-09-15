@@ -8,6 +8,7 @@ export const BUSINESS_INFO = {
   contact: {
     phone: "+212 607 062 207",
     phone2: "+212 522 581 023",
+    whatsapp: "0666890902",
     email: "contact@lesjumeaux.ma",
     address: "Lot. Elfath 2 - N° 115 - Florida Sidi Maarouf, Casablanca, Maroc",
   },

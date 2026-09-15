@@ -122,11 +122,13 @@ function productImageMedia(products: CatalogProduct[]): PreparedReply["media"] {
 }
 
 function handoffReply(language: Language): string {
+  const whatsapp = BUSINESS_INFO.contact.whatsapp;
+  const whatsappLink = `https://wa.me/212${whatsapp.slice(1)}`;
   const replies: Record<Language, string> = {
-    fr: "D’accord, je transmets votre demande à l’équipe Les Jumeaux. Un humain prendra le relais dès que possible.",
-    darija: "Wakha, ghadi nkhelli l'équipe Les Jumeaux tchouf talab dyalk. Chi wahed men staff ghadi ykمل m3ak.",
-    ar: "حسناً، سأحوّل طلبك إلى فريق Les Jumeaux ليتابع معك أحد أفراد الفريق.",
-    en: "Okay, I’ll hand this over to the Les Jumeaux team. A staff member will take over as soon as possible.",
+    fr: `D’accord, je transmets votre demande à l’équipe Les Jumeaux. Contactez un humain au ${whatsapp} : ${whatsappLink}`,
+    darija: `Wakha, ghadi nkhelli l'équipe Les Jumeaux tchouf talab dyalk. T9der t3ayet l staff f WhatsApp: ${whatsapp} (${whatsappLink})`,
+    ar: `حسناً، سأحوّل طلبك إلى فريق Les Jumeaux. تواصل مع الفريق عبر واتساب: ${whatsapp} (${whatsappLink})`,
+    en: `Okay, I’ll hand this over to the Les Jumeaux team. Contact staff on WhatsApp: ${whatsapp} (${whatsappLink})`,
   };
   return replies[language];
 }

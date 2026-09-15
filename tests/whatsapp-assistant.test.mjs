@@ -157,6 +157,8 @@ test("delivery address, nearest-pickup caution, cancellation and human handoff a
   assert.match(nearest.text, /ne peux pas déterminer avec certitude/);
   const handoff = await generateAssistantReply("bghit nhder m3a chi wahed men staff", emptyConversation(), null);
   assert.equal(handoff.conversation.handoffActive, true);
+  assert.match(handoff.text, /0666890902/);
+  assert.match(handoff.text, /wa\.me\/212666890902/);
   const muted = await generateAssistantReply("salam?", handoff.conversation, { generate: async () => assert.fail("AI must stop during handoff") });
   assert.equal(muted.text, "");
   const reset = await generateAssistantReply("/bot on", handoff.conversation, null);
