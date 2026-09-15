@@ -1,13 +1,30 @@
 import "server-only";
+import { BUSINESS_INFO } from "@/data/business";
 import { catalogAlternatives, getProductsByIds, referencedProductIds, searchProducts, type CatalogProduct } from "./catalog";
 import { ASSISTANT_CONFIG } from "./config";
 import { detectLanguage, FALLBACKS, TOO_LONG, type Language } from "./language";
-import { hasOrderIntent, orderReply, updateOrderDraft } from "./order";
+import { buildConfirmedOrder, confirmedOrderText, createOrderReference, type ConfirmedWhatsAppOrder } from "./confirmed-orders";
+import { hasOrderIntent, isExplicitConfirmation, isHumanHandoffRequest, orderReply, resolveNearestPickupText, updateOrderDraft } from "./order";
 import { answerSchema, getAIProvider, getOpenRouterModel, type AIProvider, type IntentResult } from "./provider";
 import { OpenRouterError, logOpenRouterError } from "./diagnostics";
 import type { Conversation } from "./types";
 
-export interface PreparedReply { text: string; conversation: Conversation; parentVersion?: string }
+export interface PreparedReply {
+  text: string;
+  conversation: Conversation;
+  parentVersion?: string;
+  media?: { type: "image"; url: string; caption?: string }[];
+  confirmedOrder?: ConfirmedWhatsAppOrder;
+  notifyStaff?: boolean;
+  staffNotification?: { subject: string; text: string };
+}
+
+interface ReplyRuntime {
+  customerPhone?: string;
+  locationText?: string;
+  orderReferenceSeed?: string;
+  now?: Date;
+}
 
 export function heuristicIntent(message: string): IntentResult {
   const value = message.toLowerCase().trim();
@@ -23,6 +40,25 @@ export function heuristicIntent(message: string): IntentResult {
 
 function asksForProductLink(message: string): boolean {
   return /\b(lien|link|url|page|site)\b|رابط|لينك/.test(message.toLowerCase());
+}
+
+function asksForRecruitment(message: string): boolean {
+  return /\b(cv|recrutement|recruter|recrutez|emploi|travail|job|stage|offre|candidature|candidater|postuler|khadma|khdma|ykhdem|ykhdmo|nkhdem|n5dem|ydfa3|df3|daf3)\b|خدمة|عمل|سيرة|توظيف/.test(message.toLowerCase());
+}
+
+function recruitmentReply(language: Language): string {
+  const url = BUSINESS_INFO.ordering.recruitmentUrl;
+  const replies: Record<Language, string> = {
+    fr: `Pour déposer votre CV chez Les Jumeaux, remplissez le formulaire recrutement sur notre site :\n${url}\n\nVotre candidature sera envoyée directement à notre équipe recrutement.`,
+    darija: `Ila bghiti tdf3 CV dyalk bach tkhdem m3a Les Jumeaux, 3mmer formulaire recrutement f site:\n${url}\n\nCandidature dyalk ghadi twsel مباشرة l'équipe recrutement.`,
+    ar: `لإرسال السيرة الذاتية والعمل مع Les Jumeaux، يرجى ملء استمارة التوظيف على الموقع:\n${url}\n\nسيصل طلبك مباشرة إلى فريق التوظيف.`,
+    en: `To apply for a job at Les Jumeaux, please fill out the recruitment form on our website:\n${url}\n\nYour application will be sent directly to our recruitment team.`,
+  };
+  return replies[language];
+}
+
+function shouldAppendSuggestedQuestions(intent: IntentResult["intent"]): boolean {
+  return intent === "greeting" || intent === "menu_request";
 }
 
 export const SUGGESTED_QUESTIONS: Record<Language, string[]> = {
@@ -76,10 +112,72 @@ export function renderProducts(products: CatalogProduct[], language: Language, i
   }).join("\n");
 }
 
-export async function generateAssistantReply(message: string, previous: Conversation, provider: AIProvider | null = getAIProvider()): Promise<PreparedReply> {
+function productImageMedia(products: CatalogProduct[]): PreparedReply["media"] {
+  return products.slice(0, 1).flatMap(product => {
+    if (!product.imageUrl) return [];
+    const name = product.name.fr || product.name.en || product.name.ar;
+    const caption = [name, product.price === null ? null : `${product.price} MAD/${product.unit}`, product.url].filter(Boolean).join("\n");
+    return [{ type: "image" as const, url: product.imageUrl, caption }];
+  });
+}
+
+function handoffReply(language: Language): string {
+  const replies: Record<Language, string> = {
+    fr: "D’accord, je transmets votre demande à l’équipe Les Jumeaux. Un humain prendra le relais dès que possible.",
+    darija: "Wakha, ghadi nkhelli l'équipe Les Jumeaux tchouf talab dyalk. Chi wahed men staff ghadi ykمل m3ak.",
+    ar: "حسناً، سأحوّل طلبك إلى فريق Les Jumeaux ليتابع معك أحد أفراد الفريق.",
+    en: "Okay, I’ll hand this over to the Les Jumeaux team. A staff member will take over as soon as possible.",
+  };
+  return replies[language];
+}
+
+export async function generateAssistantReply(message: string, previous: Conversation, provider: AIProvider | null = getAIProvider(), runtime: ReplyRuntime = {}): Promise<PreparedReply> {
   const language = detectLanguage(message, previous.language);
   const fallback = (text: string): PreparedReply => ({ text, conversation: { ...previous, language } });
   if (message.length > ASSISTANT_CONFIG.maxInputLength) return fallback(TOO_LONG[language]);
+  if (previous.handoffActive) {
+    if (/^\/bot on$|^reprendre bot$|^resume bot$/i.test(message.trim())) {
+      return { text: "Bot mode réactivé.", conversation: { ...previous, language, handoffActive: false, handoffAcknowledged: false } };
+    }
+    return { text: "", conversation: previous };
+  }
+  if (asksForRecruitment(message)) {
+    const text = recruitmentReply(language);
+    return { text, conversation: {
+      ...previous,
+      language,
+      history: [...previous.history, { role: "user" as const, content: message },
+        { role: "assistant" as const, content: text }].slice(-ASSISTANT_CONFIG.maxHistoryMessages),
+    } };
+  }
+  if (isHumanHandoffRequest(message)) {
+    const text = handoffReply(language);
+    return { text, notifyStaff: true, staffNotification: {
+      subject: "Handoff WhatsApp demandé - Les Jumeaux",
+      text: `Un client WhatsApp demande un humain.\nRaison: customer_request\nDernier message: ${message.slice(0, 500)}`,
+    }, conversation: {
+      ...previous, language, handoffActive: true, handoffAcknowledged: true, handoffReason: "customer_request",
+      history: [...previous.history, { role: "user" as const, content: message },
+        { role: "assistant" as const, content: text }].slice(-ASSISTANT_CONFIG.maxHistoryMessages),
+    } };
+  }
+  if (previous.order.active && previous.order.stage === "REVIEW" && isExplicitConfirmation(message)) {
+    const product = getProductsByIds(previous.order.productId ? [previous.order.productId] : [])[0];
+    if (!product || !product.inStock) return fallback("Ce produit n’est plus disponible dans le catalogue public. L’équipe doit vous aider pour cette demande.");
+    const id = createOrderReference(runtime.orderReferenceSeed || `${previous.version ?? "local"}:${message}`, runtime.now);
+    const confirmedOrder = buildConfirmedOrder(previous.order, product, id, runtime.now);
+    const text = confirmedOrderText(confirmedOrder);
+    return { text, confirmedOrder, notifyStaff: true, conversation: {
+      ...previous, language, handoffActive: true, handoffAcknowledged: true,
+      order: { ...previous.order, active: false, stage: "CONFIRMED", confirmedOrderId: id },
+      history: [...previous.history, { role: "user" as const, content: message },
+        { role: "assistant" as const, content: text }].slice(-ASSISTANT_CONFIG.maxHistoryMessages),
+    } };
+  }
+  if (/qriba|proche|nearest|قريبة|اقرب|أقرب/.test(message.toLowerCase())) {
+    const text = resolveNearestPickupText();
+    return { text, conversation: { ...previous, language, history: [...previous.history, { role: "user" as const, content: message }, { role: "assistant" as const, content: text }].slice(-ASSISTANT_CONFIG.maxHistoryMessages) } };
+  }
   if (!provider) {
     logOpenRouterError(new OpenRouterError({ httpStatus: null, errorType: "MISSING_API_KEY",
       message: "OPENROUTER_API_KEY is missing or blank in the server environment.", model: getOpenRouterModel() }), getOpenRouterModel());
@@ -105,17 +203,19 @@ export async function generateAssistantReply(message: string, previous: Conversa
     // Explicit language cues take precedence; the model helps with short/ambiguous messages.
     const replyLanguage = detectLanguage(message, answer.language);
     const recommended = [...new Set(answer.productIds)].map(id => known.find(item => item.id === id)!);
-    const order = updateOrderDraft(previous.order, answer.order, message, known);
+    const order = updateOrderDraft(previous.order, answer.order, message, known, { customerPhone: runtime.customerPhone, now: runtime.now, locationText: runtime.locationText });
     const collecting = order.active && (answer.kind === "order" || answer.order.intent || hasOrderIntent(message) ||
       Object.entries(answer.order).some(([key, value]) => key !== "intent" && key !== "cancel" && value !== null));
     const base = collecting ? orderReply(order, replyLanguage, known.find(item => item.id === order.productId)) : answer.text;
     // Limit order suggestions to when product selection is still needed.
     const shown = collecting && order.productId ? [] : recommended;
     const textWithoutSuggestions = [base, renderProducts(shown, replyLanguage, asksForProductLink(message))].filter(Boolean).join("\n\n").trim();
-    const textWithSuggestions = [textWithoutSuggestions, renderSuggestedQuestions(replyLanguage)].filter(Boolean).join("\n\n").trim();
+    const textWithSuggestions = shouldAppendSuggestedQuestions(understanding.intent)
+      ? [textWithoutSuggestions, renderSuggestedQuestions(replyLanguage)].filter(Boolean).join("\n\n").trim()
+      : textWithoutSuggestions;
     const text = textWithSuggestions.length <= ASSISTANT_CONFIG.maxReplyLength ? textWithSuggestions : textWithoutSuggestions;
     if (!text || text.length > ASSISTANT_CONFIG.maxReplyLength || (text.match(/\p{Extended_Pictographic}/gu)?.length ?? 0) > 1) throw new Error("Invalid assistant reply");
-    return { text, conversation: {
+    return { text, media: collecting ? [] : productImageMedia(shown), conversation: {
       language: replyLanguage, order,
       lastProductIds: shown.length ? shown.map(item => item.id) : previous.lastProductIds,
       history: [...previous.history, { role: "user" as const, content: message },

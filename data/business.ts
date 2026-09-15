@@ -62,6 +62,7 @@ export const BUSINESS_INFO = {
     catalogUrl: "https://www.lesjumeaux.ma/products",
     checkoutUrl: "https://www.lesjumeaux.ma/checkout",
     customCakeUrl: "https://www.lesjumeaux.ma/demande-gateau-personnalise",
+    recruitmentUrl: "https://www.lesjumeaux.ma/recrutement",
     process: "Choisir les produits, ajouter au panier, se connecter avec un compte vérifié, renseigner la livraison, envoyer la commande. Confirmation finale par l’équipe sur WhatsApp.",
     whatsappDraftOnly: true,
   },

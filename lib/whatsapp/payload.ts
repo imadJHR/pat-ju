@@ -4,6 +4,7 @@ export interface IncomingWhatsAppMessage {
   timestamp?: string;
   type: string;
   text?: string;
+  location?: { latitude: number; longitude: number; name?: string; address?: string };
   profileName?: string;
   phoneNumberId?: string;
   businessAccountId?: string;
@@ -41,10 +42,12 @@ export function parseWhatsAppWebhook(payload: unknown): IncomingWhatsAppMessage[
         const type = string(message.type);
         if (!id || id.length > 256 || !from || !/^\d{7,15}$/.test(from) || !type || message.from_me === true || message.is_echo === true) continue;
         const contact = array(value.contacts).map(record).find(contact => contact.wa_id === from);
+        const location = parseLocation(message.location);
         messages.push({
           id, from, type,
           timestamp: string(message.timestamp),
           text: string(record(message.text).body),
+          ...(location ? { location } : {}),
           profileName: string(record(contact?.profile).name),
           phoneNumberId: string(metadata.phone_number_id),
           displayPhoneNumber: string(metadata.display_phone_number),
@@ -54,4 +57,17 @@ export function parseWhatsAppWebhook(payload: unknown): IncomingWhatsAppMessage[
     }
   }
   return messages;
+}
+
+function parseLocation(value: unknown): IncomingWhatsAppMessage["location"] {
+  const location = record(value);
+  const latitude = Number(location.latitude);
+  const longitude = Number(location.longitude);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return undefined;
+  return {
+    latitude,
+    longitude,
+    name: string(location.name),
+    address: string(location.address),
+  };
 }

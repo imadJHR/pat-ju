@@ -7,6 +7,9 @@ export interface Conversation {
   history: { role: "user" | "assistant"; content: string }[];
   lastProductIds: string[];
   order: OrderDraft;
+  handoffActive?: boolean;
+  handoffAcknowledged?: boolean;
+  handoffReason?: string;
 }
 
 export function emptyConversation(): Conversation {

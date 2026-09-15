@@ -1,6 +1,6 @@
 import "server-only";
 import type { Product } from "@/types/product";
-import { getPublicProductsByIds, normalizeUnit, publicProducts } from "@/lib/public-catalog";
+import { getPublicProductsByIds, normalizeUnit, publicProducts, SITE_URL } from "@/lib/public-catalog";
 import { normalize } from "./language";
 import { ASSISTANT_CONFIG } from "./config";
 
@@ -46,7 +46,15 @@ export type CatalogProduct = Pick<Product, "id" | "name" | "description" | "cate
   price: number | null;
   unit: "kg" | "piece";
   url?: string;
+  imageUrl?: string;
 };
+
+function publicImageUrl(src: string | undefined): string | undefined {
+  if (!src) return undefined;
+  if (src.startsWith("https://")) return src;
+  if (src.startsWith("/")) return `${SITE_URL}${src}`;
+  return undefined;
+}
 
 export function productContext(product: Product): CatalogProduct {
   return {
@@ -55,6 +63,7 @@ export function productContext(product: Product): CatalogProduct {
     price: Number.isFinite(product.price) && product.price >= 0 ? product.price : null,
     unit: normalizeUnit(product), quantityStep: product.quantityStep,
     url: "url" in product && typeof product.url === "string" ? product.url : undefined,
+    imageUrl: publicImageUrl(product.images?.[0]),
   };
 }
 

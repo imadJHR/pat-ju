@@ -4,7 +4,7 @@ import { createHmac } from "node:crypto";
 import { load } from "./load-ts.mjs";
 const route = load("app/api/whatsapp/webhook/route.ts");
 const { parseWhatsAppWebhook } = load("lib/whatsapp/payload.ts");
-const { sendWhatsAppTextMessage } = load("lib/whatsapp/send.ts");
+const { sendWhatsAppTextMessage, sendWhatsAppImageMessage } = load("lib/whatsapp/send.ts");
 const originalEnv = { ...process.env };
 const originalFetch = globalThis.fetch;
 after(() => { process.env = originalEnv; globalThis.fetch = originalFetch; });
@@ -51,6 +51,12 @@ test("GET returns raw challenge and rejects wrong, absent tokens and modes", asy
 test("parser extracts fields and tolerates malformed nested data/status events", () => {
   const [message] = parseWhatsAppWebhook(fixture());
   assert.deepEqual(message, { id: "wamid.test", from: "212600000000", timestamp: "1700000000", type: "text", text: "Salam", profileName: "Customer", phoneNumberId: "123456", displayPhoneNumber: "+212 666 890902", businessAccountId: "654321" });
+  const locationPayload = fixture("location");
+  const locationMessage = locationPayload.entry[0].changes[0].value.messages[0];
+  locationMessage.type = "location";
+  delete locationMessage.text;
+  locationMessage.location = { latitude: 33.538198, longitude: -7.6503913, name: "Florida", address: "Casablanca" };
+  assert.deepEqual(parseWhatsAppWebhook(locationPayload)[0].location, { latitude: 33.538198, longitude: -7.6503913, name: "Florida", address: "Casablanca" });
   for (const input of [null, [], {}, { object: "whatsapp_business_account", entry: [null, { changes: [null, { field: "messages", value: { statuses: [{}], messages: [null, {}] } }] }] }]) assert.deepEqual(parseWhatsAppWebhook(input), []);
 });
 
@@ -124,11 +130,12 @@ test("send helper validates configuration and sanitizes network/Meta failures", 
   process.env.WHATSAPP_ACCESS_TOKEN = "test-access-token";
   globalThis.fetch = async () => { throw new Error("private network details"); };
   await assert.rejects(sendWhatsAppTextMessage({ to: "212600000000", text: "hi" }), { message: "WhatsApp delivery failed" });
+  await assert.rejects(sendWhatsAppImageMessage({ to: "212600000000", imageUrl: "http://not-secure.test/a.jpg" }), /Invalid/);
 });
 
 test("signed incoming message runs OpenRouter retrieval and sends catalog reply once through existing send helper", async () => {
   process.env.OPENROUTER_API_KEY = "test-openrouter-key";
-  let aiCalls = 0, sends = 0;
+  let aiCalls = 0, sends = 0, imageSends = 0;
   globalThis.fetch = async (url, options) => {
     const body = JSON.parse(options.body);
     if (url === "https://openrouter.ai/api/v1/chat/completions") {
@@ -144,9 +151,15 @@ test("signed incoming message runs OpenRouter retrieval and sends catalog reply 
         order: { intent: false, cancel: false, productId: null, quantity: null, customerName: null, fulfillment: null, city: null, address: null },
       }) } }] });
     }
-    sends++;
     assert.equal(url, "https://graph.facebook.com/v25.0/123456/messages");
-    assert.match(body.text.body, /Royal chocolat — 180 DH\/kg/);
+    if (body.type === "image") {
+      imageSends++;
+      assert.match(body.image.link, /^https:\/\/www\.lesjumeaux\.ma\//);
+      assert.match(body.image.caption, /Royal chocolat/);
+    } else {
+      sends++;
+      assert.match(body.text.body, /Royal chocolat — 180 DH\/kg/);
+    }
     return Response.json({ messages: [{ id: "real-path-test" }] });
   };
   try {
@@ -154,6 +167,6 @@ test("signed incoming message runs OpenRouter retrieval and sends catalog reply 
     payload.entry[0].changes[0].value.messages[0].text.body = "Bghit gateaux chocolat";
     assert.equal((await post(payload)).status, 200);
     assert.equal((await post(payload)).status, 200);
-    assert.equal(aiCalls, 2); assert.equal(sends, 1);
+    assert.equal(aiCalls, 2); assert.equal(sends, 1); assert.equal(imageSends, 1);
   } finally { delete process.env.OPENROUTER_API_KEY; }
 });

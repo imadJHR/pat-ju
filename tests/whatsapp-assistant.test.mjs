@@ -12,6 +12,7 @@ const { generateAssistantReply, renderProducts, renderSuggestedQuestions, heuris
 const { ASSISTANT_CONFIG } = load("lib/whatsapp/assistant/config.ts");
 const { OpenRouterProvider, getAIProvider } = load("lib/whatsapp/assistant/provider.ts");
 const { OpenRouterError, logOpenRouterError, redactDiagnostic } = load("lib/whatsapp/assistant/diagnostics.ts");
+const { CONFIRMED_ORDER_TTL_SECONDS } = load("lib/whatsapp/assistant/confirmed-orders.ts");
 const { MemoryAssistantStore, RedisAssistantStore, storageKey, getAssistantStore } = load("lib/whatsapp/assistant/store.ts");
 const { handleIncomingWhatsAppMessage } = load("lib/whatsapp/handler.ts");
 const { WhatsAppDeliveryError } = load("lib/whatsapp/send.ts");
@@ -79,9 +80,7 @@ test("follow-up second item preserves displayed order and server renders real un
   const first = await generateAssistantReply("Bghit gateaux chocolat", emptyConversation(), provider(answer()));
   assert.deepEqual(first.conversation.lastProductIds, ["1", "2"]);
   assert.match(first.text, /180 DH\/kg/);
-  assert.match(first.text, /T9der tswelni 7ta 3la/);
-  assert.match(first.text, /lien dyal catalogue produits/);
-  assert.match(first.text, /boutique Florida/);
+  assert.doesNotMatch(first.text, /T9der tswelni 7ta 3la/);
   const second = await generateAssistantReply("ch7al taman tani wahed?", first.conversation, {
     generate: async context => {
       assert.deepEqual(context.conversation.lastProductIds, ["1", "2"]);
@@ -100,6 +99,68 @@ test("suggested questions are fixed by language and are not part of provider tex
   assert.match(renderSuggestedQuestions("darija"), /Contact w localisation dyal boutique Florida/);
   assert.match(renderSuggestedQuestions("ar"), /رابط كتالوج المنتجات/);
   assert.match(renderSuggestedQuestions("en"), /product catalog link/);
+});
+
+test("suggested questions only appear for welcome/menu replies and recruitment is answered with the website form", async () => {
+  const greeting = await generateAssistantReply("Salam", emptyConversation(), {
+    understand: async () => ({ intent: "greeting", searchQuery: "", category: null, flavor: null }),
+    generate: async () => answer({ productIds: [], text: "Wa 3likum salam" }),
+  });
+  assert.match(greeting.text, /T9der tswelni 7ta 3la/);
+  assert.match(greeting.text, /lien dyal catalogue produits/);
+
+  const recruitment = await generateAssistantReply("bghit ndf3 CV bach nkhdem m3akom", emptyConversation(), null);
+  assert.match(recruitment.text, /recrutement/);
+  assert.match(recruitment.text, new RegExp(BUSINESS_INFO.ordering.recruitmentUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.doesNotMatch(recruitment.text, /T9der tswelni 7ta 3la/);
+});
+
+test("trusted product images come from catalog media and AI cannot invent image URLs", async () => {
+  const result = await generateAssistantReply("Bghit gateaux chocolat", emptyConversation(), {
+    generate: async () => answer({ text: "Hada choix:", productIds: ["2"] }),
+  });
+  assert.match(result.text, /Royal chocolat/);
+  assert.equal(result.media?.length, 1);
+  assert.match(result.media[0].url, /^https:\/\/www\.lesjumeaux\.ma\//);
+  assert.doesNotMatch(JSON.stringify(result.media), /evil|invented|openrouter/i);
+});
+
+test("complete WhatsApp order requires review then explicit confirmation and snapshots server catalog price", async () => {
+  const runtime = { customerPhone: "212600000000", now: new Date("2026-09-15T12:00:00Z"), orderReferenceSeed: "message-confirm" };
+  let result = await generateAssistantReply("je veux commander Royal chocolat 1 kg", emptyConversation(), provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ intent: true, productId: "2", quantity: 1 }) })), runtime);
+  result = await generateAssistantReply("Amine", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ customerName: "Amine" }) })), runtime);
+  result = await generateAssistantReply("demain 18h", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch() })), runtime);
+  result = await generateAssistantReply("retrait 1", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ fulfillment: "pickup" }) })), runtime);
+  assert.equal(result.conversation.order.stage, "REVIEW");
+  assert.match(result.text, /Commande Les Jumeaux/);
+  assert.match(result.text, /180 MAD\/kg/);
+  const ambiguous = await generateAssistantReply("peut-être", result.conversation, provider(answer({ language: "fr", kind: "other", productIds: [], order: patch() })), runtime);
+  assert.equal(ambiguous.confirmedOrder, undefined);
+  const confirmed = await generateAssistantReply("oui", result.conversation, null, runtime);
+  assert.ok(confirmed.confirmedOrder);
+  assert.match(confirmed.confirmedOrder.id, /^LJ-20260915-[A-F0-9]{6}$/);
+  assert.equal(confirmed.confirmedOrder.item.productId, "2");
+  assert.equal(confirmed.confirmedOrder.item.unitPrice, 180);
+  assert.equal(confirmed.confirmedOrder.fulfillment.method, "pickup");
+  assert.equal(confirmed.conversation.handoffActive, true);
+  assert.equal(confirmed.conversation.order.stage, "CONFIRMED");
+});
+
+test("delivery address, nearest-pickup caution, cancellation and human handoff are server-controlled", async () => {
+  const known = getProductsByIds(["2"]);
+  let draft = updateOrderDraft({ active: true, productId: "2", quantity: 1, customerName: "Amine", phone: "212600000000", requestedDate: "2026-09-16", requestedTime: "18:00" }, patch({ fulfillment: "delivery", city: "Casablanca" }), "livraison Casablanca", known);
+  draft = updateOrderDraft(draft, patch({ address: "Maarif rue test" }), "Maarif rue test", known);
+  assert.equal(missingOrderField(draft), null);
+  assert.equal(draft.stage, "REVIEW");
+  assert.deepEqual(updateOrderDraft(draft, patch({ cancel: true }), "annuler", known), { active: false, stage: "CANCELLED" });
+  const nearest = await generateAssistantReply("achmen boutique qriba lia?", emptyConversation(), null);
+  assert.match(nearest.text, /ne peux pas déterminer avec certitude/);
+  const handoff = await generateAssistantReply("bghit nhder m3a chi wahed men staff", emptyConversation(), null);
+  assert.equal(handoff.conversation.handoffActive, true);
+  const muted = await generateAssistantReply("salam?", handoff.conversation, { generate: async () => assert.fail("AI must stop during handoff") });
+  assert.equal(muted.text, "");
+  const reset = await generateAssistantReply("/bot on", handoff.conversation, null);
+  assert.equal(reset.conversation.handoffActive, false);
 });
 
 test("invalid product IDs and malformed provider answers produce localized safe fallback without state mutation", async () => {
@@ -130,15 +191,21 @@ test("order drafts collect required fields, validate units/stock, reject guessed
   assert.equal(missingOrderField(draft), "name");
   draft = updateOrderDraft(draft, patch({ customerName: "invented" }), "Salam", known);
   assert.equal(draft.customerName, undefined);
-  draft = updateOrderDraft(draft, patch({ customerName: "Amine", fulfillment: "delivery" }), "Amine, livraison", known);
+  draft = updateOrderDraft(draft, patch({ customerName: "Amine", fulfillment: "delivery" }), "Amine, livraison", known, { customerPhone: "212600000000" });
+  assert.equal(missingOrderField(draft), "date");
+  draft = updateOrderDraft(draft, patch(), "demain", known, { now: new Date("2026-09-15T12:00:00Z") });
+  assert.equal(draft.requestedDate, "2026-09-16");
+  assert.equal(missingOrderField(draft), "time");
+  draft = updateOrderDraft(draft, patch(), "18h30", known);
+  assert.equal(draft.requestedTime, "18:30");
   assert.equal(missingOrderField(draft), "city");
   draft = updateOrderDraft(draft, patch({ city: "Casablanca" }), "Casablanca", known);
   assert.equal(missingOrderField(draft), "address");
   draft = updateOrderDraft(draft, patch({ address: "12 rue des Fleurs" }), "12 rue des Fleurs", known);
   assert.equal(missingOrderField(draft), null);
-  assert.match(orderReply(draft, "fr", known[1]), /aucune commande n’a été passée/);
-  assert.equal(updateOrderDraft(draft, patch({ quantity: 0.3 }), "0.3", known).quantity, undefined);
-  assert.deepEqual(updateOrderDraft(draft, patch({ cancel: true }), "annuler", known), { active: false });
+  assert.match(orderReply(draft, "fr", known[1]), /Répondez par “oui”/);
+  assert.equal(updateOrderDraft(draft, patch({ quantity: 0.3 }), "0.3", known).quantity, 0.5);
+  assert.deepEqual(updateOrderDraft(draft, patch({ cancel: true }), "annuler", known), { active: false, stage: "CANCELLED" });
   assert.equal(updateOrderDraft({ active: true }, patch({ productId: "1" }), "le premier", [{ ...known[0], inStock: false }]).productId, undefined);
   assert.ok(hasOrderIntent("je veux commander"));
   assert.ok(hasOrderIntent("بغيت نطلب"));
@@ -148,10 +215,11 @@ test("order drafts collect required fields, validate units/stock, reject guessed
 
 test("order module handles pickup without address and asks for integer piece quantities", () => {
   const known = [{ ...getProductsByIds(["1"])[0], unit: "piece", quantityStep: 1 }];
-  const draft = updateOrderDraft({ active: true, productId: "1", quantity: 1, customerName: "Amine", city: "Rabat", address: "old" }, patch({ fulfillment: "pickup" }), "pickup", known);
+  const draft = updateOrderDraft({ active: true, productId: "1", quantity: 1, customerName: "Amine", phone: "212600000000", requestedDate: "2026-09-16", requestedTime: "18:00", city: "Rabat", address: "old" }, patch({ fulfillment: "pickup" }), "pickup 1", known);
   assert.equal(missingOrderField(draft), null);
   assert.equal(draft.address, undefined);
-  assert.equal(updateOrderDraft(draft, patch({ quantity: 0.5 }), "0.5", known).quantity, undefined);
+  assert.equal(draft.pickupLocationId, "01");
+  assert.equal(updateOrderDraft(draft, patch({ quantity: 0.5 }), "0.5", known).quantity, 1);
 });
 
 test("successful OpenRouter response uses the compatible API, bearer key, structured schema and trusted context", async () => {
@@ -423,7 +491,7 @@ test("conversation memory, follow-up context and order draft survive a storage r
     language: "darija",
     history: [{ role: "user", content: "Bghit gateaux chocolat" }, { role: "assistant", content: "Hadi chi options" }],
     lastProductIds: ["1", "2"],
-    order: { active: true, productId: "2", quantity: 1, customerName: "Amine", fulfillment: "delivery", city: "Casablanca", address: "12 rue des Fleurs" },
+    order: { active: true, productId: "2", quantity: 1, customerName: "Amine", phone: "212600000000", requestedDate: "2026-09-16", requestedTime: "18:00", fulfillment: "delivery", city: "Casablanca", address: "12 rue des Fleurs" },
   };
   await store.set(key, conversation, ASSISTANT_CONFIG.conversationTtlSeconds);
   const loaded = await store.get(key);
@@ -479,6 +547,36 @@ test("uncertain send and stored send intent suppress automatic duplicate deliver
   assert.equal(sends, 1);
 });
 
+test("confirmed WhatsApp orders are persisted once and staff notification runs after confirmation", async () => {
+  const store = new MemoryAssistantStore();
+  let sends = 0, notifications = 0;
+  const confirmedOrder = {
+    id: "LJ-20260915-ABC123",
+    createdAt: "2026-09-15T12:00:00.000Z",
+    source: "whatsapp",
+    status: "recorded",
+    customer: { name: "Amine", phone: "212600000000" },
+    item: { productId: "2", name: "Royal chocolat", quantity: 1, unit: "kg", unitPrice: 180, productUrl: "https://www.lesjumeaux.ma/products/royal-chocolat" },
+    requestedDate: "2026-09-16",
+    requestedTime: "18:00",
+    fulfillment: { method: "pickup", locationId: "01", locationName: "Pâtisserie Les Jumeaux — Florida", area: "Florida · Casablanca", mapUrl: BUSINESS_INFO.locations[0].mapUrl },
+    pricing: { itemTotal: 180, deliveryFee: null, currency: "MAD" },
+  };
+  const deps = {
+    store,
+    generate: async (message, state) => ({ text: `Commande enregistrée.\nRéférence: ${confirmedOrder.id}`, conversation: { ...state, order: { active: false, stage: "CONFIRMED", confirmedOrderId: confirmedOrder.id } }, confirmedOrder, notifyStaff: true }),
+    send: async () => { sends++; return "ok"; },
+    notifyStaff: async order => { notifications++; assert.equal(order.id, confirmedOrder.id); },
+  };
+  await handleIncomingWhatsAppMessage(incoming("confirm-once"), deps);
+  await handleIncomingWhatsAppMessage(incoming("confirm-once"), deps);
+  assert.equal(sends, 1);
+  assert.equal(notifications, 1);
+  assert.deepEqual(await store.get(storageKey("confirmed-order", confirmedOrder.id)), confirmedOrder);
+  assert.ok(CONFIRMED_ORDER_TTL_SECONDS > ASSISTANT_CONFIG.conversationTtlSeconds);
+});
+
+
 test("Redis REST uses shared atomic lock and TTL; failed shared config never falls back to memory", async () => {
   const values = new Map();
   globalThis.fetch = async (url, options) => {
@@ -511,17 +609,20 @@ test("Redis REST uses shared atomic lock and TTL; failed shared config never fal
 });
 
 test("draft collection continues over turns and a business question does not get replaced by an order prompt", async () => {
-  let result = await generateAssistantReply("je veux commander", emptyConversation(), provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ intent: true }) })));
+  const runtime = { customerPhone: "212600000000", now: new Date("2026-09-15T12:00:00Z") };
+  let result = await generateAssistantReply("je veux commander", emptyConversation(), provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ intent: true }) })), runtime);
   assert.match(result.text, /Quel produit/);
-  result = await generateAssistantReply("Royal chocolat, 1 kg", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ productId: "2", quantity: 1 }) })));
+  result = await generateAssistantReply("Royal chocolat, 1 kg", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ productId: "2", quantity: 1 }) })), runtime);
   assert.match(result.text, /quel nom/);
-  result = await generateAssistantReply("Amine", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ customerName: "Amine" }) })));
-  assert.match(result.text, /livraison ou un retrait/);
-  result = await generateAssistantReply("combien coûte la livraison?", result.conversation, provider(answer({ language: "fr", kind: "business", productIds: [], text: "La livraison coûte 30 DH, gratuite dès 500 DH. La zone est à confirmer." })));
+  result = await generateAssistantReply("Amine", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ customerName: "Amine" }) })), runtime);
+  assert.match(result.text, /date/);
+  result = await generateAssistantReply("demain 18h", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch() })), runtime);
+  assert.match(result.text, /livraison ou le retrait/);
+  result = await generateAssistantReply("combien coûte la livraison?", result.conversation, provider(answer({ language: "fr", kind: "business", productIds: [], text: "La livraison coûte 30 DH, gratuite dès 500 DH. La zone est à confirmer." })), runtime);
   assert.match(result.text, /30 DH/);
   assert.equal(result.conversation.order.customerName, "Amine");
-  result = await generateAssistantReply("livraison, Casablanca, 12 rue des Fleurs", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ fulfillment: "delivery", city: "Casablanca", address: "12 rue des Fleurs" }) })));
-  assert.match(result.text, /aucune commande n’a été passée/);
+  result = await generateAssistantReply("livraison, Casablanca, 12 rue des Fleurs", result.conversation, provider(answer({ language: "fr", kind: "order", productIds: [], order: patch({ fulfillment: "delivery", city: "Casablanca", address: "12 rue des Fleurs" }) })), runtime);
+  assert.match(result.text, /Répondez par “oui”/);
   assert.ok(result.conversation.history.length <= 8);
 });
 
