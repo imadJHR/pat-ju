@@ -2,9 +2,10 @@ import "server-only";
 
 export const ASSISTANT_CONFIG = {
   defaultModel: "google/gemma-4-26b-a4b-it",
-  // Keep the provider request under the route's 60s budget.
-  timeoutMs: 30000,
-  maxOutputTokens: 8192,
+  // WhatsApp needs a quick answer; fail over to the safe reply instead of
+  // holding the webhook open while a free-router provider is slow.
+  timeoutMs: 12000,
+  maxOutputTokens: 2048,
   maxInputLength: 1500,
   maxReplyLength: 2000,
   maxProducts: 3,

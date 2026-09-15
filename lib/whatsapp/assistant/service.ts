@@ -158,7 +158,9 @@ export async function generateAssistantReply(message: string, previous: Conversa
       subject: "Handoff WhatsApp demandé - Les Jumeaux",
       text: `Un client WhatsApp demande un humain.\nRaison: customer_request\nDernier message: ${message.slice(0, 500)}`,
     }, conversation: {
-      ...previous, language, handoffActive: true, handoffAcknowledged: true, handoffReason: "customer_request",
+      // Providing the staff contact is informational; keep the bot available
+      // so the customer can continue asking questions in the same chat.
+      ...previous, language, handoffActive: false, handoffAcknowledged: true, handoffReason: "customer_request",
       history: [...previous.history, { role: "user" as const, content: message },
         { role: "assistant" as const, content: text }].slice(-ASSISTANT_CONFIG.maxHistoryMessages),
     } };

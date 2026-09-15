@@ -156,13 +156,11 @@ test("delivery address, nearest-pickup caution, cancellation and human handoff a
   const nearest = await generateAssistantReply("achmen boutique qriba lia?", emptyConversation(), null);
   assert.match(nearest.text, /ne peux pas déterminer avec certitude/);
   const handoff = await generateAssistantReply("bghit nhder m3a chi wahed men staff", emptyConversation(), null);
-  assert.equal(handoff.conversation.handoffActive, true);
+  assert.equal(handoff.conversation.handoffActive, false);
   assert.match(handoff.text, /0666890902/);
   assert.match(handoff.text, /wa\.me\/212666890902/);
-  const muted = await generateAssistantReply("salam?", handoff.conversation, { generate: async () => assert.fail("AI must stop during handoff") });
-  assert.equal(muted.text, "");
-  const reset = await generateAssistantReply("/bot on", handoff.conversation, null);
-  assert.equal(reset.conversation.handoffActive, false);
+  const continues = await generateAssistantReply("salam?", handoff.conversation, provider(answer({ kind: "other", text: "Marhba", productIds: [] })));
+  assert.equal(continues.text, "Marhba");
 });
 
 test("invalid product IDs and malformed provider answers produce localized safe fallback without state mutation", async () => {
