@@ -5,7 +5,6 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: { absolute: "Pâtisserie à Casablanca | Les Jumeaux" },
   description: "Découvrez Pâtisserie Les Jumeaux à Casablanca : pâtisseries, gâteaux, viennoiseries et boulangerie. Consultez le catalogue ou faites une demande de gâteau personnalisé.",
-  alternates: { canonical: siteUrl("/") },
   openGraph: {
     title: "Pâtisserie à Casablanca | Les Jumeaux",
     description: "Pâtisseries, gâteaux, viennoiseries et boulangerie à découvrir chez Les Jumeaux à Casablanca.",
@@ -17,5 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <HomePageClient />;
+  return (
+    <>
+      <link rel="canonical" href={siteUrl("/")} />
+      <HomePageClient />
+    </>
+  );
 }
