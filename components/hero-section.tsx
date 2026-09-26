@@ -9,12 +9,12 @@ import heroSlice from "@/public/pat (45).jpg";
 export function HeroSection() {
   return (
     <section id="home" aria-label="Pâtisserie Les Jumeaux" className="relative isolate overflow-hidden border-b border-[#b9812f]/35 bg-[#fffaf2]">
-      <div className="mx-auto grid min-h-[min(760px,calc(100svh-72px))] w-full max-w-[1600px] grid-cols-1 items-center gap-8 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1.02fr_.98fr] lg:gap-10 lg:px-12 lg:py-12 xl:px-16">
+      <div className="mx-auto grid min-h-[min(760px,calc(100svh-72px))] w-full max-w-[1600px] grid-cols-1 items-center gap-8 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1.3fr_.7fr] lg:gap-10 lg:px-12 lg:py-12 xl:grid-cols-[1.2fr_.8fr] xl:px-16">
         <div className="relative z-10 flex flex-col items-start lg:py-12">
           <p className="flex items-center gap-3 font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#82551f] sm:text-xs">
             <span className="h-px w-8 bg-[#b47720]" /> Casablanca · Pâtisserie & boulangerie
           </p>
-          <h1 className="mt-7 max-w-[780px] font-poppins text-[clamp(3.1rem,8.8vw,8.5rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.065em] text-[#34231a]">
+          <h1 className="lj-display-heading mt-7 max-w-[900px] font-poppins text-[clamp(3.1rem,8.8vw,8.5rem)] font-extrabold uppercase text-[#34231a]">
             Pâtisserie{" "}
             <span className="relative z-10 block text-[#b47720]">Les Jumeaux</span>{" "}
             <span className="block">à Casablanca</span>

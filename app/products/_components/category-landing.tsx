@@ -50,7 +50,7 @@ export function CategoryLanding({ category, requestedPage }: CategoryLandingProp
       <header className="border-b border-[#b9812f]/35 px-5 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16 xl:px-16">
         <div className="mx-auto w-full max-w-[1440px]">
           <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-[#95672c]">Catalogue Les Jumeaux · {products.length} produits</p>
-          <h1 className="mt-4 max-w-4xl font-poppins text-4xl font-extrabold uppercase leading-tight text-[#34231a] sm:text-6xl">{category.h1}</h1>
+            <h1 className="lj-display-heading mt-4 max-w-4xl font-poppins text-4xl font-extrabold uppercase text-[#34231a] sm:text-6xl">{category.h1}</h1>
           <p className="mt-6 max-w-4xl font-poppins text-sm leading-7 text-[#6f5546] sm:text-base">{category.intro}</p>
           <nav aria-label="Catégories de produits" className="mt-7 flex flex-wrap gap-x-5 gap-y-3 border-t border-[#b9812f]/25 pt-5 font-poppins text-xs font-semibold text-[#5c3d1d]">
             <Link href="/products" className="underline underline-offset-4 hover:text-[#b47720]">Tout le catalogue</Link>

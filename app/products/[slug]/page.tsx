@@ -126,7 +126,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <div className="flex flex-col p-6 sm:p-10 lg:p-12 xl:p-16">
             <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.18em] text-[#95672c]">{product.categoryLabel}</p>
-            <h1 className="mt-4 font-poppins text-[clamp(2.8rem,7vw,6.8rem)] font-extrabold uppercase leading-[0.84] tracking-[-0.065em] text-[#34231a]">{name}</h1>
+            <h1 className="lj-product-heading mt-4 font-poppins text-[clamp(2.8rem,7vw,6.8rem)] font-extrabold uppercase text-[#34231a]">{name}</h1>
             {description ? <p className="mt-6 max-w-2xl font-poppins text-sm leading-7 text-[#6f5546] sm:text-base">{description}</p> : null}
 
             <div className="mt-8 grid border-y border-[#b9812f]/30 sm:grid-cols-3">

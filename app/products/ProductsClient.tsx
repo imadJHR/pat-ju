@@ -219,7 +219,7 @@ export default function ProductsClient({ initialPage, initialCategory, initialQu
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="mb-4 font-poppins text-[clamp(3.4rem,8vw,8rem)] font-extrabold uppercase leading-[0.84] tracking-[-0.065em] text-[#34231a]"
+              className="lj-display-heading mb-4 font-poppins text-[clamp(3.4rem,8vw,8rem)] font-extrabold uppercase text-[#34231a]"
             >
               {t.title}
             </motion.h1>

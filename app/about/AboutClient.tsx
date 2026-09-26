@@ -244,7 +244,7 @@ export default function AboutClient() {
             className="flex min-w-0 flex-col justify-center p-6 sm:p-10 lg:p-12 xl:p-16"
           >
             <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.22em] text-[#95672c] sm:text-xs">{t.eyebrow}</p>
-            <h1 className="mt-5 break-words font-poppins text-[clamp(2.5rem,7vw,6.8rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.065em] text-[#34231a]">
+            <h1 className="lj-display-heading mt-5 break-words font-poppins text-[clamp(2.5rem,7vw,6.8rem)] font-extrabold uppercase text-[#34231a]">
               {t.title}
             </h1>
             <p className="mt-5 max-w-2xl font-poppins text-lg font-bold leading-snug text-[#b47720] sm:text-2xl">{t.subtitle}</p>
@@ -271,7 +271,7 @@ export default function AboutClient() {
           <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)] lg:gap-16">
             <div>
               <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.2em] text-[#95672c]">{t.heritage.eyebrow}</p>
-              <h2 className="mt-3 max-w-5xl font-poppins text-[clamp(2.3rem,5.6vw,5.8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.06em] text-[#34231a]">{t.heritage.title}</h2>
+              <h2 className="lj-display-heading mt-3 max-w-5xl font-poppins text-[clamp(2.3rem,5.6vw,5.8rem)] font-extrabold uppercase text-[#34231a]">{t.heritage.title}</h2>
             </div>
             <p className="font-poppins text-sm leading-7 text-[#6f5546] sm:text-base">{t.heritage.introduction}</p>
           </div>
@@ -298,7 +298,7 @@ export default function AboutClient() {
         <div className="mx-auto grid w-full max-w-[1600px] overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] lg:grid-cols-2">
           <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12 xl:p-16">
             <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.2em] text-[#95672c]">{t.craftsmanship.eyebrow}</p>
-            <h2 className="mt-4 font-poppins text-[clamp(2.3rem,5vw,5.2rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.055em] text-[#34231a]">{t.craftsmanship.title}</h2>
+            <h2 className="lj-display-heading mt-4 font-poppins text-[clamp(2.3rem,5vw,5.2rem)] font-extrabold uppercase text-[#34231a]">{t.craftsmanship.title}</h2>
             <p className="mt-6 max-w-xl font-poppins text-sm leading-7 text-[#6f5546] sm:text-base sm:leading-8">{t.craftsmanship.content}</p>
             <div className="mt-8 border-l-2 border-[#b47720] bg-[#ead4af]/25 px-4 py-3 rtl:border-l-0 rtl:border-r-2">
               <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-[#704717]">{t.craftsmanship.note}</p>
@@ -317,7 +317,7 @@ export default function AboutClient() {
           </div>
           <div className="flex flex-col justify-center border-t border-[#d7a34b]/35 p-6 sm:p-10 lg:border-l lg:border-t-0 lg:p-12 xl:p-16 rtl:lg:border-l-0 rtl:lg:border-r">
             <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d7a34b]">{t.ingredients.eyebrow}</p>
-            <h2 className="mt-4 font-poppins text-[clamp(2.3rem,5vw,5.2rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.055em]">{t.ingredients.title}</h2>
+            <h2 className="lj-display-heading mt-4 font-poppins text-[clamp(2.3rem,5vw,5.2rem)] font-extrabold uppercase">{t.ingredients.title}</h2>
             <p className="mt-6 max-w-2xl font-poppins text-sm leading-7 text-white/70 sm:text-base sm:leading-8">{t.ingredients.content}</p>
             <p className="mt-8 border-t border-white/15 pt-5 font-poppins text-[10px] font-semibold uppercase tracking-[0.12em] text-[#e5c98f]">{t.ingredients.note}</p>
           </div>
@@ -327,7 +327,7 @@ export default function AboutClient() {
       <section className="border-b border-[#b9812f]/30 px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24 xl:px-16">
         <div className="mx-auto w-full max-w-[1600px]">
           <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.2em] text-[#95672c]">{t.values.eyebrow}</p>
-          <h2 className="mt-3 max-w-4xl font-poppins text-[clamp(2.3rem,5.6vw,5.8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.06em] text-[#34231a]">{t.values.title}</h2>
+          <h2 className="lj-display-heading mt-3 max-w-4xl font-poppins text-[clamp(2.3rem,5.6vw,5.8rem)] font-extrabold uppercase text-[#34231a]">{t.values.title}</h2>
           <div className="mt-10 grid gap-3 md:grid-cols-3">
             <ValueCard icon={Gem} index="01" title={t.values.quality} description={t.values.qualityDesc} />
             <ValueCard icon={ScrollText} index="02" title={t.values.tradition} description={t.values.traditionDesc} />
@@ -340,7 +340,7 @@ export default function AboutClient() {
         <div className="mx-auto flex w-full max-w-[1600px] flex-col justify-between gap-8 border border-[#34231a] bg-[#34231a] p-6 text-white sm:p-10 lg:flex-row lg:items-end lg:p-14">
           <div className="max-w-4xl">
             <p className="flex items-center gap-2 font-poppins text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d7a34b]"><MapPin className="h-4 w-4" />{t.cta.eyebrow}</p>
-            <h2 className="mt-4 font-poppins text-[clamp(2.2rem,5vw,5.2rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.055em]">{t.cta.title}</h2>
+            <h2 className="lj-display-heading mt-4 font-poppins text-[clamp(2.2rem,5vw,5.2rem)] font-extrabold uppercase">{t.cta.title}</h2>
             <p className="mt-5 max-w-2xl font-poppins text-sm leading-7 text-white/70 sm:text-base">{t.cta.content}</p>
           </div>
           <Link href="/products" className="group inline-flex min-h-13 w-fit shrink-0 items-center gap-5 bg-[#d7a34b] px-6 py-3 font-poppins text-[11px] font-bold uppercase tracking-[0.1em] text-[#34231a] transition-colors hover:bg-[#efd49b] sm:px-8">

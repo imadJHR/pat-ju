@@ -95,7 +95,7 @@ export default function BlogPage() {
               Découvertes gourmandes
             </div>
             <div className="py-14 sm:py-20">
-              <h1 className="max-w-5xl font-poppins text-[clamp(3.5rem,9vw,8.5rem)] font-extrabold uppercase leading-[0.78] tracking-[-0.075em] text-[#34231a]">
+              <h1 className="lj-display-heading max-w-5xl font-poppins text-[clamp(3.5rem,9vw,8.5rem)] font-extrabold uppercase text-[#34231a]">
                 Conseils et<span className="block text-[#b9812f]">traditions pâtissières</span>
               </h1>
             </div>
@@ -137,7 +137,7 @@ export default function BlogPage() {
                   <span className="border border-[#b9812f]/45 px-3 py-1.5 font-poppins text-[9px] font-bold uppercase tracking-[0.16em] text-[#704717]">{getCategoryLabel(featuredPost.category)}</span>
                   <span className="font-poppins text-[10px] font-semibold uppercase tracking-[0.12em] text-[#806b5e]">Article vedette</span>
                 </div>
-                <h3 className="mt-9 font-poppins text-[clamp(2rem,4vw,4.7rem)] font-extrabold leading-[0.95] tracking-[-0.055em] text-[#34231a]">{featuredPost.title.fr}</h3>
+                <h3 className="lj-editorial-heading mt-9 font-poppins text-[clamp(2rem,4vw,4.7rem)] font-extrabold text-[#34231a]">{featuredPost.title.fr}</h3>
                 <p className="mt-6 font-poppins text-sm leading-[1.8] text-[#735c4d] sm:text-base">{featuredPost.excerpt.fr}</p>
                 <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 font-poppins text-[10px] font-semibold uppercase tracking-[0.08em] text-[#806b5e]">
                   <span className="flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-[#b47720]" />{featuredPost.dateModified ? `Mis à jour le ${formatBlogDate(featuredPost.dateModified)}` : formatBlogDate(featuredPost.date)}</span>

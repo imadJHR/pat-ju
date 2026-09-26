@@ -105,7 +105,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
                 <span className="font-poppins text-[9px] font-semibold uppercase tracking-[0.14em] text-[#806b5e]">Journal Les Jumeaux</span>
               </div>
 
-              <h1 className="mt-9 break-words font-poppins text-[clamp(2.5rem,5.7vw,6.4rem)] font-extrabold leading-[0.9] tracking-[-0.065em] text-[#34231a]">{postTitle}</h1>
+        <h1 className="lj-editorial-heading mt-9 break-words font-poppins text-[clamp(2.5rem,5.7vw,6.4rem)] font-extrabold text-[#34231a]">{postTitle}</h1>
 
               {postExcerpt && (
                 <p className="mt-7 border-l-2 border-[#b9812f] pl-5 font-playfair text-lg italic leading-relaxed text-[#735c4d] sm:text-xl">{postExcerpt}</p>

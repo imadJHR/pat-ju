@@ -64,7 +64,7 @@ export default function MaintenancePage() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.12, duration: 0.75, ease: "easeOut" }}
-              className="max-w-[820px] font-poppins text-[clamp(3.3rem,10vw,8.8rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.075em] text-[#34231a]"
+              className="lj-display-heading max-w-[820px] font-poppins text-[clamp(3.3rem,10vw,8.8rem)] font-extrabold uppercase text-[#34231a]"
             >
               Douceurs
               <span className="block text-[#bc812c]">en préparation</span>

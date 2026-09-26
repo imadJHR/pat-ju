@@ -61,6 +61,27 @@
   --moroccan-coffee: oklch(0.29 0.02 49.11); /* #4A2C2A */ --background: #fbf7ef; --foreground: #2e1d17;
 }
 
+.lj-display-heading {
+  font-family: var(--lj-display);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lj-product-heading {
+  font-family: var(--lj-display);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.lj-editorial-heading {
+  font-family: var(--lj-display);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
 .dark {
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);

@@ -46,7 +46,7 @@ export function ProductShowcase({ onAddToCart, onQuickView }: ProductShowcasePro
     <section id="products" className="border-b border-[#b9812f]/35 bg-[#fffaf2] py-20 sm:py-24 lg:py-28">
       <div className="mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12 xl:px-16">
         <div className="max-w-4xl">
-          <h2 className="font-poppins text-[clamp(2.8rem,7vw,6.8rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.065em] text-[#34231a]">
+          <h2 className="lj-display-heading font-poppins text-[clamp(2.8rem,7vw,6.8rem)] font-extrabold uppercase text-[#34231a]">
             Nos créations
           </h2>
           <p className="mt-6 max-w-2xl font-poppins text-sm leading-6 text-[#6f5546] sm:text-base">
@@ -96,7 +96,7 @@ export function ProductShowcase({ onAddToCart, onQuickView }: ProductShowcasePro
                     <div className="absolute inset-0 bg-gradient-to-r from-[#2a1a12]/95 via-[#34231a]/70 to-transparent" />
                     <div className="relative z-10 flex h-full min-h-[460px] max-w-2xl flex-col items-start justify-center p-7 text-white sm:p-12 lg:min-h-[540px] lg:p-16">
                       <CakeSlice className="mb-7 h-8 w-8 text-[#e4bd72]" />
-                      <h3 className="font-poppins text-[clamp(2.5rem,6vw,6rem)] font-extrabold uppercase leading-[0.85] tracking-[-0.06em]">
+                      <h3 className="lj-display-heading font-poppins text-[clamp(2.5rem,6vw,6rem)] font-extrabold uppercase">
                         Un gâteau rien qu&apos;à vous
                       </h3>
                       <p className="mt-6 max-w-lg font-poppins text-sm leading-6 text-white/80 sm:text-base">

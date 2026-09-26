@@ -26,7 +26,7 @@ export function TestimonialsSection() {
       <div className="mx-auto w-full max-w-[1500px]">
         <div className="grid gap-10 lg:grid-cols-[.75fr_1.25fr] lg:gap-20">
           <div>
-            <h2 className="font-poppins text-[clamp(2.8rem,6vw,6rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.06em]">
+            <h2 className="lj-display-heading font-poppins text-[clamp(2.8rem,6vw,6rem)] font-extrabold uppercase">
               L&apos;esprit
               <span className="block text-[#d7a34b]">Les Jumeaux</span>
             </h2>

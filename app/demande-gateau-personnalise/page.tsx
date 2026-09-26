@@ -68,7 +68,7 @@ export default function CustomCakeRequestPage() {
               <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.22em] text-[#95672c] sm:text-xs">
                 Création sur mesure · Casablanca
               </p>
-              <h1 className="mt-5 max-w-4xl break-words font-poppins text-[clamp(2.2rem,7vw,6.6rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.06em] text-[#34231a]">
+              <h1 className="lj-display-heading mt-5 max-w-4xl font-poppins text-[clamp(2.2rem,6vw,5.7rem)] font-extrabold uppercase text-[#34231a]">
                 Gâteau personnalisé
                 <span className="block text-[#b47720]">à Casablanca</span>
               </h1>
@@ -106,7 +106,7 @@ export default function CustomCakeRequestPage() {
           <div className="mx-auto w-full max-w-[1600px]">
             <div className="mb-9 max-w-4xl sm:mb-12">
               <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.2em] text-[#95672c]">Votre demande</p>
-              <h2 className="mt-3 font-poppins text-[clamp(2.2rem,5vw,4.8rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.055em] text-[#34231a]">
+              <h2 className="lj-display-heading mt-3 font-poppins text-[clamp(2.2rem,5vw,4.8rem)] font-extrabold uppercase text-[#34231a]">
                 Comment faire votre demande
               </h2>
               <p className="mt-4 max-w-2xl font-poppins text-sm leading-7 text-[#6f5546] sm:text-base">

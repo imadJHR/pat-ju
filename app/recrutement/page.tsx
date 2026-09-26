@@ -41,7 +41,7 @@ export default function RecruitmentPage() {
         <div className="mx-auto grid max-w-[1472px] border border-[#b9812f]/40 lg:grid-cols-[1.3fr_1fr]">
           <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-12">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#94621c]">Recrutement · Casablanca</p>
-            <h1 className="my-10 text-[clamp(2.65rem,5.5vw,6rem)] font-extrabold uppercase leading-[0.96] tracking-[-0.065em]">Rejoindre{" "}<span className="text-[#b9812f]">Les Jumeaux</span>{" "}à Casablanca</h1>
+            <h1 className="lj-display-heading my-10 text-[clamp(2.65rem,5.5vw,6rem)] font-extrabold uppercase">Rejoindre{" "}<span className="text-[#b9812f]">Les Jumeaux</span>{" "}à Casablanca</h1>
             <p className="max-w-lg text-sm leading-7 text-[#735c4d]">La page recueille des candidatures spontanées pour les domaines de la pâtisserie, de la boulangerie et de la vente. Elle ne présente pas d’offres d’emploi actuellement ouvertes.</p>
             <a href="#candidature" className="mt-8 inline-flex min-h-12 items-center justify-between gap-8 self-start bg-[#34231a] px-6 py-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#8c5c1c]">Déposer mon CV <ArrowDown size={16} /></a>
           </div>

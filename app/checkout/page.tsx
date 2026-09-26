@@ -65,7 +65,7 @@ export default function CheckoutPage() {
             </div>
             <div className="p-7 sm:p-12 lg:p-16">
               <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.18em] text-[#a36c23]">Dernière étape</p>
-              <h1 className="mt-4 max-w-3xl text-wrap font-poppins text-[clamp(2.05rem,10vw,5.8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[#34231a] sm:tracking-[-0.06em]">
+      <h1 className="lj-display-heading mt-4 max-w-3xl text-wrap font-poppins text-[clamp(2.05rem,10vw,5.8rem)] font-extrabold uppercase text-[#34231a]">
                 Connectez-vous pour commander
               </h1>
               <p className="mt-6 max-w-xl font-poppins text-sm leading-6 text-[#70574a]">
@@ -93,7 +93,7 @@ export default function CheckoutPage() {
           <section className="w-full max-w-3xl border border-[#a8742a]/40 bg-[#fffaf2] p-7 text-center sm:p-12 lg:p-16">
             <div className="mx-auto grid h-20 w-20 place-items-center bg-[#34231a] text-[#d7a34b]"><Check className="h-9 w-9" /></div>
             <p className="mt-8 font-poppins text-[10px] font-bold uppercase tracking-[0.18em] text-[#a36c23]">Commande confirmée</p>
-            <h1 className="mt-3 font-poppins text-[clamp(3rem,8vw,6rem)] font-extrabold uppercase leading-[0.85] tracking-[-0.06em] text-[#34231a]">Merci</h1>
+      <h1 className="lj-display-heading mt-3 font-poppins text-[clamp(3rem,8vw,6rem)] font-extrabold uppercase text-[#34231a]">Merci</h1>
             <p className="mt-6 font-poppins text-sm leading-6 text-[#70574a]">Votre demande a bien été enregistrée. La confirmation continue sur WhatsApp.</p>
             <div className="mx-auto mt-7 max-w-md border-y border-[#a8742a]/30 py-4">
               <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.14em] text-[#8a6547]">Référence</p>
@@ -115,7 +115,7 @@ export default function CheckoutPage() {
         <main className="mx-auto flex min-h-[calc(100dvh-72px)] w-full max-w-[1500px] items-center justify-center px-5 py-14">
           <section className="max-w-2xl text-center">
             <ShoppingBag className="mx-auto h-20 w-20 stroke-1 text-[#a36c23]" />
-            <h1 className="mt-7 font-poppins text-[clamp(2.8rem,8vw,5.8rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.06em] text-[#34231a]">Votre panier est vide</h1>
+      <h1 className="lj-display-heading mt-7 font-poppins text-[clamp(2.8rem,8vw,5.8rem)] font-extrabold uppercase text-[#34231a]">Votre panier est vide</h1>
             <p className="mx-auto mt-6 max-w-lg font-poppins text-sm leading-6 text-[#70574a]">Découvrez nos créations et ajoutez vos pâtisseries préférées avant de finaliser la commande.</p>
             <Link href="/products" className="mt-8 inline-flex min-h-14 items-center bg-[#34231a] px-7 font-poppins text-xs font-bold uppercase tracking-[0.1em] text-white">Voir les produits</Link>
           </section>
@@ -132,7 +132,7 @@ export default function CheckoutPage() {
             <ArrowLeft className="h-4 w-4" />Retour aux produits
           </Link>
           <div className="mt-8 grid gap-7 lg:grid-cols-[1fr_.6fr] lg:items-end">
-            <h1 className="font-poppins text-[clamp(2.25rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.95] text-[#34231a]">
+      <h1 className="lj-display-heading font-poppins text-[clamp(2.25rem,5vw,4.5rem)] font-extrabold uppercase text-[#34231a]">
               Finalisez
               <span className="block text-[#b47720]">votre commande</span>
             </h1>

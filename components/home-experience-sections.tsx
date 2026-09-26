@@ -79,10 +79,10 @@ export function MomentsSection() {
   return (
     <section className="border-b border-[#b9812f]/35 bg-[#f8eee2] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28 xl:px-16">
       <div className="mx-auto w-full max-w-[1600px]">
-        <div className="grid gap-7 border-b border-[#b9812f]/35 pb-9 lg:grid-cols-[1.15fr_.85fr] lg:items-end lg:gap-16">
+        <div className="grid gap-7 border-b border-[#b9812f]/35 pb-9 lg:grid-cols-[1.45fr_.55fr] lg:items-end lg:gap-16">
           <div>
             <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#95672c]">Pour tous vos moments</p>
-            <h2 className="mt-4 max-w-5xl font-poppins text-[clamp(2.9rem,6.5vw,6.5rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.065em] text-[#34231a]">
+            <h2 className="lj-display-heading mt-4 max-w-5xl font-poppins text-[clamp(2rem,6.5vw,6.5rem)] font-extrabold uppercase text-[#34231a]">
               Une création pour
               <span className="block text-[#b47720]">chaque occasion</span>
             </h2>
@@ -151,7 +151,7 @@ export function BoutiquesSection() {
           <div className="flex flex-col bg-[#fffaf2] p-6 sm:p-10 lg:p-12 xl:p-16">
             <div>
               <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#95672c]">Nos boutiques</p>
-              <h2 className="mt-4 font-poppins text-[clamp(2.8rem,5vw,5.6rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.06em] text-[#34231a]">
+              <h2 className="lj-display-heading mt-4 font-poppins text-[clamp(2.8rem,5vw,5.6rem)] font-extrabold uppercase text-[#34231a]">
                 Les adresses
                 <span className="block text-[#b47720]">Les Jumeaux</span>
               </h2>

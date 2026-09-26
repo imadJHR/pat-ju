@@ -32,7 +32,7 @@ export function AboutSection() {
 
         <div className="flex flex-col justify-between px-5 py-14 sm:px-8 sm:py-20 lg:px-12 lg:py-24 xl:px-16">
           <div>
-            <h2 className="font-poppins text-[clamp(3rem,6vw,6.3rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.065em] text-[#34231a]">
+            <h2 className="lj-display-heading font-poppins text-[clamp(3rem,6vw,6.3rem)] font-extrabold uppercase text-[#34231a]">
               Le goût,
               <span className="block text-[#b47720]">notre signature</span>
             </h2>

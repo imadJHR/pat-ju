@@ -103,7 +103,7 @@ export default function ContactPage() {
         <div className="mx-auto grid w-full max-w-[1600px] overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] lg:grid-cols-[64%_36%]">
           <div className="flex min-h-[400px] flex-col justify-between p-6 sm:min-h-[480px] sm:p-10 lg:p-14">
             <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#95672c]">Pâtisserie Les Jumeaux · Casablanca</p>
-            <h1 className="py-14 font-poppins text-[clamp(2.8rem,6vw,6rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.075em] text-[#34231a] sm:py-20">
+            <h1 className="lj-display-heading py-14 font-poppins text-[clamp(2.8rem,6vw,6rem)] font-extrabold uppercase text-[#34231a] sm:py-20">
               Contacter{" "}<span className="block text-[#b9812f]">Pâtisserie Les Jumeaux</span>{" "}<span className="block">à Casablanca</span>
             </h1>
             <div>

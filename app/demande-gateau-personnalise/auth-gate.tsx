@@ -63,7 +63,7 @@ export function AuthGate({ children, variant = "custom-cake" }: { children: Reac
               <p className="mt-7 font-poppins text-[10px] font-semibold uppercase tracking-[0.22em] text-[#95672c]">
                 {eyebrow}
               </p>
-              <h1 className="mt-4 max-w-3xl font-poppins text-[clamp(2.5rem,6vw,5.7rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.065em] text-[#34231a]">
+              <h1 className="lj-display-heading mt-4 max-w-3xl font-poppins text-[clamp(2.5rem,6vw,5.7rem)] font-extrabold uppercase text-[#34231a]">
                 Connectez-vous
                 <span className="block text-[#b47720]">{titleAccent}</span>
               </h1>

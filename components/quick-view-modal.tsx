@@ -102,7 +102,7 @@ export function QuickViewModal({ product, isOpen, onClose, onAddToCart }: QuickV
           <div className="flex flex-col p-5 sm:p-8 lg:p-10 xl:p-12">
             <div className="border-b border-[#a8742a]/30 pb-7">
               <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#a26b22]">{category}</p>
-              <h2 className="mt-4 max-w-xl font-poppins text-[clamp(2.2rem,5vw,4.8rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.06em] text-[#34231a]">{name}</h2>
+              <h2 className="lj-product-heading mt-4 max-w-xl font-poppins text-[clamp(2.2rem,5vw,4.8rem)] font-extrabold uppercase text-[#34231a]">{name}</h2>
               {description ? <p className="mt-5 max-w-xl font-poppins text-sm leading-6 text-[#70574a] sm:text-base">{description}</p> : null}
             </div>
 
