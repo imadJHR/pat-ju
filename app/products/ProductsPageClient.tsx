@@ -90,25 +90,6 @@ export default function ProductsPageClient() {
         />
       )}
 
-      {/* SEO Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Store",
-            name: "Pâtisseries Marocaines Authentiques",
-            description:
-              "Boutique en ligne de pâtisseries marocaines traditionnelles",
-            url: "https://yoursite.com/products",
-            address: {
-              "@type": "PostalAddress",
-              addressCountry: "MA",
-              addressLocality: "Casablanca",
-            },
-          }),
-        }}
-      />
     </div>
   );
 }

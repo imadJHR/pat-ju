@@ -13,7 +13,7 @@ import {
   Send,
   Loader2,
   ArrowUpRight,
-} from "lucide-react";
+} from "@/components/brand-icons";
 import { BUSINESS_INFO } from "@/data/business";
 
 const STORE_LOCATIONS = BUSINESS_INFO.locations;
@@ -103,10 +103,16 @@ export default function ContactPage() {
         <div className="mx-auto grid w-full max-w-[1600px] overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] lg:grid-cols-[64%_36%]">
           <div className="flex min-h-[400px] flex-col justify-between p-6 sm:min-h-[480px] sm:p-10 lg:p-14">
             <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#95672c]">Pâtisserie Les Jumeaux · Casablanca</p>
-            <h1 className="py-14 font-poppins text-[clamp(3.4rem,8.4vw,8.2rem)] font-extrabold uppercase leading-[0.79] tracking-[-0.075em] text-[#34231a] sm:py-20">
-              Parlons<span className="block text-[#b9812f]">Ensemble</span>
+            <h1 className="py-14 font-poppins text-[clamp(2.8rem,6vw,6rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.075em] text-[#34231a] sm:py-20">
+              Contacter{" "}<span className="block text-[#b9812f]">Pâtisserie Les Jumeaux</span>{" "}<span className="block">à Casablanca</span>
             </h1>
-            <p className="max-w-3xl font-poppins text-sm leading-[1.8] text-[#735c4d] sm:text-base">Une question, une commande ou une création sur mesure ? Notre équipe est à votre écoute et vous répondra dès que possible.</p>
+            <div>
+              <p className="max-w-3xl font-poppins text-sm leading-[1.8] text-[#735c4d] sm:text-base">Pour joindre Pâtisserie Les Jumeaux à Casablanca, consultez les numéros, l’adresse Florida et les autres points répertoriés ci-dessous. Les adresses indiquées de manière générale restent telles quelles dans les informations du site.</p>
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-poppins text-xs font-semibold text-[#5c3d1d]">
+                <Link href="/products" className="underline underline-offset-4 hover:text-[#b47720]">Consulter le catalogue</Link>
+                <Link href="/demande-gateau-personnalise" className="underline underline-offset-4 hover:text-[#b47720]">Demander un gâteau personnalisé</Link>
+              </div>
+            </div>
           </div>
 
           <div className="flex min-w-0 flex-col justify-between border-t border-[#b9812f]/35 bg-[#34231a] p-6 text-white sm:p-10 lg:border-l lg:border-t-0 lg:p-12">
@@ -167,6 +173,7 @@ export default function ContactPage() {
                 <div className="mt-auto pt-10">
                   <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.16em] text-[#95672c]">{location.area}</p>
                   <h3 className="mt-2 font-poppins text-lg font-extrabold leading-tight tracking-[-0.025em] text-[#34231a]">{location.name}</h3>
+                  <p className="mt-2 font-poppins text-xs leading-5 text-[#735c4d]">{location.address}</p>
                   <a href={location.mapUrl} target="_blank" rel="noopener noreferrer" className="group mt-5 inline-flex items-center gap-2 border-b border-[#8e6228] pb-1 font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-[#5c3d1d] transition-colors hover:text-[#b47720]">
                     Voir sur Google Maps
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -201,7 +208,7 @@ export default function ContactPage() {
                 </div>
                 <label htmlFor="message" className="block space-y-2"><span className={labelClassName}>Message</span><textarea id="message" required rows={7} disabled={submissionStatus === "submitting"} value={formData.message} onChange={handleInputChange} placeholder="Dites-nous comment nous pouvons vous aider..." className={`${inputClassName} min-h-[190px] resize-y py-4`} /></label>
                 <button type="submit" disabled={submissionStatus === "submitting"} className="group inline-flex min-h-13 w-full items-center justify-center gap-3 bg-[#34231a] px-6 py-3 font-poppins text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#b47720] disabled:cursor-not-allowed disabled:opacity-65">
-                  {submissionStatus === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" />Envoi en cours...</> : <><Send className="h-4 w-4 transition-transform group-hover:translate-x-1" />Envoyer le message</>}
+                  {submissionStatus === "submitting" ? <><Loader2 className="h-4 w-4 animate-pulse" />Envoi en cours...</> : <><Send className="h-4 w-4 transition-transform group-hover:translate-x-1" />Envoyer le message</>}
                 </button>
               </form>
             )}
@@ -224,7 +231,7 @@ export default function ContactPage() {
 
             <section className="border border-[#b9812f]/45 bg-[#fffaf2]">
               <div className="flex items-center justify-between border-b border-[#b9812f]/30 p-5 sm:p-6">
-                <div><p className="font-poppins text-[9px] font-bold uppercase tracking-[0.18em] text-[#95672c]">La boutique</p><h2 className="mt-2 font-poppins text-2xl font-extrabold uppercase tracking-[-0.035em] text-[#34231a]">Heures d&apos;ouverture</h2></div>
+                <div><p className="font-poppins text-[9px] font-bold uppercase tracking-[0.18em] text-[#95672c]">Horaires communiqués</p><h2 className="mt-2 font-poppins text-2xl font-extrabold uppercase tracking-[-0.035em] text-[#34231a]">Heures d&apos;ouverture</h2></div>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#b9812f]/40 text-[#a8742a]"><Clock className="h-4 w-4" /></span>
               </div>
               <div className="px-5 sm:px-6">
@@ -238,6 +245,7 @@ export default function ContactPage() {
                     <span className="text-xs font-bold text-[#34231a] sm:text-sm">{hours}</span>
                   </div>
                 ))}
+                <p className="border-t border-[#b9812f]/20 py-4 font-poppins text-xs leading-5 text-[#735c4d]">Ces horaires sont indiqués de manière générale; leur application à chaque boutique est à confirmer.</p>
               </div>
             </section>
 

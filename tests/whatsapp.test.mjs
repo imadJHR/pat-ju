@@ -28,14 +28,14 @@ function fixture(id = "wamid.test") {
 }
 function post(payload, signature) {
   const body = typeof payload === "string" ? payload : JSON.stringify(payload);
-  return route.POST(new Request("https://lesjumeaux.ma/api/whatsapp/webhook", {
+return route.POST(new Request("https://www.lesjumeaux.ma/api/whatsapp/webhook", {
     method: "POST", body,
     headers: { "x-hub-signature-256": signature ?? `sha256=${createHmac("sha256", "test-app-secret").update(body).digest("hex")}` },
   }));
 }
 
 test("GET returns raw challenge and rejects wrong, absent tokens and modes", async () => {
-  const url = "https://lesjumeaux.ma/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=test-verify-token&hub.challenge=123456";
+const url = "https://www.lesjumeaux.ma/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=test-verify-token&hub.challenge=123456";
   const response = route.GET(new Request(url));
   assert.equal(response.status, 200);
   assert.equal(await response.text(), "123456");
@@ -77,7 +77,7 @@ test("GET verification still works while production POST fails clearly without R
   process.env.NODE_ENV = "production";
   delete process.env.UPSTASH_REDIS_REST_URL;
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
-  const url = "https://lesjumeaux.ma/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=test-verify-token&hub.challenge=redis-check";
+const url = "https://www.lesjumeaux.ma/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=test-verify-token&hub.challenge=redis-check";
   try {
     assert.equal(route.GET(new Request(url)).status, 200);
     assert.equal((await post(fixture("missing-redis"))).status, 503);

@@ -1,6 +1,5 @@
 "use client";
 
-import { MoroccanDivider } from "@/components/moroccan-divider";
 import { QuickViewModal } from "@/components/quick-view-modal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +16,8 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useCart } from "@/hooks/use-cart";
-import { PRODUCT_PRICE_FILTER_MAX, PUBLIC_CATEGORIES, publicProducts } from "@/lib/public-catalog";
+import { PRODUCT_PRICE_FILTER_MAX, PUBLIC_CATEGORIES, publicProducts, SITE_URL } from "@/lib/public-catalog";
+import { getProductCategoryByKey } from "@/lib/product-categories";
 import {
   Search,
   ChevronDown,
@@ -27,14 +27,12 @@ import {
   ChevronRight,
   CakeSlice,
   SlidersHorizontal,
-} from "lucide-react";
+} from "@/components/brand-icons";
 import { ProductCard } from "@/components/product-card";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
 const PRODUCTS_PER_PAGE = 12;
-const LOCAL_STORAGE_PAGE_KEY = "productsCurrentPage";
 
 const categoriesFR = {
   all: "Tous les Produits",
@@ -44,10 +42,10 @@ const categoriesFR = {
 type CategoryKey = keyof typeof categoriesFR;
 
 const t = {
-  title: "Nos Pâtisseries",
-  subtitle: "Collection Authentique",
+  title: "Nos pâtisseries, gâteaux et créations",
+  subtitle: "Collection Les Jumeaux",
   description:
-    "Découvrez notre sélection raffinée de pâtisseries marocaines traditionnelles, préparées avec des ingrédients de première qualité et selon des recettes ancestrales transmises de génération en génération.",
+    "Parcourez le catalogue Les Jumeaux par catégories : pâtisseries, pâtisseries Beldi, viennoiseries, boulangerie et créations salées. Les informations affichées sont celles des fiches du catalogue.",
   filters: {
     title: "Filtres",
     search: "Rechercher des produits...",
@@ -63,45 +61,27 @@ const t = {
   resultsCount: (n: number) => `${n} produit${n > 1 ? "s" : ""}`,
 };
 
-export default function ProductsClient() {
-  const searchParams = useSearchParams();
+interface ProductsClientProps {
+  initialPage: number;
+  initialCategory: string;
+  initialQuery: string;
+}
+
+export default function ProductsClient({ initialPage, initialCategory, initialQuery }: ProductsClientProps) {
 
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   const [showFilters, setShowFilters] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<CategoryKey>("all");
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [selectedCategory, setSelectedCategory] = useState<CategoryKey>(initialCategory in categoriesFR ? initialCategory as CategoryKey : "all");
   const [priceRange, setPriceRange] = useState<[number, number]>([0, PRODUCT_PRICE_FILTER_MAX]);
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState("default");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(Math.max(1, initialPage));
 
   const { addItem } = useCart();
   const isInitialMount = useRef(true);
-
-  useEffect(() => {
-    const param = searchParams.get("category") as CategoryKey | null;
-    if (param && param in categoriesFR) {
-      setSelectedCategory(param);
-    }
-    const query = searchParams.get("q")?.trim() || "";
-    setSearchQuery(query);
-  }, [searchParams]);
-
-  useEffect(() => {
-    const savedPage = localStorage.getItem(LOCAL_STORAGE_PAGE_KEY);
-    if (savedPage) {
-      try {
-        const parsed = JSON.parse(savedPage);
-        if (typeof parsed === "number") setCurrentPage(parsed);
-      } catch {}
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_PAGE_KEY, JSON.stringify(currentPage));
-  }, [currentPage]);
 
   useEffect(() => {
     if (isInitialMount.current) isInitialMount.current = false;
@@ -120,7 +100,7 @@ export default function ProductsClient() {
       }
 
       if (selectedCategory !== "all") {
-        if (product.category.fr !== categoriesFR[selectedCategory]) return false;
+        if (product.categoryKey !== selectedCategory) return false;
       }
 
       if (product.price < priceRange[0] || product.price > priceRange[1]) return false;
@@ -152,9 +132,10 @@ export default function ProductsClient() {
   }, [searchQuery, selectedCategory, priceRange, minRating, sortBy]);
 
   const totalPages = Math.ceil(filteredAndSortedProducts.length / PRODUCTS_PER_PAGE);
+  const activePage = Math.min(currentPage, Math.max(totalPages, 1));
   const currentProducts = filteredAndSortedProducts.slice(
-    (currentPage - 1) * PRODUCTS_PER_PAGE,
-    currentPage * PRODUCTS_PER_PAGE
+    (activePage - 1) * PRODUCTS_PER_PAGE,
+    activePage * PRODUCTS_PER_PAGE
   );
 
   const selectedProduct = selectedProductId
@@ -192,11 +173,13 @@ export default function ProductsClient() {
     setCurrentPage(1);
   };
 
-  const handlePageChange = (n: number) => {
-    if (n >= 1 && n <= totalPages) {
-      setCurrentPage(n);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+  const pageHref = (page: number) => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (selectedCategory !== "all") params.set("category", selectedCategory);
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    const query = params.toString();
+    return query ? `/products?${query}` : "/products";
   };
 
   const activeFiltersCount = [
@@ -250,7 +233,7 @@ export default function ProductsClient() {
               {t.subtitle}
             </motion.p>
 
-            <MoroccanDivider className="mb-7 max-w-lg" />
+            <div className="mb-7 h-px max-w-lg bg-gradient-to-r from-[#b9812f] via-[#ddc9a8] to-transparent" />
 
             <motion.p
               initial={{ opacity: 0 }}
@@ -260,6 +243,10 @@ export default function ProductsClient() {
             >
               {t.description}
             </motion.p>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-poppins text-xs font-semibold text-[#5c3d1d]">
+              <Link href="/demande-gateau-personnalise" className="underline underline-offset-4 hover:text-[#b47720]">Demander un gâteau personnalisé</Link>
+              <Link href="/contact" className="underline underline-offset-4 hover:text-[#b47720]">Contacter Les Jumeaux</Link>
+            </div>
           </div>
         </div>
       </section>
@@ -267,20 +254,27 @@ export default function ProductsClient() {
       {/* CONTENT */}
       <section className="py-12 sm:py-16">
         <div className="mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12 xl:px-16">
+          <nav aria-label="Catégories du catalogue" className="mb-6 flex flex-wrap gap-x-5 gap-y-2 border-b border-[#b9812f]/25 pb-5 font-poppins text-xs font-semibold text-[#5c3d1d]">
+            <Link href="/products" className="underline underline-offset-4 hover:text-[#b47720]">Tous les produits</Link>
+            {Object.entries(PUBLIC_CATEGORIES).map(([key, label]) => {
+              const categoryPage = key === "sale" ? undefined : getProductCategoryByKey(key as Exclude<CategoryKey, "all" | "sale">);
+              return <Link key={key} href={categoryPage ? `/products/${categoryPage.slug}` : `/products?category=${key}`} className="underline underline-offset-4 hover:text-[#b47720]">{label}</Link>;
+            })}
+          </nav>
           {/* CENTER FILTERS BAR */}
           <div className="mb-8">
             <Card className="overflow-hidden rounded-none border border-[#b9812f]/40 bg-[#fffaf2] shadow-none">
               <CardContent className="p-4 sm:p-6">
                 {/* Mobile Filter Toggle */}
-                <div className="mb-4 flex items-center justify-between gap-4 lg:hidden">
-                  <Badge className="rounded-full bg-[#cbad8c]/10 px-4 py-2 font-poppins text-sm font-semibold text-[#8b7355]">
+                <div className="mb-4 grid gap-3 sm:flex sm:items-center sm:justify-between lg:hidden">
+                    <Badge className="rounded-none border border-[#b9812f]/35 bg-[#fffaf2] px-4 py-2 font-poppins text-sm font-semibold text-[#704717] shadow-none">
                     {t.resultsCount(filteredAndSortedProducts.length)}
                   </Badge>
 
                   <Button
                     variant="outline"
                     onClick={() => setShowFilters(!showFilters)}
-                    className="relative rounded-full border-[#cbad8c]/30 bg-white font-poppins text-sm font-semibold text-[#8b7355] hover:border-[#cbad8c] hover:bg-[#cbad8c]/5"
+                    className="relative rounded-none border-[#b9812f]/40 bg-white font-poppins text-sm font-semibold text-[#704717] shadow-none hover:border-[#34231a] hover:bg-[#fffaf2]"
                   >
                     <SlidersHorizontal className="mr-2 h-4 w-4" />
                     {t.filters.showFilters}
@@ -307,7 +301,7 @@ export default function ProductsClient() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={t.filters.search}
-                        className="rounded-full border-[#cbad8c]/20 bg-white pl-10 font-poppins text-sm focus-visible:ring-[#cbad8c]"
+                        className="rounded-none border-[#b9812f]/40 bg-white pl-10 font-poppins text-sm focus-visible:ring-[#b9812f]/30"
                       />
                     </div>
 
@@ -316,7 +310,7 @@ export default function ProductsClient() {
                       value={selectedCategory}
                       onValueChange={(v) => setSelectedCategory(v as CategoryKey)}
                     >
-                      <SelectTrigger className="rounded-full border-[#cbad8c]/20 bg-white font-poppins text-sm">
+                      <SelectTrigger className="rounded-none border-[#b9812f]/40 bg-white font-poppins text-sm">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -348,7 +342,7 @@ export default function ProductsClient() {
                         <button
                           key={rating}
                           onClick={() => setMinRating(minRating === rating ? 0 : rating)}
-                          className={`rounded-full p-1.5 transition-all hover:scale-110 ${
+                        className={`p-1.5 transition-colors ${
                             minRating >= rating ? "text-[#cbad8c]" : "text-neutral-300"
                           }`}
                         >
@@ -359,7 +353,7 @@ export default function ProductsClient() {
 
                     {/* Sort */}
                     <Select value={sortBy} onValueChange={setSortBy}>
-                      <SelectTrigger className="rounded-full border-[#cbad8c]/20 bg-white font-poppins text-sm">
+                      <SelectTrigger className="rounded-none border-[#b9812f]/40 bg-white font-poppins text-sm">
                         <SelectValue placeholder="Trier par" />
                       </SelectTrigger>
                       <SelectContent>
@@ -377,17 +371,17 @@ export default function ProductsClient() {
                   <div className="mt-4 flex items-center justify-between">
                     <div className="flex flex-wrap gap-2">
                       {selectedCategory !== "all" && (
-                        <Badge className="rounded-full border border-[#cbad8c]/30 bg-[#cbad8c]/10 font-poppins text-xs text-[#8b7355]">
+                        <Badge className="rounded-none border border-[#b9812f]/30 bg-[#ead4af]/20 font-poppins text-xs text-[#704717] shadow-none">
                           {categoriesFR[selectedCategory]}
                         </Badge>
                       )}
                       {minRating > 0 && (
-                        <Badge className="rounded-full border border-[#cbad8c]/30 bg-[#cbad8c]/10 font-poppins text-xs text-[#8b7355]">
+                        <Badge className="rounded-none border border-[#b9812f]/30 bg-[#ead4af]/20 font-poppins text-xs text-[#704717] shadow-none">
                           {minRating}+ étoiles
                         </Badge>
                       )}
                       {searchQuery && (
-                        <Badge className="rounded-full border border-[#cbad8c]/30 bg-[#cbad8c]/10 font-poppins text-xs text-[#8b7355]">
+                        <Badge className="rounded-none border border-[#b9812f]/30 bg-[#ead4af]/20 font-poppins text-xs text-[#704717] shadow-none">
                           &ldquo;{searchQuery}&rdquo;
                         </Badge>
                       )}
@@ -398,7 +392,7 @@ export default function ProductsClient() {
                         variant="ghost"
                         size="sm"
                         onClick={clearAllFilters}
-                        className="font-poppins text-sm text-[#cbad8c] hover:bg-[#cbad8c]/5"
+                        className="rounded-none font-poppins text-sm text-[#704717] hover:bg-[#ead4af]/25"
                       >
                         <X className="mr-1 h-4 w-4" />
                         {t.filters.clearAll}
@@ -425,7 +419,7 @@ export default function ProductsClient() {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder={t.filters.search}
-                            className="rounded-full border-[#cbad8c]/20 bg-white pl-10 font-poppins text-sm"
+                            className="rounded-none border-[#b9812f]/40 bg-white pl-10 font-poppins text-sm"
                           />
                         </div>
 
@@ -438,7 +432,7 @@ export default function ProductsClient() {
                             value={selectedCategory}
                             onValueChange={(v) => setSelectedCategory(v as CategoryKey)}
                           >
-                            <SelectTrigger className="rounded-full border-[#cbad8c]/20 bg-white font-poppins text-sm">
+                            <SelectTrigger className="rounded-none border-[#b9812f]/40 bg-white font-poppins text-sm">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -477,7 +471,7 @@ export default function ProductsClient() {
                               <button
                                 key={rating}
                                 onClick={() => setMinRating(minRating === rating ? 0 : rating)}
-                                className={`rounded-full p-2 transition-all ${
+                            className={`p-2 transition-colors ${
                                   minRating >= rating ? "text-[#cbad8c]" : "text-neutral-300"
                                 }`}
                               >
@@ -493,7 +487,7 @@ export default function ProductsClient() {
                             Trier par
                           </Label>
                           <Select value={sortBy} onValueChange={setSortBy}>
-                            <SelectTrigger className="rounded-full border-[#cbad8c]/20 bg-white font-poppins text-sm">
+                            <SelectTrigger className="rounded-none border-[#b9812f]/40 bg-white font-poppins text-sm">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -511,7 +505,7 @@ export default function ProductsClient() {
                         {activeFiltersCount > 0 && (
                           <Button
                             onClick={clearAllFilters}
-                            className="w-full rounded-full border-2 border-[#cbad8c]/30 bg-white font-poppins text-sm font-semibold text-[#cbad8c] hover:bg-[#cbad8c]/5"
+                            className="w-full rounded-none border border-[#b9812f]/40 bg-white font-poppins text-sm font-semibold text-[#704717] shadow-none hover:bg-[#ead4af]/25"
                           >
                             <X className="mr-2 h-4 w-4" />
                             {t.filters.clearAll}
@@ -530,7 +524,7 @@ export default function ProductsClient() {
             <>
               <motion.div
                 layout
-                className="grid grid-cols-2 gap-3 lg:grid-cols-2"
+                className="grid min-w-0 gap-4 sm:grid-cols-2"
               >
                 {currentProducts.map((product, index) => (
                   <motion.div
@@ -553,60 +547,47 @@ export default function ProductsClient() {
               {/* Pagination */}
               {totalPages > 1 && (
                 <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    className="h-10 w-10 rounded-full border-[#cbad8c]/30 bg-white hover:border-[#cbad8c] hover:bg-[#cbad8c]/5 disabled:opacity-50"
-                  >
+                  <Link aria-label="Page précédente" aria-disabled={activePage === 1} tabIndex={activePage === 1 ? -1 : undefined} href={pageHref(Math.max(1, activePage - 1))} className={`flex h-10 w-10 items-center justify-center border border-[#b9812f]/40 bg-white hover:border-[#34231a] hover:bg-[#fffaf2] ${activePage === 1 ? "pointer-events-none opacity-50" : ""}`}>
                     <ChevronLeft className="h-4 w-4" />
-                  </Button>
+                  </Link>
 
                   {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                     let pageNum;
                     if (totalPages <= 5) {
                       pageNum = i + 1;
-                    } else if (currentPage <= 3) {
+                    } else if (activePage <= 3) {
                       pageNum = i + 1;
-                    } else if (currentPage >= totalPages - 2) {
+                    } else if (activePage >= totalPages - 2) {
                       pageNum = totalPages - 4 + i;
                     } else {
-                      pageNum = currentPage - 2 + i;
+                      pageNum = activePage - 2 + i;
                     }
 
                     return (
-                      <Button
+                      <Link
                         key={pageNum}
-                        variant="outline"
-                        size="icon"
-                        onClick={() => handlePageChange(pageNum)}
-                        className={`h-10 w-10 rounded-full font-poppins text-sm font-semibold transition-all ${
-                          currentPage === pageNum
-                            ? "border-[#cbad8c] bg-gradient-to-r from-[#cbad8c] to-[#b89968] text-white shadow-md hover:opacity-90"
-                            : "border-[#cbad8c]/30 bg-white text-neutral-700 hover:border-[#cbad8c] hover:bg-[#cbad8c]/5"
+                        aria-current={activePage === pageNum ? "page" : undefined}
+                        href={pageHref(pageNum)}
+                        className={`flex h-10 w-10 items-center justify-center border font-poppins text-sm font-semibold transition-all ${
+                          activePage === pageNum
+                            ? "border-[#34231a] bg-[#34231a] text-white"
+                            : "border-[#b9812f]/40 bg-white text-[#34231a] hover:border-[#34231a] hover:bg-[#fffaf2]"
                         }`}
                       >
                         {pageNum}
-                      </Button>
+                      </Link>
                     );
                   })}
 
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages}
-                    className="h-10 w-10 rounded-full border-[#cbad8c]/30 bg-white hover:border-[#cbad8c] hover:bg-[#cbad8c]/5 disabled:opacity-50"
-                  >
+                  <Link aria-label="Page suivante" aria-disabled={activePage === totalPages} tabIndex={activePage === totalPages ? -1 : undefined} href={pageHref(Math.min(totalPages, activePage + 1))} className={`flex h-10 w-10 items-center justify-center border border-[#b9812f]/40 bg-white hover:border-[#34231a] hover:bg-[#fffaf2] ${activePage === totalPages ? "pointer-events-none opacity-50" : ""}`}>
                     <ChevronRight className="h-4 w-4" />
-                  </Button>
+                  </Link>
                 </div>
               )}
             </>
           ) : (
-            <div className="rounded-3xl border border-[#cbad8c]/20 bg-white px-8 py-20 text-center shadow-sm">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#cbad8c]/10">
+            <div className="border border-[#b9812f]/40 bg-white px-8 py-20 text-center">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center border border-[#b9812f]/40 bg-[#fffaf2]">
                 <Search className="h-8 w-8 text-[#cbad8c]" />
               </div>
               <p className="mb-2 font-playfair text-xl font-semibold text-neutral-900">
@@ -644,23 +625,18 @@ export default function ProductsClient() {
             numberOfItems: filteredAndSortedProducts.length,
             itemListElement: currentProducts.map((product, index) => ({
               "@type": "ListItem",
-              position: (currentPage - 1) * PRODUCTS_PER_PAGE + index + 1,
+              position: (activePage - 1) * PRODUCTS_PER_PAGE + index + 1,
               item: {
                 "@type": "Product",
+                url: product.url,
                 name: product.name.fr,
                 category: product.category.fr,
-                description: product.description.fr,
-                image: product.images[0],
+                image: product.images[0].startsWith("http") ? product.images[0] : `${SITE_URL}${product.images[0]}`,
                 offers: {
                   "@type": "Offer",
+                  url: product.url,
                   price: product.price,
                   priceCurrency: "MAD",
-                  availability: product.inStock ? "InStock" : "OutOfStock",
-                },
-                aggregateRating: {
-                  "@type": "AggregateRating",
-                  ratingValue: product.rating,
-                  reviewCount: product.reviewCount,
                 },
               },
             })),

@@ -7,6 +7,18 @@
 
 
 :root {
+  --lj-ivory: #fbf7ef;
+  --lj-cream: #f4ebdd;
+  --lj-paper: #fffdf9;
+  --lj-chocolate: #2e1d17;
+  --lj-chocolate-soft: #50372e;
+  --lj-caramel: #b97a2b;
+  --lj-gold: #c49a55;
+  --lj-border: #ddc9a8;
+  --lj-muted: #84746b;
+  --lj-display: var(--font-playfair-display), var(--font-poppins), sans-serif;
+  --lj-ui: var(--font-poppins), Arial, sans-serif;
+
   /* Updated color palette to match Moroccan design brief */ /* Pure white */ /* Deep Coffee Brown #4A2C2A */
   --card: oklch(1 0 0); /* Almond Beige #F4E1D2 */
   --card-foreground: oklch(0.129 0.042 264.695);
@@ -46,7 +58,7 @@
   --moroccan-almond: oklch(0.94 0.03 85.87); /* #F4E1D2 */
   --moroccan-pistachio: oklch(0.67 0.05 125.36); /* #A3B18A */
   --moroccan-rosewater: oklch(0.82 0.08 340.85); /* #EFBBCF */
-  --moroccan-coffee: oklch(0.29 0.02 49.11); /* #4A2C2A */ --background: oklch(1 0 0); --foreground: oklch(0.129 0.042 264.695);
+  --moroccan-coffee: oklch(0.29 0.02 49.11); /* #4A2C2A */ --background: #fbf7ef; --foreground: #2e1d17;
 }
 
 .dark {
@@ -137,8 +149,12 @@
   }
   body {
     @apply text-foreground;
-    background: #fffaf2;
-    color: #34231a;
+    background:
+      radial-gradient(circle at 10% 4%, rgba(196, 154, 85, 0.12), transparent 28rem),
+      radial-gradient(circle at 92% 10%, rgba(185, 122, 43, 0.1), transparent 30rem),
+      var(--lj-ivory);
+    color: var(--lj-chocolate);
+    font-family: var(--lj-ui);
     overflow-x: hidden;
   }
 
@@ -164,11 +180,88 @@
   }
 
   .font-playfair {
-    font-family: "Playfair Display", serif;
+    font-family: var(--lj-display);
   }
 
   .font-poppins {
-    font-family: "Poppins", sans-serif;
+    font-family: var(--lj-ui);
+  }
+
+  h1.font-poppins,
+  h2.font-poppins,
+  h3.font-poppins,
+  .font-poppins:is(h1, h2, h3) {
+    font-family: var(--lj-display);
+    letter-spacing: 0;
+  }
+
+  .lj-container {
+    width: min(100% - 2rem, 1500px);
+    margin-inline: auto;
+  }
+
+  .lj-kicker {
+    font-family: var(--lj-ui);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--lj-caramel);
+  }
+
+  .lj-surface {
+    background: color-mix(in srgb, var(--lj-paper) 88%, var(--lj-cream));
+    border: 1px solid color-mix(in srgb, var(--lj-border) 80%, transparent);
+  }
+
+  .lj-button-primary,
+  .lj-button-secondary {
+    min-height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-family: var(--lj-ui);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .lj-button-primary {
+    background: var(--lj-chocolate);
+    color: var(--lj-ivory);
+    border: 1px solid var(--lj-chocolate);
+  }
+
+  .lj-button-primary:hover {
+    background: var(--lj-caramel);
+    border-color: var(--lj-caramel);
+  }
+
+  .lj-button-secondary {
+    background: transparent;
+    color: var(--lj-chocolate);
+    border: 1px solid var(--lj-chocolate);
+  }
+
+  .lj-button-secondary:hover {
+    border-color: var(--lj-caramel);
+    color: var(--lj-caramel);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--lj-caramel);
+    outline-offset: 3px;
+  }
+
+  [class*="tracking-[-"] {
+    letter-spacing: 0 !important;
   }
 
   /* Added responsive typography utilities */

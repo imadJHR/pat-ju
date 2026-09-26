@@ -3,7 +3,7 @@
 import { Fragment, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, CakeSlice } from "lucide-react";
+import { ArrowUpRight, CakeSlice } from "@/components/brand-icons";
 
 import { ProductCard } from "./product-card";
 import { publicProducts } from "@/lib/public-catalog";
@@ -73,7 +73,7 @@ export function ProductShowcase({ onAddToCart, onQuickView }: ProductShowcasePro
         </div>
 
         {displayedProducts.length > 0 ? (
-          <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-2">
+          <div className="mt-8 grid min-w-0 gap-4 sm:grid-cols-2">
             {displayedProducts.map((product, index) => (
               <Fragment key={product.id}>
                 <ProductCard

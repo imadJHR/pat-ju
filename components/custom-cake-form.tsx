@@ -15,7 +15,7 @@ import {
   Phone,
   Upload,
   User,
-} from "lucide-react";
+} from "@/components/brand-icons";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -290,7 +290,7 @@ export function CustomCakeForm() {
               className="mt-5 h-13 w-full rounded-none border border-[#34231a] bg-[#34231a] px-4 font-poppins text-[11px] font-bold uppercase tracking-[0.08em] text-white shadow-none transition-colors hover:border-[#b47720] hover:bg-[#b47720] disabled:opacity-60"
             >
               {isSubmitting ? (
-                <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Envoi en cours...</>
+                <><Loader2 className="mr-2 h-4 w-4 animate-pulse" />Envoi en cours...</>
               ) : (
                 <>Envoyer ma demande<ArrowRight className="ml-2 h-4 w-4" /></>
               )}

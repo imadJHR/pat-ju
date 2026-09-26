@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Instagram } from "lucide-react";
+import { ArrowUpRight, Instagram } from "@/components/brand-icons";
 import { motion } from "framer-motion";
 
 import heroCake from "@/public/pat (1).jpg";
@@ -57,7 +57,7 @@ export default function MaintenancePage() {
               transition={{ duration: 0.6 }}
               className="mb-5 font-poppins text-[10px] font-semibold uppercase tracking-[0.24em] text-[#82551f] sm:text-xs"
             >
-              Maison artisanale à Casablanca
+              Pâtisserie & boulangerie à Casablanca
             </motion.p>
 
             <motion.h1
@@ -148,7 +148,7 @@ export default function MaintenancePage() {
             </motion.div>
 
             <div className="absolute -bottom-5 left-2 max-w-48 border border-[#a8742a]/40 bg-[#fffaf2] px-4 py-3 sm:-left-8 sm:px-5">
-              <p className="font-poppins text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8a622e]">Fait maison</p>
+              <p className="font-poppins text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8a622e]">Créations Les Jumeaux</p>
               <p className="mt-1 font-poppins text-sm font-semibold text-[#34231a]">Chaque jour, avec passion</p>
             </div>
           </section>

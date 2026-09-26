@@ -1,6 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin } from "@/components/brand-icons";
 
 import { BUSINESS_INFO } from "@/data/business";
 import celebrationImage from "@/public/pat (1).jpg";
@@ -9,10 +9,10 @@ import sharingImage from "@/public/a3.jpg";
 import signatureImage from "@/public/a1.jpg";
 
 const landmarks = [
-  ["1952", "Naissance de la maison"],
-  ["03", "Générations de savoir-faire"],
   ["04", "Adresses à Casablanca"],
-  ["01", "Même exigence de qualité"],
+  ["FR", "Catalogue en français"],
+  ["MAD", "Prix affichés en dirhams"],
+  ["WA", "Confirmation WhatsApp"],
 ] as const;
 
 const moments: Array<{
@@ -88,7 +88,7 @@ export function MomentsSection() {
             </h2>
           </div>
           <p className="max-w-xl font-poppins text-sm leading-7 text-[#6f5546] sm:text-base lg:justify-self-end">
-            Du gâteau imaginé pour un grand jour au coffret partagé en famille, notre maison accompagne les moments qui comptent.
+            Du gâteau imaginé pour un grand jour au coffret partagé en famille, Les Jumeaux accompagne les moments qui comptent.
           </p>
         </div>
 
@@ -143,7 +143,7 @@ export function BoutiquesSection() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#25170f]/75 via-transparent to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-10">
-              <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#efd49b]">La maison à Casablanca</p>
+              <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#efd49b]">Les Jumeaux à Casablanca</p>
               <p className="mt-3 max-w-md font-poppins text-xl font-semibold leading-7 sm:text-2xl">Retrouvez le savoir-faire Les Jumeaux au plus près de chez vous.</p>
             </div>
           </div>
@@ -152,11 +152,11 @@ export function BoutiquesSection() {
             <div>
               <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#95672c]">Nos boutiques</p>
               <h2 className="mt-4 font-poppins text-[clamp(2.8rem,5vw,5.6rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.06em] text-[#34231a]">
-                Quatre adresses,
-                <span className="block text-[#b47720]">une même maison</span>
+                Les adresses
+                <span className="block text-[#b47720]">Les Jumeaux</span>
               </h2>
               <p className="mt-6 max-w-xl font-poppins text-sm leading-7 text-[#735c4d]">
-                Choisissez votre boutique et ouvrez directement votre itinéraire dans Google Maps.
+                Consultez les lieux répertoriés et ouvrez leur lien cartographique. Les adresses restent affichées selon les informations disponibles.
               </p>
             </div>
 

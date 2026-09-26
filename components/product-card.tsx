@@ -3,7 +3,8 @@
 import { memo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, Plus } from "lucide-react";
+import { Eye, Plus } from "@/components/brand-icons";
+import { getPublicProductDescription } from "@/lib/product-copy";
 
 type Language = "en" | "fr" | "ar";
 
@@ -50,7 +51,7 @@ export const ProductCard = memo(function ProductCard({
   const unit = product.normalizedUnit || product.unit || "kg";
   const quantityStep = product.quantityStep || (unit === "kg" ? 0.5 : 1);
   const name = product.name[language] || product.name.fr || "";
-  const description = product.description[language] || product.description.fr || "";
+  const description = getPublicProductDescription(product.description[language] || product.description.fr || "");
   const category = product.categoryLabel || product.category[language] || product.category.fr || "";
   const t = translations[language];
 
@@ -72,7 +73,7 @@ export const ProductCard = memo(function ProductCard({
   }).format(product.price);
 
   return (
-    <article className="group grid h-full min-h-[330px] overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] transition-colors hover:bg-white sm:min-h-[430px] md:grid-cols-[44%_56%]">
+    <article className="group grid h-full min-h-[330px] min-w-0 overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] transition-colors hover:bg-white sm:min-h-[430px] md:grid-cols-[44%_56%]">
       <div className="relative min-h-36 overflow-hidden bg-[#f1eee9] sm:min-h-56 md:min-h-full">
         {product.images[0] ? (
           <Image
@@ -95,7 +96,7 @@ export const ProductCard = memo(function ProductCard({
       <div className="flex min-w-0 flex-col p-3 sm:p-6">
         <p className="truncate font-poppins text-[8px] font-semibold uppercase tracking-[0.16em] text-[#95672c] sm:text-[10px]">{category}</p>
         <h3 className="mt-2 line-clamp-2 font-poppins text-base font-bold leading-tight tracking-[-0.025em] text-[#34231a] sm:mt-3 sm:text-2xl">{name}</h3>
-        <p className="mt-2 line-clamp-2 font-poppins text-[11px] leading-[1.55] text-[#735c4d] sm:mt-3 sm:line-clamp-4 sm:text-sm">{description}</p>
+        {description ? <p className="mt-2 line-clamp-2 font-poppins text-[11px] leading-[1.55] text-[#735c4d] sm:mt-3 sm:line-clamp-4 sm:text-sm">{description}</p> : null}
 
         <button
           type="button"
@@ -115,7 +116,7 @@ export const ProductCard = memo(function ProductCard({
         <div className="mt-auto flex flex-col items-start gap-3 border-t border-[#b9812f]/25 pt-4 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-5">
           <div>
             <p className="font-poppins text-base font-extrabold text-[#b47720] sm:text-2xl">{price}</p>
-            <p className="mt-0.5 font-poppins text-[10px] text-[#806b5e]">/ {unit === "kg" ? t.perKg : t.perPiece}</p>
+            {product.unit ? <p className="mt-0.5 font-poppins text-[10px] text-[#806b5e]">/ {unit === "kg" ? t.perKg : t.perPiece}</p> : null}
           </div>
           <button
             type="button"

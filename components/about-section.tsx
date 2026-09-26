@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/brand-icons";
 
 import atelierImage from "@/public/a2.jpg";
 
 const values = [
-  ["01", "Savoir-faire", "Des gestes précis et des recettes maîtrisées dans notre atelier."],
-  ["02", "Produits choisis", "Des ingrédients sélectionnés pour leur goût, leur fraîcheur et leur qualité."],
-  ["03", "Créations sur mesure", "Des gâteaux pensés pour vos fêtes, mariages et moments importants."],
+  ["01", "Pâtisserie", "Un catalogue de pâtisseries et de gâteaux à découvrir."],
+  ["02", "Boulangerie", "Des références de boulangerie et de viennoiserie au catalogue."],
+  ["03", "Sur mesure", "Une demande de gâteau personnalisée peut être transmise à l’équipe."],
 ];
 
 export function AboutSection() {
@@ -26,7 +26,7 @@ export function AboutSection() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#2a190f]/60 via-transparent to-transparent" />
           <p className="absolute bottom-6 left-6 max-w-xs font-poppins text-sm font-medium leading-6 text-white sm:bottom-10 sm:left-10">
-            Pâtisseries marocaines, créations modernes et coffrets préparés avec la même exigence.
+              Pâtisserie, boulangerie et créations Les Jumeaux.
           </p>
         </div>
 
@@ -37,13 +37,13 @@ export function AboutSection() {
               <span className="block text-[#b47720]">notre signature</span>
             </h2>
             <p className="mt-8 max-w-xl font-poppins text-base leading-7 text-[#684f41]">
-              Les Jumeaux réunit tradition marocaine et pâtisserie contemporaine. Chaque création est préparée pour être aussi belle à offrir que bonne à partager.
+              Le catalogue Les Jumeaux rassemble des pâtisseries, des gâteaux, des viennoiseries, des produits de boulangerie et des créations salées.
             </p>
             <Link
               href="/about"
               className="group mt-9 inline-flex items-center gap-7 border-b border-[#34231a] pb-2 font-poppins text-xs font-bold uppercase tracking-[0.13em] text-[#34231a] hover:text-[#a66b1f]"
             >
-              Découvrir la maison
+              Découvrir l’univers Les Jumeaux
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
             </Link>
           </div>

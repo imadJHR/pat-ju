@@ -1,38 +1,34 @@
 import type { Metadata } from "next"
 import AboutClient from "./AboutClient"
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "À Propos de Pâtisseries Les Jumeaux | Tradition & Authenticité Marocaine",
-  description:
-    "Depuis Casablanca, Pâtisseries Les Jumeaux perpétue un héritage culinaire marocain depuis trois générations. Découvrez notre histoire, notre passion et notre savoir-faire artisanal unique en pâtisserie marocaine traditionnelle.",
-  keywords:
-    "pâtisseries Les Jumeaux Casablanca, histoire pâtisserie marocaine, tradition familiale, artisan pâtissier marocain, savoir-faire marocain, héritage culinaire, pâtisseries marocaines authentiques",
+  title: { absolute: "À propos | Pâtisserie Les Jumeaux Casablanca" },
+  description: "Découvrez Pâtisserie Les Jumeaux à Casablanca, son catalogue de pâtisseries, gâteaux, viennoiseries et produits de boulangerie, ainsi que ses coordonnées.",
   openGraph: {
-    title: "À Propos - L'Histoire des Pâtisseries Les Jumeaux",
+    title: "À propos | Pâtisserie Les Jumeaux Casablanca",
     description:
-      "Trois générations de passion et d'expertise en pâtisserie marocaine traditionnelle à Casablanca. Découvrez l'authenticité des Pâtisseries Les Jumeaux.",
+      "Pâtisserie Les Jumeaux à Casablanca : découvrez les catégories du catalogue et les informations pratiques.",
     type: "website",
     locale: "fr_MA",
-    url: "https://lesjumeaux.ma/about",
+    url: siteUrl("/about"),
     siteName: "Pâtisseries Les Jumeaux",
     images: [
       {
-        url: "https://lesjumeaux.ma/images/about-og.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Pâtisseries Les Jumeaux - Tradition familiale marocaine",
+        url: siteUrl("/a2.jpg"),
+        alt: "Pâtisserie Les Jumeaux à Casablanca",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "À Propos de Pâtisseries Les Jumeaux | Héritage & Authenticité",
+    title: "À propos | Pâtisserie Les Jumeaux Casablanca",
     description:
-      "Découvrez l’histoire et le savoir-faire de Pâtisseries Les Jumeaux à Casablanca. Trois générations de passion pour les pâtisseries marocaines traditionnelles.",
-    images: ["https://lesjumeaux.ma/images/about-twitter.jpg"],
+      "Découvrez le catalogue et les informations pratiques de Pâtisserie Les Jumeaux à Casablanca.",
+    images: [siteUrl("/a2.jpg")],
   },
   alternates: {
-    canonical: "https://lesjumeaux.ma/about",
+    canonical: siteUrl("/about"),
   },
 }
 

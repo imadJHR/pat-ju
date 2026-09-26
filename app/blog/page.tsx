@@ -2,42 +2,36 @@
 
 import type { Metadata } from "next"
 import BlogPageClient from "./BlogPageClient"
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Blog | Pâtisseries Les Jumeaux — Recettes & Tradition Marocaine",
-  description:
-    "Découvrez le blog des Pâtisseries Les Jumeaux : recettes marocaines traditionnelles, secrets de pâtisserie, conseils culinaires et histoires de notre héritage sucré.",
-  keywords:
-    "blog pâtisseries marocaines, recettes marocaines, Chebakia, cornes de gazelle, baklava, tradition culinaire marocaine, héritage marocain, pâtisserie artisanale",
+  title: { absolute: "Blog Les Jumeaux : thé marocain, chebakia et ingrédients" },
+  description: "Articles de culture culinaire autour du thé marocain, de la chebakia et des ingrédients courants. Repères généraux, distincts des fiches produits du catalogue.",
   
   openGraph: {
-    title: "Blog | Pâtisseries Les Jumeaux — Recettes & Tradition Marocaine",
-    description:
-      "Plongez dans l’univers des douceurs marocaines : recettes, astuces, secrets de pâtisserie et histoire de notre tradition culinaire.",
+    title: "Blog Les Jumeaux : thé marocain, chebakia et ingrédients",
+    description: "Articles de culture culinaire autour du thé marocain, de la chebakia et des ingrédients courants.",
     type: "website",
     locale: "fr_MA",
-    url: "https://lesjumeaux.ma/blog",
-    siteName: "Pâtisseries Les Jumeaux",
+    url: siteUrl("/blog"),
+    siteName: "Pâtisserie Les Jumeaux",
     images: [
       {
-        url: "https://lesjumeaux.ma/images/blog-og.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Blog des Pâtisseries Les Jumeaux — Recettes marocaines traditionnelles",
+        url: siteUrl("/blog2.png"),
+        alt: "Thé versé dans des verres, entouré de plusieurs pâtisseries marocaines",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Blog Pâtisseries Les Jumeaux — Secrets de la Pâtisserie Marocaine",
-    description:
-      "Recettes authentiques, conseils de pâtisserie artisanale et histoires gourmandes des Pâtisseries Les Jumeaux.",
-    images: ["https://lesjumeaux.ma/images/blog-twitter.jpg"],
+    title: "Blog Les Jumeaux | Conseils et traditions pâtissières",
+    description: "Articles autour des pâtisseries marocaines, du thé et des ingrédients des douceurs.",
+    images: [siteUrl("/blog2.png")],
   },
 
   alternates: {
-    canonical: "https://lesjumeaux.ma/blog",
+    canonical: siteUrl("/blog"),
   },
 }
 

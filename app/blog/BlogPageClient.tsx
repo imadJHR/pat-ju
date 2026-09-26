@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,9 +10,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
-  User,
   X,
-} from "lucide-react";
+} from "@/components/brand-icons";
 import { getAllBlogPosts } from "@/data/blog-posts";
 
 const categories = [
@@ -37,34 +36,12 @@ const formatBlogDate = (date: string) => {
 const getCategoryLabel = (category: string) =>
   categories.find((item) => item.key === category)?.label || category;
 
-const PostCardSkeleton = () => (
-  <div className="grid min-h-[430px] animate-pulse overflow-hidden border border-[#b9812f]/30 bg-[#fffaf2] sm:grid-rows-[220px_1fr]">
-    <div className="bg-[#ead4af]/30" />
-    <div className="flex flex-col p-5 sm:p-6">
-      <div className="h-3 w-24 bg-[#ead4af]/60" />
-      <div className="mt-5 h-7 w-4/5 bg-[#ead4af]/60" />
-      <div className="mt-3 h-3 w-full bg-[#ead4af]/45" />
-      <div className="mt-2 h-3 w-5/6 bg-[#ead4af]/45" />
-      <div className="mt-auto flex justify-between border-t border-[#b9812f]/20 pt-5">
-        <div className="h-3 w-24 bg-[#ead4af]/45" />
-        <div className="h-3 w-20 bg-[#ead4af]/45" />
-      </div>
-    </div>
-  </div>
-);
-
 export default function BlogPage() {
   const allPosts = getAllBlogPosts();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [isLoading, setIsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 6;
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 400);
-    return () => clearTimeout(timer);
-  }, []);
 
   const filteredPosts = allPosts.filter((post) => {
     const term = searchQuery.toLowerCase();
@@ -119,16 +96,16 @@ export default function BlogPage() {
             </div>
             <div className="py-14 sm:py-20">
               <h1 className="max-w-5xl font-poppins text-[clamp(3.5rem,9vw,8.5rem)] font-extrabold uppercase leading-[0.78] tracking-[-0.075em] text-[#34231a]">
-                Notre<span className="block text-[#b9812f]">Blog</span>
+                Conseils et<span className="block text-[#b9812f]">traditions pâtissières</span>
               </h1>
             </div>
             <p className="max-w-3xl font-poppins text-sm leading-[1.8] text-[#735c4d] sm:text-base">
-              Découvrez les secrets de la pâtisserie marocaine, nos recettes ancestrales et notre héritage culinaire transmis de génération en génération.
+              Articles autour des pâtisseries marocaines, du thé et des ingrédients des douceurs.
             </p>
           </div>
 
           <div className="grid border-t border-[#b9812f]/35 bg-[#34231a] text-white lg:border-l lg:border-t-0">
-            {["Recettes", "Traditions", "Savoir-faire"].map((label, index) => (
+            {["Articles", "Traditions", "Inspirations"].map((label, index) => (
               <div key={label} className="flex min-h-32 items-end justify-between border-b border-[#d7a34b]/30 p-6 last:border-b-0 sm:p-8 lg:min-h-0">
                 <span className="font-poppins text-xs font-bold uppercase tracking-[0.16em] text-[#efd49b]">0{index + 1}</span>
                 <span className="font-poppins text-xl font-bold uppercase tracking-[-0.02em] sm:text-2xl">{label}</span>
@@ -143,7 +120,7 @@ export default function BlogPage() {
           <div className="mx-auto w-full max-w-[1600px]">
             <div className="mb-6 flex items-end justify-between gap-4 border-b border-[#b9812f]/30 pb-4">
               <div>
-                <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#95672c]">Sélection de la maison</p>
+                <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#95672c]">Sélection Les Jumeaux</p>
                 <h2 className="mt-2 font-poppins text-3xl font-extrabold uppercase tracking-[-0.045em] text-[#34231a] sm:text-5xl">À la une</h2>
               </div>
               <span className="hidden font-poppins text-[10px] font-semibold uppercase tracking-[0.16em] text-[#806b5e] sm:block">Le journal Les Jumeaux</span>
@@ -151,7 +128,7 @@ export default function BlogPage() {
 
             <article className="group grid overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] lg:grid-cols-[52%_48%]">
               <Link href={`/blog/${featuredPost.slug}`} className="relative min-h-[320px] overflow-hidden bg-[#f1eee9] sm:min-h-[460px] lg:min-h-[560px]" aria-label={`Lire ${featuredPost.title.fr}`}>
-                <Image src={featuredPost.image} alt={featuredPost.title.fr} fill priority className="object-cover transition-transform duration-500 group-hover:scale-[1.025]" sizes="(max-width: 1023px) 100vw, 52vw" />
+                <Image src={featuredPost.image} alt={featuredPost.imageAlt} fill priority className="object-cover transition-transform duration-500 group-hover:scale-[1.025]" sizes="(max-width: 1023px) 100vw, 52vw" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#34231a]/20 via-transparent to-transparent" />
               </Link>
 
@@ -163,8 +140,7 @@ export default function BlogPage() {
                 <h3 className="mt-9 font-poppins text-[clamp(2rem,4vw,4.7rem)] font-extrabold leading-[0.95] tracking-[-0.055em] text-[#34231a]">{featuredPost.title.fr}</h3>
                 <p className="mt-6 font-poppins text-sm leading-[1.8] text-[#735c4d] sm:text-base">{featuredPost.excerpt.fr}</p>
                 <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 font-poppins text-[10px] font-semibold uppercase tracking-[0.08em] text-[#806b5e]">
-                  <span className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-[#b47720]" />{featuredPost.author}</span>
-                  <span className="flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-[#b47720]" />{formatBlogDate(featuredPost.date)}</span>
+                  <span className="flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-[#b47720]" />{featuredPost.dateModified ? `Mis à jour le ${formatBlogDate(featuredPost.dateModified)}` : formatBlogDate(featuredPost.date)}</span>
                 </div>
                 <Link href={`/blog/${featuredPost.slug}`} className="group/link mt-10 inline-flex min-h-12 w-fit items-center gap-5 border border-[#34231a] bg-[#34231a] px-5 py-3 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:border-[#b47720] hover:bg-[#b47720] sm:mt-auto sm:px-7">
                   Lire l&apos;article
@@ -225,12 +201,12 @@ export default function BlogPage() {
               {allPosts.slice(0, 3).map((post, index) => (
                 <Link key={post.id} href={`/blog/${post.slug}`} className="group grid grid-cols-[72px_1fr] gap-3 border-b border-[#b9812f]/20 p-3 last:border-b-0 hover:bg-white">
                   <div className="relative min-h-[72px] overflow-hidden bg-[#f1eee9]">
-                    <Image src={post.image} alt={post.title.fr} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="72px" />
+                    <Image src={post.image} alt={post.imageAlt} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="72px" />
                   </div>
                   <div className="min-w-0 py-1">
                     <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.12em] text-[#95672c]">0{index + 1}</p>
                     <h3 className="mt-1 line-clamp-2 font-poppins text-xs font-bold leading-snug text-[#34231a] transition-colors group-hover:text-[#b47720]">{post.title.fr}</h3>
-                    <p className="mt-1 font-poppins text-[9px] text-[#806b5e]">{formatBlogDate(post.date)}</p>
+                    <p className="mt-1 font-poppins text-[9px] text-[#806b5e]">{post.dateModified ? `Mis à jour le ${formatBlogDate(post.dateModified)}` : formatBlogDate(post.date)}</p>
                   </div>
                 </Link>
               ))}
@@ -246,15 +222,13 @@ export default function BlogPage() {
               <p className="font-poppins text-[10px] font-semibold uppercase tracking-[0.1em] text-[#806b5e]">{filteredPosts.length} article{filteredPosts.length > 1 ? "s" : ""}</p>
             </div>
 
-            {isLoading ? (
-              <div className="grid gap-5 sm:grid-cols-2 xl:gap-6"><PostCardSkeleton /><PostCardSkeleton /><PostCardSkeleton /><PostCardSkeleton /></div>
-            ) : paginatedPosts.length > 0 ? (
+            {paginatedPosts.length > 0 ? (
               <>
                 <div className="grid gap-5 sm:grid-cols-2 xl:gap-6">
                   {paginatedPosts.map((post) => (
                     <article key={post.id} className="group flex min-h-[470px] flex-col overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] transition-colors hover:bg-white">
                       <Link href={`/blog/${post.slug}`} className="relative min-h-[230px] overflow-hidden bg-[#f1eee9]" aria-label={`Lire ${post.title.fr}`}>
-                        <Image src={post.image} alt={post.title.fr} fill className="object-cover transition-transform duration-500 group-hover:scale-[1.035]" sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 38vw" />
+                        <Image src={post.image} alt={post.imageAlt} fill className="object-cover transition-transform duration-500 group-hover:scale-[1.035]" sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 38vw" />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#34231a]/15 via-transparent to-transparent" />
                         <span className="absolute left-3 top-3 border border-[#a8742a]/50 bg-[#fffaf2]/95 px-2.5 py-1 font-poppins text-[9px] font-bold uppercase tracking-[0.14em] text-[#704717]">{getCategoryLabel(post.category)}</span>
                       </Link>
@@ -265,8 +239,7 @@ export default function BlogPage() {
                         <p className="mt-3 line-clamp-3 font-poppins text-xs leading-[1.7] text-[#735c4d] sm:text-sm">{post.excerpt.fr}</p>
                         <Link href={`/blog/${post.slug}`} className="mt-5 inline-flex w-fit items-center gap-2 border-b border-[#8e6228] pb-1 font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-[#5c3d1d] transition-colors hover:text-[#b47720]">Lire l&apos;article <ArrowRight className="h-3.5 w-3.5" /></Link>
                         <div className="mt-auto flex flex-wrap justify-between gap-3 border-t border-[#b9812f]/25 pt-5 font-poppins text-[9px] font-semibold uppercase tracking-[0.06em] text-[#806b5e]">
-                          <span className="flex items-center gap-1.5"><User className="h-3.5 w-3.5 text-[#b47720]" />{post.author}</span>
-                          <span className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5 text-[#b47720]" />{formatBlogDate(post.date)}</span>
+                          <span className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5 text-[#b47720]" />{post.dateModified ? `Mis à jour le ${formatBlogDate(post.dateModified)}` : formatBlogDate(post.date)}</span>
                         </div>
                       </div>
                     </article>

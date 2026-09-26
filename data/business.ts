@@ -1,10 +1,12 @@
 // Public facts extracted from the existing contact/footer and checkout UI.
 // Keep secrets out of this module: it is also shared by client components.
+import { SITE_URL } from "@/lib/site";
+
 export const SHIPPING_CONFIG = { fee: 30, freeThreshold: 500, currency: "MAD" } as const;
 
 export const BUSINESS_INFO = {
   name: "Pâtisserie Les Jumeaux",
-  website: "https://www.lesjumeaux.ma",
+  website: SITE_URL,
   contact: {
     phone: "+212 607 062 207",
     phone2: "+212 522 581 023",
@@ -60,10 +62,10 @@ export const BUSINESS_INFO = {
   paymentMethods: ["Paiement à la livraison (COD)"],
   pickupAvailable: null, // Collect a preference; do not promise pickup is confirmed.
   ordering: {
-    catalogUrl: "https://www.lesjumeaux.ma/products",
-    checkoutUrl: "https://www.lesjumeaux.ma/checkout",
-    customCakeUrl: "https://www.lesjumeaux.ma/demande-gateau-personnalise",
-    recruitmentUrl: "https://www.lesjumeaux.ma/recrutement",
+    catalogUrl: `${SITE_URL}/products`,
+    checkoutUrl: `${SITE_URL}/checkout`,
+    customCakeUrl: `${SITE_URL}/demande-gateau-personnalise`,
+    recruitmentUrl: `${SITE_URL}/recrutement`,
     process: "Choisir les produits, ajouter au panier, se connecter avec un compte vérifié, renseigner la livraison, envoyer la commande. Confirmation finale par l’équipe sur WhatsApp.",
     whatsappDraftOnly: true,
   },

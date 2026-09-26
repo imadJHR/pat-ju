@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check, ShoppingBag } from "lucide-react";
+import { ArrowRight, ShoppingBag } from "@/components/brand-icons";
 
+import { ProductDetailActions } from "@/components/product-detail-actions";
+import { getProductCategoryByKey } from "@/lib/product-categories";
+import { getProductMetaDescription, getPublicProductDescription } from "@/lib/product-copy";
 import {
   getPublicProductBySlug,
   getRelatedPublicProducts,
@@ -14,11 +17,7 @@ import {
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
 function productName(product: { name: { fr: string; en: string; ar: string } }) {
-  return product.name.fr || product.name.en || product.name.ar || "Produit";
-}
-
-function productDescription(product: { description: { fr: string; en: string; ar: string } }) {
-  return product.description.fr || product.description.en || product.description.ar || "";
+  return (product.name.fr || product.name.en || product.name.ar || "Produit").trim();
 }
 
 export function generateStaticParams() {
@@ -31,16 +30,22 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) return {};
 
   const name = productName(product);
-  const description = productDescription(product) || `${name} chez Pâtisserie Les Jumeaux à Casablanca.`;
+  const description = getProductMetaDescription({
+    id: product.id,
+    name,
+    category: product.categoryLabel,
+    price: product.price,
+    unit: product.unit,
+  });
   const url = product.url;
   const image = product.images[0];
 
   return {
-    title: `${name} | Pâtisserie Les Jumeaux`,
+    title: { absolute: `${name} | Les Jumeaux` },
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: `${name} | Pâtisserie Les Jumeaux`,
+      title: `${name} | Les Jumeaux`,
       description,
       url,
       type: "website",
@@ -48,7 +53,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} | Pâtisserie Les Jumeaux`,
+      title: `${name} | Les Jumeaux`,
       description,
       images: image ? [image] : undefined,
     },
@@ -61,37 +66,36 @@ export default async function ProductPage({ params }: ProductPageProps) {
   if (!product) notFound();
 
   const name = productName(product);
-  const description = productDescription(product);
+  const description = getPublicProductDescription(product.description.fr || product.description.en || product.description.ar || "");
   const ingredients = product.ingredients.fr.filter(Boolean);
-  const related = getRelatedPublicProducts(product, 3);
-  const unitLabel = product.normalizedUnit === "kg" ? "kg" : "pièce";
-  const availability = product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
+  const related = getRelatedPublicProducts(product, 6);
+  const categoryLanding = getProductCategoryByKey(product.categoryKey);
+  const unitLabel = product.unit === "kg" ? "kg" : product.unit === "piece" ? "pièce" : undefined;
 
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
     image: product.images.map(image => image.startsWith("http") ? image : `${SITE_URL}${image}`),
-    description: description || undefined,
-    sku: product.id,
     category: product.categoryLabel,
     offers: {
       "@type": "Offer",
       url: product.url,
       price: product.price,
       priceCurrency: "MAD",
-      availability,
     },
   };
 
+  const breadcrumbItems = [
+    { name: "Accueil", item: SITE_URL },
+    { name: "Produits", item: `${SITE_URL}/products` },
+    ...(categoryLanding ? [{ name: categoryLanding.label, item: `${SITE_URL}/products/${categoryLanding.slug}` }] : []),
+    { name, item: product.url },
+  ];
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Accueil", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Produits", item: `${SITE_URL}/products` },
-      { "@type": "ListItem", position: 3, name, item: product.url },
-    ],
+    itemListElement: breadcrumbItems.map((item, index) => ({ "@type": "ListItem", position: index + 1, ...item })),
   };
 
   return (
@@ -102,6 +106,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <ArrowRight className="h-3 w-3" />
           <Link href="/products" className="transition-colors hover:text-[#b47720]">Produits</Link>
           <ArrowRight className="h-3 w-3" />
+          {categoryLanding ? <><Link href={`/products/${categoryLanding.slug}`} className="transition-colors hover:text-[#b47720]">{categoryLanding.label}</Link><ArrowRight className="h-3 w-3" /></> : null}
           <span className="text-[#34231a]">{name}</span>
         </div>
       </section>
@@ -128,19 +133,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <div className="py-5 sm:pr-5">
                 <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-[#856443]">Prix</p>
                 <p className="mt-2 font-poppins text-2xl font-extrabold text-[#b47720]">{product.price.toFixed(0)} MAD</p>
-                <p className="mt-1 font-poppins text-xs text-[#70574a]">/ {unitLabel}</p>
+                {unitLabel ? <p className="mt-1 font-poppins text-xs text-[#70574a]">/ {unitLabel}</p> : null}
               </div>
               <div className="border-t border-[#b9812f]/25 py-5 sm:border-l sm:border-t-0 sm:px-5">
-                <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-[#856443]">Disponibilité</p>
-                <p className="mt-3 inline-flex items-center gap-2 font-poppins text-sm font-semibold text-[#34231a]">
-                  <Check className="h-4 w-4 text-[#b47720]" />
-                  {product.inStock ? "En stock" : "Indisponible"}
-                </p>
+                <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-[#856443]">Catégorie</p>
+                <p className="mt-3 font-poppins text-sm font-semibold text-[#34231a]">{product.categoryLabel}</p>
               </div>
-              <div className="border-t border-[#b9812f]/25 py-5 sm:border-l sm:border-t-0 sm:pl-5">
+              {unitLabel ? <div className="border-t border-[#b9812f]/25 py-5 sm:border-l sm:border-t-0 sm:pl-5">
                 <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-[#856443]">Format</p>
                 <p className="mt-2 font-poppins text-sm font-semibold text-[#34231a]">{unitLabel}</p>
-              </div>
+              </div> : null}
             </div>
 
             {ingredients.length ? (
@@ -150,7 +152,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
             ) : null}
 
-            <Link href="/products" className="mt-10 inline-flex min-h-12 w-fit items-center gap-3 border border-[#34231a] bg-[#34231a] px-6 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:border-[#b47720] hover:bg-[#b47720]">
+            <ProductDetailActions
+              product={{
+                id: product.id,
+                name,
+                price: product.price,
+                unit: product.normalizedUnit,
+                displayUnit: product.unit,
+                quantityStep: product.quantityStep || (product.normalizedUnit === "kg" ? 0.5 : 1),
+                inStock: product.inStock,
+                images: product.images,
+                category: product.category,
+              }}
+            />
+
+            <Link href="/products" className="mt-5 inline-flex min-h-12 w-fit items-center gap-3 border border-[#34231a] px-6 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-[#34231a] transition-colors hover:border-[#b47720] hover:bg-[#b47720] hover:text-white">
               <ShoppingBag className="h-4 w-4" />
               Voir la collection
             </Link>
@@ -166,11 +182,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-[#95672c]">Même catégorie</p>
                 <h2 className="mt-3 font-poppins text-3xl font-extrabold uppercase tracking-[-0.04em] text-[#34231a] sm:text-5xl">Produits associés</h2>
               </div>
-              <Link href={`/products?category=${product.categoryKey}`} className="inline-flex items-center gap-3 border-b border-[#34231a] pb-1 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-[#34231a]">
+              <Link href={categoryLanding ? `/products/${categoryLanding.slug}` : "/products"} className="inline-flex items-center gap-3 border-b border-[#34231a] pb-1 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-[#34231a]">
                 Voir la catégorie <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {related.map(item => {
                 const relatedName = productName(item);
                 return (
@@ -181,7 +197,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <div className="p-5">
                       <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.16em] text-[#95672c]">{item.categoryLabel}</p>
                       <h3 className="mt-2 font-poppins text-lg font-bold leading-tight text-[#34231a]">{relatedName}</h3>
-                      <p className="mt-3 font-poppins text-sm font-extrabold text-[#b47720]">{item.price.toFixed(0)} MAD / {item.normalizedUnit === "kg" ? "kg" : "pièce"}</p>
+                      <p className="mt-3 font-poppins text-sm font-extrabold text-[#b47720]">{item.price.toFixed(0)} MAD{item.unit ? ` / ${item.unit === "kg" ? "kg" : "pièce"}` : ""}</p>
                     </div>
                   </Link>
                 );

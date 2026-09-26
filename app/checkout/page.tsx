@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SignInButton } from "@clerk/nextjs";
-import { ArrowLeft, Check, LockKeyhole, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Check, LockKeyhole, ShoppingBag } from "@/components/brand-icons";
 
 import { CheckoutForm } from "@/components/checkout-form";
 import { useAuth } from "@/hooks/use-auth";
@@ -24,8 +24,19 @@ function PageFrame({ children }: { children: React.ReactNode }) {
 
 export default function CheckoutPage() {
   const [orderData, setOrderData] = useState<OrderData | null>(null);
+  const [authWaitExpired, setAuthWaitExpired] = useState(false);
   const { getItemCount } = useCart();
   const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading) {
+      setAuthWaitExpired(false);
+      return;
+    }
+
+    const timeout = window.setTimeout(() => setAuthWaitExpired(true), 2500);
+    return () => window.clearTimeout(timeout);
+  }, [loading]);
 
   const handleOrderComplete = (data: OrderData) => {
     setOrderData(data);
@@ -34,7 +45,7 @@ export default function CheckoutPage() {
     localStorage.setItem("orders", JSON.stringify(orders));
   };
 
-  if (loading) {
+  if (loading && !authWaitExpired) {
     return (
       <PageFrame>
         <div className="mx-auto flex min-h-[70dvh] max-w-[1500px] items-center justify-center px-5">
@@ -48,13 +59,13 @@ export default function CheckoutPage() {
     return (
       <PageFrame>
         <main className="mx-auto flex min-h-[calc(100dvh-72px)] w-full max-w-[1500px] items-center px-5 py-14 sm:px-8 lg:px-12">
-          <section className="grid w-full overflow-hidden border border-[#a8742a]/40 bg-[#fffaf2] lg:grid-cols-[.82fr_1.18fr]">
+          <section className="grid w-full max-w-[calc(100vw-40px)] overflow-hidden border border-[#a8742a]/40 bg-[#fffaf2] lg:max-w-none lg:grid-cols-[.82fr_1.18fr]">
             <div className="flex min-h-64 items-center justify-center bg-[#34231a] p-10 text-[#d7a34b] sm:min-h-80">
               <LockKeyhole className="h-24 w-24 stroke-1" />
             </div>
             <div className="p-7 sm:p-12 lg:p-16">
               <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.18em] text-[#a36c23]">Dernière étape</p>
-              <h1 className="mt-4 max-w-3xl font-poppins text-[clamp(2.6rem,6vw,5.8rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.06em] text-[#34231a]">
+              <h1 className="mt-4 max-w-3xl text-wrap font-poppins text-[clamp(2.05rem,10vw,5.8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[#34231a] sm:tracking-[-0.06em]">
                 Connectez-vous pour commander
               </h1>
               <p className="mt-6 max-w-xl font-poppins text-sm leading-6 text-[#70574a]">
@@ -121,7 +132,7 @@ export default function CheckoutPage() {
             <ArrowLeft className="h-4 w-4" />Retour aux produits
           </Link>
           <div className="mt-8 grid gap-7 lg:grid-cols-[1fr_.6fr] lg:items-end">
-            <h1 className="font-poppins text-[clamp(3.3rem,8vw,8rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.07em] text-[#34231a]">
+            <h1 className="font-poppins text-[clamp(2.25rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.95] text-[#34231a]">
               Finalisez
               <span className="block text-[#b47720]">votre commande</span>
             </h1>

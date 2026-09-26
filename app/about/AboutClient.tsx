@@ -4,7 +4,7 @@ import type { ElementType } from "react";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, CakeSlice, Gem, Lightbulb, MapPin, ScrollText } from "lucide-react";
+import { ArrowDown, ArrowRight, CakeSlice, Gem, Lightbulb, MapPin, ScrollText } from "@/components/brand-icons";
 import { motion } from "framer-motion";
 
 import heritageImage from "@/public/a2.jpg";
@@ -15,88 +15,88 @@ type Language = "fr" | "ar" | "en";
 
 const translations = {
   fr: {
-    title: "Les Jumeaux",
-    subtitle: "L’excellence pâtissière et boulangère à Casablanca",
-    eyebrow: "Maison artisanale à Casablanca",
-    introduction: "Une maison familiale où la tradition marocaine rencontre une pâtisserie contemporaine, préparée chaque jour avec la même exigence.",
+    title: "Pâtisserie Les Jumeaux à Casablanca",
+    subtitle: "Pâtisserie, gâteaux et boulangerie",
+    eyebrow: "Pâtisserie & boulangerie à Casablanca",
+    introduction: "Une sélection de pâtisseries marocaines, de gâteaux et de créations pour les moments à partager.",
     explore: "Découvrir notre histoire",
-    stats: [["1952", "Naissance de la maison"], ["03", "Générations"], ["Casa", "Trois adresses"]],
+    stats: [["Casa", "Pâtisserie à Casablanca"], ["04", "Adresses référencées"], ["FR", "Accueil en français"]],
     heritage: {
-      eyebrow: "Notre parcours",
-      title: "Notre Histoire : Tradition et Expansion",
-      introduction: "Trois étapes, une même passion : transmettre des recettes authentiques tout en faisant évoluer le savoir-faire de la maison.",
-      era1_year: "1952",
-      era1_title: "Les Racines de la Maison",
-      era1_content: "La première pierre de notre héritage est posée, guidée par une passion pour les saveurs authentiques du Maroc.",
-      era2_year: "1985",
-      era2_title: "Transmission et Évolution",
-      era2_content: "La seconde génération reprend le flambeau, modernisant l’artisanat pour répondre à l’attrait croissant de Casablanca pour la qualité.",
-      era3_year: "Aujourd’hui",
-      era3_title: "Pâtisserie Les Jumeaux : Plusieurs Adresses",
-      era3_content: "Nous servons nos clients depuis nos adresses à Casablanca — Florida, Moustakbal et Ain Sebaa — avec la même exigence en pâtisserie, boulangerie et viennoiserie.",
+      eyebrow: "Les activités",
+      title: "Les catégories du catalogue",
+      introduction: "Les Jumeaux présente à Casablanca un catalogue de pâtisserie et de boulangerie, consultable en ligne par catégories.",
+      era1_year: "Pâtisserie",
+      era1_title: "Gâteaux et pâtisseries",
+      era1_content: "Le catalogue regroupe des pâtisseries et des gâteaux sous différentes références.",
+      era2_year: "Boulangerie",
+      era2_title: "Pains et viennoiseries",
+      era2_content: "Les catégories Boulangerie et Viennoiserie permettent de retrouver les produits correspondants.",
+      era3_year: "Autres catégories",
+      era3_title: "Beldi et salé",
+      era3_content: "Le catalogue comporte également les catégories Beldi et Salé.",
     },
     craftsmanship: {
       eyebrow: "Le savoir-faire",
-      title: "Le Geste de l’Artisan",
-      content: "Nos maîtres boulangers et pâtissiers façonnent chaque création à la main. De la préparation de la pâte aux délicats motifs de décoration, chaque geste témoigne d’un savoir-faire unique et d’une passion inébranlable.",
-      note: "Préparé chaque jour dans notre atelier",
+      title: "Le goût des créations",
+      content: "Le catalogue permet de parcourir les pâtisseries, les gâteaux, les viennoiseries et les produits de boulangerie proposés sous le nom Les Jumeaux.",
+      note: "Les catégories telles qu’elles figurent au catalogue",
     },
     ingredients: {
       eyebrow: "La sélection",
-      title: "Le Secret de nos Ingrédients",
-      content: "Nous sélectionnons les trésors de notre terroir : miel pur de l’Atlas, amandes de Tafilalet et fleur d’oranger distillée traditionnellement. C’est notre engagement envers une qualité sans compromis.",
-      note: "Des ingrédients choisis pour leur goût, leur fraîcheur et leur origine.",
+      title: "La justesse des produits",
+      content: "Le catalogue met en avant des pâtisseries marocaines, gâteaux, viennoiseries et coffrets travaillés avec soin. Chaque fiche produit conserve ses informations propres, sans promesse ajoutée.",
+      note: "Des informations produit conservées depuis le catalogue existant.",
     },
     values: {
-      eyebrow: "Nos engagements",
-      title: "Nos Valeurs Fondamentales",
-      quality: "Qualité Premium",
-      qualityDesc: "Des ingrédients nobles pour un goût d’exception.",
-      tradition: "Respect des Traditions",
-      traditionDesc: "Des recettes ancestrales qui racontent une histoire.",
-      innovation: "Innovation Créative",
-      innovationDesc: "Des créations inspirées qui surprennent les palais.",
+      eyebrow: "Informations utiles",
+      title: "Parcourir et contacter",
+      quality: "Le catalogue",
+      qualityDesc: "Consultez les catégories et les fiches produit disponibles en ligne.",
+      tradition: "Les adresses",
+      traditionDesc: "Retrouvez les lieux et les informations publiés sur la page Contact.",
+      innovation: "Les demandes",
+      innovationDesc: "Un formulaire dédié permet de transmettre une demande de gâteau personnalisé.",
     },
     cta: {
       eyebrow: "Les Jumeaux · Casablanca",
-      title: "Visitez l’une de nos adresses",
-      content: "Chaque pâtisserie est un chapitre de notre livre de famille. Nous vous invitons à le découvrir.",
-      button: "Découvrir nos créations",
+      title: "Les Jumeaux à Casablanca",
+      content: "Consultez les coordonnées et les lieux répertoriés avant votre visite.",
+      button: "Voir les adresses",
     },
     breadcrumb: { home: "Accueil", about: "À Propos" },
   },
   en: {
     title: "Les Jumeaux",
     subtitle: "Pastry and bakery excellence in Casablanca",
-    eyebrow: "Artisanal house in Casablanca",
-    introduction: "A family house where Moroccan tradition meets contemporary pastry, made every day with the same exacting standards.",
+    eyebrow: "Pastry and bakery in Casablanca",
+    introduction: "A selection of Moroccan pastries, cakes and creations for moments to share.",
     explore: "Discover our story",
-    stats: [["1952", "The house begins"], ["03", "Generations"], ["Casa", "Three locations"]],
+    stats: [["Casa", "Pastry in Casablanca"], ["04", "Listed locations"], ["FR", "French catalog"]],
     heritage: {
       eyebrow: "Our journey",
-      title: "Our Story: Tradition and Growth",
-      introduction: "Three defining moments, one passion: preserving authentic recipes while evolving the craft of our house.",
-      era1_year: "1952",
-      era1_title: "The Roots of the House",
-      era1_content: "The foundation of our heritage was laid, driven by a passion for Morocco’s authentic flavors.",
-      era2_year: "1985",
-      era2_title: "Transmission and Evolution",
-      era2_content: "The second generation took over, modernizing the craft to meet Casablanca’s growing demand for quality.",
-      era3_year: "Today",
-      era3_title: "Les Jumeaux: Multiple Locations",
-      era3_content: "We welcome our customers in Casablanca — Florida, Moustakbal and Ain Sebaa — with the same standards in pastry, bakery and viennoiserie.",
+      title: "A signature rooted in Casablanca",
+      introduction: "Three markers, one standard: a generous catalog, refined creations and accessible locations across the city.",
+      era1_year: "Creations",
+      era1_title: "The Les Jumeaux taste",
+      era1_content: "Pastries, bakery, viennoiserie and celebration cakes make up the Les Jumeaux universe.",
+      era2_year: "Workshop",
+      era2_title: "Daily craft",
+      era2_content: "The catalog highlights precise gestures, careful finishing and generous presentation.",
+      era3_year: "Casa",
+      era3_title: "Several locations",
+      era3_content: "Les Jumeaux welcomes customers in Casablanca, with locations listed in the site's practical information.",
     },
     craftsmanship: {
       eyebrow: "Our craft",
-      title: "The Artisan’s Touch",
+      title: "A taste for every occasion",
       content: "Our master bakers and pastry chefs craft every creation by hand. From dough preparation to delicate decorative details, each gesture reflects unique expertise and unwavering passion.",
       note: "Made daily in our workshop",
     },
     ingredients: {
       eyebrow: "Our selection",
-      title: "The Secret of Our Ingredients",
-      content: "We select treasures from our land: pure Atlas honey, Tafilalet almonds and traditionally distilled orange blossom. This is our commitment to uncompromising quality.",
-      note: "Ingredients selected for their taste, freshness and origin.",
+      title: "Product clarity",
+      content: "The catalog presents Moroccan pastries, cakes, viennoiseries and gift boxes with care. Each product keeps its own existing information, without added claims.",
+      note: "Product information is preserved from the existing catalog.",
     },
     values: {
       eyebrow: "Our commitments",
@@ -119,23 +119,23 @@ const translations = {
   ar: {
     title: "حلويات التوأم",
     subtitle: "التميز في الحلويات والمخبوزات بالدار البيضاء",
-    eyebrow: "دار حرفية في الدار البيضاء",
-    introduction: "دار عائلية تجمع بين التقاليد المغربية وفن الحلويات المعاصر، بإتقان يتجدد كل يوم.",
+    eyebrow: "حلويات ومخبوزات في الدار البيضاء",
+    introduction: "تشكيلة من الحلويات المغربية والكعكات والإبداعات للحظات المشتركة.",
     explore: "اكتشف قصتنا",
-    stats: [["1952", "بداية الدار"], ["03", "أجيال"], ["كازا", "ثلاثة فروع"]],
+    stats: [["كازا", "حلويات في الدار البيضاء"], ["04", "عناوين مذكورة"], ["FR", "كتالوج بالفرنسية"]],
     heritage: {
       eyebrow: "مسيرتنا",
-      title: "قصتنا: تقليد وتوسع",
-      introduction: "ثلاث محطات وشغف واحد: الحفاظ على الوصفات الأصيلة وتطوير خبرة الدار عبر الأجيال.",
-      era1_year: "1952",
-      era1_title: "جذور الدار",
-      era1_content: "وُضعت اللبنة الأولى لإرثنا، مدفوعة بشغف النكهات الأصيلة للمغرب.",
-      era2_year: "1985",
-      era2_title: "التوارث والتطور",
-      era2_content: "تولى الجيل الثاني المشعل، مجدداً الحرفية لتلبية الإقبال المتزايد في الدار البيضاء على الجودة.",
-      era3_year: "اليوم",
-      era3_title: "حلويات التوأم: عدة فروع",
-      era3_content: "نستقبل زبائننا في الدار البيضاء — فلوريدا والمستقبل وعين السبع — بنفس الإتقان في الحلويات والمخبوزات والڤيونواظري.",
+      title: "بصمة في الدار البيضاء",
+      introduction: "ثلاث علامات ومعيار واحد: كتالوج غني، إبداعات أنيقة، وعناوين مذكورة داخل المدينة.",
+      era1_year: "إبداعات",
+      era1_title: "مذاق Les Jumeaux",
+      era1_content: "تشكل الحلويات والمخبوزات والڤيونواظري وكعكات المناسبات عالم Les Jumeaux.",
+      era2_year: "الورشة",
+      era2_title: "حرفة يومية",
+      era2_content: "يعكس الكتالوج دقة العمل، العناية بالتشطيب، والتقديم السخي.",
+      era3_year: "كازا",
+      era3_title: "عدة عناوين",
+      era3_content: "تستقبل Les Jumeaux زبائنها في الدار البيضاء، مع عناوين مذكورة في معلومات الموقع العملية.",
     },
     craftsmanship: {
       eyebrow: "خبرتنا",
@@ -145,9 +145,9 @@ const translations = {
     },
     ingredients: {
       eyebrow: "اختيارنا",
-      title: "سر مكوناتنا",
-      content: "نختار كنوز تراثنا: عسل الأطلس النقي، لوز تافيلالت وزهر البرتقال المقطر تقليدياً. هذا هو التزامنا بجودة لا تقبل المساومة.",
-      note: "مكونات مختارة لمذاقها وطراوتها وأصلها.",
+      title: "وضوح المنتجات",
+      content: "يعرض الكتالوج حلويات مغربية، كعكات، ڤيونواظري وصناديق هدايا بعناية. تحتفظ كل صفحة منتج بمعلوماتها الموجودة دون وعود إضافية.",
+      note: "معلومات المنتجات محفوظة من الكتالوج الحالي.",
     },
     values: {
       eyebrow: "التزاماتنا",
@@ -233,7 +233,7 @@ export default function AboutClient() {
             <Image src={heritageImage} alt="Assortiment artisanal Les Jumeaux" fill priority className="object-cover object-center" sizes="(max-width: 1024px) 100vw, 48vw" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#2a190f]/45 via-transparent to-transparent" />
             <p className="absolute bottom-5 left-5 border border-[#b9812f]/50 bg-[#fffaf2]/95 px-3 py-2 font-poppins text-[9px] font-bold uppercase tracking-[0.16em] text-[#704717] sm:bottom-7 sm:left-7 rtl:left-auto rtl:right-5 sm:rtl:right-7">
-              Depuis 1952
+              Pâtisserie Les Jumeaux
             </p>
           </motion.div>
 
@@ -347,6 +347,9 @@ export default function AboutClient() {
             <CakeSlice className="h-4 w-4" />
             {t.cta.button}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+          </Link>
+          <Link href="/contact" className="inline-flex min-h-13 w-fit items-center border border-white/45 px-6 py-3 font-poppins text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:border-[#efd49b] hover:text-[#efd49b]">
+            Coordonnées et adresses
           </Link>
         </div>
       </section>

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, ChefHat, Croissant, ShoppingBag } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChefHat, Croissant, ShoppingBag } from "@/components/brand-icons";
 import RecruitmentForm from "./recruitment-form";
 import { RECRUITMENT_EMAIL } from "@/lib/recruitment-options";
 import { AuthGate } from "@/app/demande-gateau-personnalise/auth-gate";
+import { SITE_URL, siteUrl } from "@/lib/site";
 
-const url = "https://www.lesjumeaux.ma/recrutement";
-const title = "Recrutement à Casablanca | Pâtisserie Les Jumeaux";
-const description = "Envie de travailler chez Les Jumeaux à Casablanca ? Déposez votre candidature spontanée en pâtisserie, boulangerie ou vente et envoyez votre CV à notre équipe.";
+const url = siteUrl("/recrutement");
+const title = "Recrutement pâtisserie Casablanca | Les Jumeaux";
+const description = "Candidatez spontanément auprès de Pâtisserie Les Jumeaux à Casablanca pour les domaines proposés : pâtisserie, boulangerie ou vente. Aucune offre ouverte n’est annoncée sur cette page.";
 export const metadata: Metadata = {
   title: { absolute: title }, description,
   alternates: { canonical: url },
@@ -27,8 +28,8 @@ const faqs = [
 export default function RecruitmentPage() {
   const structuredData = {
     "@context": "https://schema.org", "@graph": [
-      { "@type": "WebPage", "@id": `${url}#page`, url, name: title, description, inLanguage: "fr-MA", about: { "@type": "Organization", name: "Pâtisserie Les Jumeaux", url: "https://www.lesjumeaux.ma" } },
-      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Accueil", item: "https://www.lesjumeaux.ma" }, { "@type": "ListItem", position: 2, name: "Recrutement", item: url }] },
+      { "@type": "WebPage", "@id": `${url}#page`, url, name: title, description, inLanguage: "fr-MA", about: { "@type": "Organization", name: "Pâtisserie Les Jumeaux", url: SITE_URL } },
+      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Accueil", item: SITE_URL }, { "@type": "ListItem", position: 2, name: "Recrutement", item: url }] },
     ],
   };
   return (
@@ -40,13 +41,13 @@ export default function RecruitmentPage() {
         <div className="mx-auto grid max-w-[1472px] border border-[#b9812f]/40 lg:grid-cols-[1.3fr_1fr]">
           <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-12">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#94621c]">Recrutement · Casablanca</p>
-            <h1 className="my-10 text-[clamp(2.65rem,5.5vw,6rem)] font-extrabold uppercase leading-[0.96] tracking-[-0.065em]">Votre talent.<br /><span className="text-[#b9812f]">Notre prochain<br />chapitre.</span></h1>
-            <p className="max-w-lg text-sm leading-7 text-[#735c4d]">Vous aimez le travail bien fait, la pâtisserie ou le contact avec les clients ? Faites-nous découvrir votre parcours et votre envie de rejoindre Pâtisserie Les Jumeaux à Casablanca.</p>
+            <h1 className="my-10 text-[clamp(2.65rem,5.5vw,6rem)] font-extrabold uppercase leading-[0.96] tracking-[-0.065em]">Rejoindre{" "}<span className="text-[#b9812f]">Les Jumeaux</span>{" "}à Casablanca</h1>
+            <p className="max-w-lg text-sm leading-7 text-[#735c4d]">La page recueille des candidatures spontanées pour les domaines de la pâtisserie, de la boulangerie et de la vente. Elle ne présente pas d’offres d’emploi actuellement ouvertes.</p>
             <a href="#candidature" className="mt-8 inline-flex min-h-12 items-center justify-between gap-8 self-start bg-[#34231a] px-6 py-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#8c5c1c]">Déposer mon CV <ArrowDown size={16} /></a>
           </div>
           <div className="relative min-h-[320px] border-t border-[#b9812f]/30 sm:min-h-[420px] lg:border-l lg:border-t-0">
-            <Image src="/a1.jpg" alt="Pâtisseries et millefeuilles de la maison Les Jumeaux" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#24170f]/95 to-transparent px-6 pb-8 pt-24 text-[#fffaf2] sm:px-10"><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#efd49b]">Les Jumeaux · La maison</p><p className="mt-3 text-2xl font-semibold tracking-[-0.04em]">Le goût du travail bien fait.</p></div>
+            <Image src="/a1.jpg" alt="Pâtisseries et millefeuilles Les Jumeaux" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#24170f]/95 to-transparent px-6 pb-8 pt-24 text-[#fffaf2] sm:px-10"><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#efd49b]">Pâtisserie Les Jumeaux · Casablanca</p><p className="mt-3 text-2xl font-semibold tracking-[-0.04em]">Le goût du travail bien fait.</p></div>
           </div>
         </div>
       </section>
@@ -54,7 +55,7 @@ export default function RecruitmentPage() {
         <div className="mx-auto max-w-[1472px]">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#94621c]">Quel est votre savoir-faire ?</p>
           <h2 className="mt-3 text-3xl font-extrabold uppercase tracking-[-0.04em] sm:text-4xl">À chacun son métier.</h2>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#735c4d]">Pâtisserie, boulangerie, vente : indiquez le domaine dans lequel vous souhaitez travailler. Nous accueillons ici vos candidatures spontanées, selon les besoins de la maison.</p>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#735c4d]">Pâtisserie, boulangerie, vente : indiquez le domaine dans lequel vous souhaitez travailler. Nous accueillons ici vos candidatures spontanées, selon les besoins de l’équipe.</p>
           <div className="mt-8 grid gap-4 md:grid-cols-3">{[
             { icon: ChefHat, title: "Pâtisserie", text: "Le goût des belles créations, la précision du geste et le soin des finitions." },
             { icon: Croissant, title: "Boulangerie", text: "Un intérêt pour les pâtes, la viennoiserie et les différentes étapes de fabrication." },

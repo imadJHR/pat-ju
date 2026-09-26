@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Check, Minus, Plus, ShoppingBag, X } from "lucide-react";
+import { Minus, Plus, ShoppingBag, X } from "@/components/brand-icons";
+import { getPublicProductDescription } from "@/lib/product-copy";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Product } from "@/types/product";
@@ -33,7 +34,7 @@ export function QuickViewModal({ product, isOpen, onClose, onAddToCart }: QuickV
   if (!product) return null;
 
   const name = product.name.fr || "";
-  const description = product.description.fr || "";
+  const description = getPublicProductDescription(product.description.fr || "");
   const category = product.category.fr || "";
   const ingredients = product.ingredients?.fr?.filter(Boolean).join(", ");
   const total = product.price * quantity;
@@ -102,7 +103,7 @@ export function QuickViewModal({ product, isOpen, onClose, onAddToCart }: QuickV
             <div className="border-b border-[#a8742a]/30 pb-7">
               <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#a26b22]">{category}</p>
               <h2 className="mt-4 max-w-xl font-poppins text-[clamp(2.2rem,5vw,4.8rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.06em] text-[#34231a]">{name}</h2>
-              <p className="mt-5 max-w-xl font-poppins text-sm leading-6 text-[#70574a] sm:text-base">{description}</p>
+              {description ? <p className="mt-5 max-w-xl font-poppins text-sm leading-6 text-[#70574a] sm:text-base">{description}</p> : null}
             </div>
 
             <div className="grid gap-5 border-b border-[#a8742a]/30 py-6 sm:grid-cols-2 sm:items-end">
@@ -110,7 +111,7 @@ export function QuickViewModal({ product, isOpen, onClose, onAddToCart }: QuickV
                 <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-[#856443]">Prix</p>
                 <p className="mt-2 font-poppins text-3xl font-extrabold text-[#b47720]">
                   {product.price.toFixed(0)} MAD
-                  <span className="ml-2 text-xs font-medium text-[#70574a]">/ {unit === "kg" ? "kg" : "pièce"}</span>
+                  {product.unit ? <span className="ml-2 text-xs font-medium text-[#70574a]">/ {unit === "kg" ? "kg" : "pièce"}</span> : null}
                 </p>
               </div>
 
@@ -118,7 +119,7 @@ export function QuickViewModal({ product, isOpen, onClose, onAddToCart }: QuickV
                 <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-[#856443]">Quantité</p>
                 <div className="mt-2 grid h-12 grid-cols-[48px_1fr_48px] border border-[#a8742a]/45 bg-white">
                   <button type="button" onClick={decrease} disabled={quantity <= minimum} aria-label="Diminuer" className="grid place-items-center border-r border-[#a8742a]/35 disabled:opacity-30"><Minus className="h-4 w-4" /></button>
-                  <span className="grid place-items-center font-poppins text-sm font-bold text-[#34231a]">{unit === "piece" ? quantity : quantity.toFixed(2)} {unit === "kg" ? "kg" : ""}</span>
+                  <span className="grid place-items-center font-poppins text-sm font-bold text-[#34231a]">{unit === "piece" ? quantity : quantity.toFixed(2)}{product.unit === "kg" ? " kg" : ""}</span>
                   <button type="button" onClick={increase} disabled={!product.inStock || quantity >= 100} aria-label="Augmenter" className="grid place-items-center border-l border-[#a8742a]/35 disabled:opacity-30"><Plus className="h-4 w-4" /></button>
                 </div>
               </div>
@@ -142,17 +143,13 @@ export function QuickViewModal({ product, isOpen, onClose, onAddToCart }: QuickV
               {product.inStock ? "Ajouter au panier" : "Rupture de stock"}
             </button>
 
-            <div className="mt-7 grid gap-5 sm:grid-cols-[1fr_auto]">
+            <div className="mt-7 grid gap-5">
               {ingredients ? (
                 <div>
                   <h3 className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-[#8a602c]">Ingrédients</h3>
                   <p className="mt-3 font-poppins text-xs leading-6 text-[#70574a]">{ingredients}</p>
                 </div>
-              ) : <div />}
-              <div className="flex items-center gap-2 self-start border border-[#a8742a]/35 px-3 py-2 font-poppins text-[10px] font-semibold text-[#5f452f]">
-                <Check className="h-3.5 w-3.5 text-[#a66b1f]" />
-                {product.inStock ? "En stock" : "Indisponible"}
-              </div>
+              ) : null}
             </div>
           </div>
         </div>

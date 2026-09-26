@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Facebook, Instagram, Mail, MapPin, Phone } from "@/components/brand-icons";
 
 import { BUSINESS_INFO } from "@/data/business";
 
@@ -80,7 +80,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col gap-3 border-t border-[#b9812f]/35 pt-5 font-poppins text-[10px] uppercase tracking-[0.12em] text-[#826653] sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Pâtisserie Les Jumeaux</p>
-          <p>Fait avec soin à Casablanca</p>
+          <p>Les Jumeaux · Casablanca</p>
         </div>
       </div>
     </footer>

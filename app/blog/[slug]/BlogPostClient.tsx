@@ -13,8 +13,7 @@ import {
   Linkedin,
   Share2,
   Twitter,
-  User,
-} from "lucide-react";
+} from "@/components/brand-icons";
 import type { BlogPost } from "@/data/blog-posts";
 
 interface BlogPostClientProps {
@@ -113,16 +112,15 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
               )}
 
               <div className="mt-auto flex flex-wrap gap-x-6 gap-y-3 pt-10 font-poppins text-[9px] font-semibold uppercase tracking-[0.08em] text-[#806b5e]">
-                <span className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-[#b47720]" />{post.author}</span>
-                <span className="flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-[#b47720]" />{formatBlogDate(post.date)}</span>
+                <span className="flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-[#b47720]" />{post.dateModified ? `Mis à jour le ${formatBlogDate(post.dateModified)}` : formatBlogDate(post.date)}</span>
                 <span className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-[#b47720]" />{post.readTime} de lecture</span>
               </div>
             </div>
 
             <div className="relative min-h-[340px] border-t border-[#b9812f]/35 bg-[#f1eee9] sm:min-h-[520px] lg:min-h-[680px] lg:border-l lg:border-t-0">
-              <Image src={post.image} alt={postTitle} fill priority className="object-cover" sizes="(max-width: 1023px) 100vw, 48vw" />
+              <Image src={post.image} alt={post.imageAlt} fill priority className="object-cover" sizes="(max-width: 1023px) 100vw, 48vw" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#34231a]/20 via-transparent to-transparent" />
-              <span className="absolute bottom-5 left-5 border border-[#b9812f]/50 bg-[#fffaf2]/95 px-3 py-2 font-poppins text-[9px] font-bold uppercase tracking-[0.15em] text-[#704717] sm:bottom-7 sm:left-7">Tradition · Maison · Passion</span>
+              <span className="absolute bottom-5 left-5 border border-[#b9812f]/50 bg-[#fffaf2]/95 px-3 py-2 font-poppins text-[9px] font-bold uppercase tracking-[0.15em] text-[#704717] sm:bottom-7 sm:left-7">Tradition · Goût · Partage</span>
             </div>
           </div>
         </header>
@@ -151,7 +149,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
               <section className="border border-[#d7a34b]/35 bg-[#34231a] p-6 text-white sm:p-7">
                 <div className="flex h-10 w-10 items-center justify-center border border-[#d7a34b]/45 text-[#efd49b]"><Share2 className="h-4 w-4" /></div>
                 <h2 className="mt-8 font-poppins text-2xl font-extrabold uppercase tracking-[-0.035em]">Partager l&apos;article</h2>
-                <p className="mt-3 font-poppins text-xs leading-relaxed text-[#e5d6c6]">Faites découvrir cette histoire gourmande autour de vous.</p>
+                <p className="mt-3 font-poppins text-xs leading-relaxed text-[#e5d6c6]">Partagez cet article.</p>
                 <div className="mt-6 grid gap-2">
                   <button type="button" onClick={() => handleShare("facebook")} className="flex min-h-11 items-center gap-3 border border-[#d7a34b]/35 px-4 font-poppins text-[9px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#d7a34b] hover:text-[#34231a]"><Facebook className="h-4 w-4" />Facebook</button>
                   <button type="button" onClick={() => handleShare("twitter")} className="flex min-h-11 items-center gap-3 border border-[#d7a34b]/35 px-4 font-poppins text-[9px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#d7a34b] hover:text-[#34231a]"><Twitter className="h-4 w-4" />Twitter</button>
@@ -159,11 +157,16 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
                 </div>
               </section>
 
-              <section className="border border-[#b9812f]/45 bg-[#fffaf2] p-6 sm:p-7">
-                <div className="flex h-14 w-14 items-center justify-center bg-[#d7a34b] font-poppins text-lg font-extrabold uppercase text-[#34231a]">{post.author.charAt(0)}</div>
-                <p className="mt-7 font-poppins text-[9px] font-bold uppercase tracking-[0.18em] text-[#95672c]">L&apos;auteur</p>
-                <h2 className="mt-2 font-poppins text-xl font-extrabold tracking-[-0.025em] text-[#34231a]">{post.author}</h2>
-                <p className="mt-4 font-poppins text-xs leading-[1.75] text-[#735c4d]">Passionné(e) par la pâtisserie marocaine traditionnelle, {post.author} partage des recettes authentiques et des techniques transmises de génération en génération.</p>
+              <section className="border-t border-[#b9812f]/35 pt-6">
+                <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.16em] text-[#95672c]">À découvrir</p>
+                {post.slug === "moroccan-tea-culture-pastries" ? (
+                  <p className="mt-3 font-poppins text-sm leading-6 text-[#735c4d]">
+                    Retrouvez la <Link href="/products/corne-de-gazelle" className="font-semibold text-[#704717] underline underline-offset-4 hover:text-[#b47720]">corne de gazelle</Link> évoquée dans cet article.
+                  </p>
+                ) : null}
+                <Link href="/products" className="mt-4 inline-flex min-h-10 items-center border-b border-[#8e6228] font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-[#5c3d1d] hover:text-[#b47720]">
+                  Explorer le catalogue
+                </Link>
               </section>
             </aside>
           </div>

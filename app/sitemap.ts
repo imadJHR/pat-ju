@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 
-import { publicProducts, SITE_URL } from "@/lib/public-catalog";
+import { publicProducts } from "@/lib/public-catalog";
+import { PRODUCT_CATEGORY_PAGES } from "@/lib/product-categories";
+import { blogPosts } from "@/data/blog-posts";
+import { siteUrl } from "@/lib/site";
 
 const staticRoutes = [
   { path: "", changeFrequency: "daily" as const, priority: 1 },
@@ -14,7 +17,7 @@ const staticRoutes = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = staticRoutes.map(route => ({
-    url: `${SITE_URL}${route.path}`,
+    url: siteUrl(route.path || "/"),
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
@@ -25,5 +28,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.75,
   }));
 
-  return [...pages, ...productPages].sort((a, b) => (b.priority || 0) - (a.priority || 0));
+  const categoryPages = PRODUCT_CATEGORY_PAGES.map(category => ({
+    url: siteUrl(`/products/${category.slug}`),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  const blogPages = blogPosts.map(post => ({
+    url: siteUrl(`/blog/${post.slug}`),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  return [...pages, ...categoryPages, ...productPages, ...blogPages].sort((a, b) => (b.priority || 0) - (a.priority || 0));
 }

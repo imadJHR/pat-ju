@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Check, ShieldCheck } from "@/components/brand-icons";
 import { motion } from "framer-motion";
 import { SignInButton } from "@clerk/nextjs";
 

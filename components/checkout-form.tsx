@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Banknote, Check, Loader2, MessageCircle, ShoppingBag, Truck } from "lucide-react";
+import { Banknote, Check, Loader2, MessageCircle, ShoppingBag, Truck } from "@/components/brand-icons";
 import * as z from "zod";
 
 import { Input } from "@/components/ui/input";
@@ -223,7 +223,7 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
           </div>
 
           <button type="submit" disabled={isProcessing || items.length === 0} className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#d7a34b] px-4 font-poppins text-xs font-bold uppercase tracking-[0.1em] text-[#34231a] transition-colors hover:bg-[#efd49b] disabled:cursor-not-allowed disabled:opacity-50">
-            {isProcessing ? <><Loader2 className="h-4 w-4 animate-spin" />Traitement...</> : <><ShoppingBag className="h-4 w-4" />Confirmer la commande</>}
+            {isProcessing ? <><Loader2 className="h-4 w-4 animate-pulse" />Traitement...</> : <><ShoppingBag className="h-4 w-4" />Confirmer la commande</>}
           </button>
 
           <div className="grid grid-cols-2 gap-2 pt-1">

@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, FileText, Loader2, Upload, X } from "lucide-react";
+import { ArrowUpRight, Check, FileText, Loader2, Upload, X } from "@/components/brand-icons";
 import { MAX_CV_BYTES, RECRUITMENT_AVAILABILITY, RECRUITMENT_EMAIL, RECRUITMENT_EXPERIENCE, RECRUITMENT_ROLES } from "@/lib/recruitment-options";
 
 const input = "min-h-12 w-full rounded-none border border-[#b9812f]/40 bg-[#fffaf2] px-4 py-3 text-base text-[#34231a] outline-none transition-colors placeholder:text-[#927b6c] focus:border-[#34231a] focus:ring-1 focus:ring-[#34231a] disabled:opacity-60";
@@ -113,7 +113,7 @@ export default function RecruitmentForm() {
         <label className="mt-7 flex cursor-pointer items-start gap-3 text-xs leading-6 text-[#735c4d]"><input name="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-[#34231a]" /><span>J’accepte que Les Jumeaux utilise mes coordonnées et mon CV pour étudier ma candidature et me contacter à ce sujet. *</span></label>
         <p className="mt-3 text-xs leading-6 text-[#735c4d]">Vos informations sont envoyées à l’équipe recrutement. Pour toute demande concernant votre candidature ou la suppression de vos données, écrivez à <a href={`mailto:${RECRUITMENT_EMAIL}`} className="break-all underline underline-offset-4">{RECRUITMENT_EMAIL}</a>. N’incluez pas de pièce d’identité ou de données bancaires dans votre CV.</p>
         {error && <div ref={status} tabIndex={-1} role="alert" className="mt-6 border border-red-800/30 bg-red-50 p-4 text-sm leading-6 text-red-900 outline-none">{error}</div>}
-        <button type="submit" disabled={busy} className="mt-8 flex min-h-14 w-full items-center justify-between gap-4 border border-[#34231a] bg-[#34231a] px-5 py-4 text-left text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#8c5c1c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b9812f] disabled:cursor-wait disabled:opacity-70">{busy ? "Envoi en cours…" : "Envoyer ma candidature"}{busy ? <Loader2 className="shrink-0 animate-spin" size={18} /> : <ArrowUpRight className="shrink-0" size={18} />}</button>
+      <button type="submit" disabled={busy} className="mt-8 flex min-h-14 w-full items-center justify-between gap-4 border border-[#34231a] bg-[#34231a] px-5 py-4 text-left text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#8c5c1c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b9812f] disabled:cursor-wait disabled:opacity-70">{busy ? "Envoi en cours…" : "Envoyer ma candidature"}{busy ? <Loader2 className="shrink-0 animate-pulse" size={18} /> : <ArrowUpRight className="shrink-0" size={18} />}</button>
       </fieldset>
     </form>
   );

@@ -3,6 +3,20 @@ import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server
 
 const clerk = clerkMiddleware();
 
+const PUBLIC_PAGE_PATTERNS = [
+  /^\/$/,
+  /^\/about\/?$/,
+  /^\/blog(?:\/[^/]+)?\/?$/,
+  /^\/checkout\/?$/,
+  /^\/contact\/?$/,
+  /^\/demande-gateau-personnalise\/?$/,
+  /^\/maintenance\/?$/,
+  /^\/products(?:\/[^/]+)?\/?$/,
+  /^\/recrutement\/?$/,
+  /^\/robots\.txt$/,
+  /^\/sitemap\.xml$/,
+] as const;
+
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   const pathname = request.nextUrl.pathname;
 
@@ -14,6 +28,7 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
 
   const maintenanceEnabled = process.env.MAINTENANCE_MODE === "true";
   const isApiRoute = pathname.startsWith("/api/");
+  const isPublicPage = PUBLIC_PAGE_PATTERNS.some((pattern) => pattern.test(pathname));
 
   // Maintenance applies only to visitor-facing pages. APIs stay available so
   // WhatsApp, order processing, and authenticated server operations keep working.
@@ -22,6 +37,10 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
     maintenanceUrl.pathname = "/maintenance";
     maintenanceUrl.search = "";
     return NextResponse.rewrite(maintenanceUrl);
+  }
+
+  if (isPublicPage) {
+    return NextResponse.next();
   }
 
   // Other APIs still need Clerk context (for example /api/auth/me).

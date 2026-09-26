@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { MoroccanDivider } from "@/components/moroccan-divider"
-import { Gem, ScrollText, Lightbulb, ArrowRight } from "lucide-react"
+import { Gem, ScrollText, Lightbulb, ArrowRight } from "@/components/brand-icons"
 import { motion } from "framer-motion"
 
 // --- Composant réutilisable ValueCard ---

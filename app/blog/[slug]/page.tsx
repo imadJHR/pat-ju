@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getBlogPostBySlug } from "@/data/blog-posts";
+import { blogPosts, getBlogPostBySlug } from "@/data/blog-posts";
 import BlogPostClient from "./BlogPostClient";
+import { SITE_URL, siteUrl } from "@/lib/site";
+import { BUSINESS_INFO } from "@/data/business";
 
 interface BlogPostPageProps {
   params: Promise<{
@@ -18,43 +20,39 @@ export async function generateMetadata(
   const params = await props.params;
   const post = getBlogPostBySlug(params.slug);
 
-  if (!post) {
-    return {
-      title: "Article introuvable",
-      description: "Cet article n'existe pas ou a été supprimé.",
-    };
-  }
+  if (!post) notFound();
 
-  // --- FIX: Always convert multilingual fields → FR string ---
   const title =
     typeof post.title === "string" ? post.title : post.title?.fr ?? "";
 
   const excerpt =
     typeof post.excerpt === "string" ? post.excerpt : post.excerpt?.fr ?? "";
+  const canonical = siteUrl(`/blog/${params.slug}`);
+  const image = siteUrl(post.image);
+  const seoTitle = post.seoTitle ?? `${title} | Les Jumeaux`;
+  const description = post.metaDescription ?? excerpt;
 
   return {
-    title: `${title} | Pâtisseries Les Jumeaux`,
-    description: excerpt,
+    title: { absolute: seoTitle },
+    description,
+    alternates: { canonical },
 
     openGraph: {
-      title,
-      description: excerpt,
-      images: [post.image],
+      title: seoTitle,
+      description,
+      images: [image],
       type: "article",
-      publishedTime: post.date,
-      authors: [post.author],
-      url: `https://lesjumeaux.ma/blog/${params.slug}`,
-      siteName: "Pâtisseries Les Jumeaux",
+      ...(post.dateModified ? { modifiedTime: post.dateModified } : {}),
+      url: canonical,
+      siteName: BUSINESS_INFO.name,
     },
 
     twitter: {
       card: "summary_large_image",
-      title,
-      description: excerpt,
-      images: [post.image],
+      title: seoTitle,
+      description,
+      images: [image],
     },
-
-    keywords: post.tags?.join(", ") ?? "",
   };
 }
 
@@ -69,5 +67,39 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
     notFound();
   }
 
-  return <BlogPostClient post={post} />;
+  const title = typeof post.title === "string" ? post.title : post.title.fr;
+  const excerpt = typeof post.excerpt === "string" ? post.excerpt : post.excerpt.fr;
+  const canonical = siteUrl(`/blog/${params.slug}`);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description: post.metaDescription ?? excerpt,
+    url: canonical,
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+    image: siteUrl(post.image),
+    publisher: {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: BUSINESS_INFO.name,
+    },
+    ...(post.dateModified ? { dateModified: post.dateModified } : {}),
+    inLanguage: "fr-MA",
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <BlogPostClient post={post} />
+    </>
+  );
+}
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return blogPosts.map(post => ({ slug: post.slug }));
 }

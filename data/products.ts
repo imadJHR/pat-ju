@@ -1426,7 +1426,7 @@ export const products: Product[] = [
     unit: "piece",
     name: {
       en: "",
-      fr: "Pain Aux chocolat",
+      fr: "Pain au chocolat",
       ar: "",
     },
     description: {
@@ -1714,7 +1714,7 @@ export const products: Product[] = [
     unit: "piece",
     name: {
       en: "",
-      fr: "Croissant Créme Amandes",
+      fr: "Croissant Crème Amandes",
       ar: "",
     },
     description: {
@@ -1778,7 +1778,7 @@ export const products: Product[] = [
     unit: "piece",
     name: {
       en: "",
-      fr: "Nems aux poulet",
+      fr: "Nems au poulet",
       ar: "",
     },
     description: {
@@ -1973,7 +1973,7 @@ export const products: Product[] = [
     unit: "piece",
     name: {
       en: "",
-      fr: "Moffin Chocolat",
+      fr: "Muffin Chocolat",
       ar: "",
     },
     description: {
@@ -3291,7 +3291,7 @@ export const products: Product[] = [
     unit: "piece",
     name: {
       en: "",
-      fr: "Trompe-l'œil Cafe",
+      fr: "Trompe-l'œil Café",
       ar: "",
     },
     description: {
@@ -4483,7 +4483,7 @@ export const products: Product[] = [
     unit: "piece",
     name: {
       en: "Sesame Sandwich",
-      fr: "Sandwich Sesame",
+      fr: "Sandwich Sésame",
       ar: "ساندويتش بالسمسم",
     },
     description: {

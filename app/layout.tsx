@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
 
-import { Poppins, Great_Vibes, Playfair_Display } from "next/font/google";
+import { Antonio, Great_Vibes, Manrope } from "next/font/google";
 
 import { ClerkProvider } from "@clerk/nextjs";
 import { NavigationWrapper } from "@/components/navigation-wrapper";
 import { FooterWrapper } from "@/components/footer-wrapper";
 import { BackToTopWrapper } from "@/components/back-to-top-wrapper";
 import { clerkAppearance } from "@/components/clerk-appearance";
+import { SITE_URL } from "@/lib/site";
+import { BUSINESS_INFO } from "@/data/business";
 
 // Read MAINTENANCE_MODE at request time so Vercel environment changes do not
 // leave the regular site chrome inside a statically generated layout.
@@ -17,7 +19,7 @@ export const dynamic = "force-dynamic";
 // =======================
 // 1. Load Google Fonts
 // =======================
-const poppins = Poppins({
+const manrope = Manrope({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-poppins",
@@ -31,7 +33,7 @@ const greatVibes = Great_Vibes({
   display: "swap",
 });
 
-const playfairDisplay = Playfair_Display({
+const antonio = Antonio({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-playfair-display",
@@ -42,15 +44,14 @@ const playfairDisplay = Playfair_Display({
 // 2. METADATA (SEO)
 // =======================
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.lesjumeaux.ma"),
+  metadataBase: new URL(SITE_URL),
 
   title: {
-    template: "%s | Pâtisserie Marocaine",
-    default: "Pâtisserie Marocaine | Authentic Moroccan Pastries",
+    template: "%s | Pâtisserie Les Jumeaux",
+    default: "Pâtisserie Les Jumeaux | Casablanca",
   },
 
-  description:
-    "Discover the finest authentic Moroccan pastries crafted with traditional recipes and premium ingredients. Order online with cash on delivery.",
+  description: "Consultez le catalogue de Pâtisserie Les Jumeaux à Casablanca et les informations disponibles sur ses pâtisseries, gâteaux et produits de boulangerie.",
 
   keywords: [
     "Moroccan pastries",
@@ -63,9 +64,9 @@ export const metadata: Metadata = {
     "Moroccan bakery",
   ],
 
-  authors: [{ name: "Pâtisserie Marocaine", url: "https://www.lesjumeaux.ma" }],
-  creator: "Pâtisserie Marocaine",
-  publisher: "Pâtisserie Marocaine",
+  authors: [{ name: BUSINESS_INFO.name, url: SITE_URL }],
+  creator: BUSINESS_INFO.name,
+  publisher: BUSINESS_INFO.name,
 
   robots: {
     index: true,
@@ -97,28 +98,21 @@ export const metadata: Metadata = {
   // =======================
   // 🔥 Canonical URL (fix)
   // =======================
-  alternates: {
-    canonical: "https://www.lesjumeaux.ma",
-  },
-
   // =======================
   // OpenGraph (Meta Facebook)
   // =======================
   openGraph: {
-    title: "Pâtisserie Marocaine | Authentic Moroccan Pastries",
-    description:
-      "Discover the finest authentic Moroccan pastries crafted with premium ingredients.",
+    title: "Pâtisserie Les Jumeaux | Casablanca",
+    description: "Pâtisserie Les Jumeaux à Casablanca : consultez le catalogue et les informations disponibles sur les produits.",
     type: "website",
-    url: "https://www.lesjumeaux.ma",
-    siteName: "Pâtisserie Marocaine",
-    locale: "fr_FR",
-    alternateLocale: ["ar_MA", "en_US"],
+    siteName: BUSINESS_INFO.name,
+    locale: "fr_MA",
     images: [
       {
-        url: "/og-image.png",
+        url: "/a1.jpg",
         width: 1200,
         height: 630,
-        alt: "A collection of authentic Moroccan pastries",
+        alt: "Sélection de pâtisseries Les Jumeaux",
       },
     ],
   },
@@ -128,10 +122,9 @@ export const metadata: Metadata = {
   // =======================
   twitter: {
     card: "summary_large_image",
-    title: "Pâtisserie Marocaine | Authentic Moroccan Pastries",
-    description:
-      "Discover the finest authentic Moroccan pastries, crafted with tradition.",
-    images: ["/og-image.png"],
+    title: "Pâtisserie Les Jumeaux | Casablanca",
+    description: "Consultez le catalogue de Pâtisserie Les Jumeaux à Casablanca.",
+    images: ["/a1.jpg"],
   },
 
   // =======================
@@ -139,7 +132,6 @@ export const metadata: Metadata = {
   // =======================
   other: {
     "google-site-verification": "jBKfBDJBGbTvabo1H9e0ABvPm2Ix088d87xmeS7F1Yo",
-    "bingbot-verification": "ADD_YOUR_BING_CODE",
     "theme-color": "#ffffff",
     rating: "General",
     category: "Food",
@@ -152,14 +144,24 @@ export const metadata: Metadata = {
 // =======================
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Pâtisserie Marocaine",
-  url: "https://www.lesjumeaux.ma",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: "https://www.lesjumeaux.ma/search?q={search_term_string}",
-    "query-input": "required name=search_term_string",
-  },
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: BUSINESS_INFO.name,
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo.png`,
+      email: BUSINESS_INFO.contact.email,
+      telephone: BUSINESS_INFO.contact.phone,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: BUSINESS_INFO.name,
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 // =======================
@@ -176,7 +178,7 @@ export default function RootLayout({
     <ClerkProvider appearance={clerkAppearance}>
       <html
         lang="fr"
-        className={`${poppins.variable} ${greatVibes.variable} ${playfairDisplay.variable} antialiased`}
+        className={`${manrope.variable} ${greatVibes.variable} ${antonio.variable} antialiased`}
       >
         <body suppressHydrationWarning>
         {/* ========= STRUCTURED DATA ========= */}
