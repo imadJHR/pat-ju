@@ -191,6 +191,7 @@ export default function RootLayout({
         {/* ========= GOOGLE ANALYTICS ========= */}
         <Script
           async
+          strategy="lazyOnload"
           src="https://www.googletagmanager.com/gtag/js?id=G-MY1ZY4KYZ0"
         />
         <Script id="google-analytics">
