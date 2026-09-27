@@ -50,7 +50,7 @@ export function ProductShowcase({ onAddToCart, onQuickView }: ProductShowcasePro
             Nos créations
           </h2>
           <p className="mt-6 max-w-2xl font-poppins text-sm leading-6 text-[#6f5546] sm:text-base">
-            Une sélection préparée chaque jour. Les prix, formats et disponibilités affichés viennent directement de notre catalogue.
+            Découvrez les produits du catalogue et leurs prix et formats affichés.
           </p>
         </div>
 

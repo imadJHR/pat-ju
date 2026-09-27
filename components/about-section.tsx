@@ -19,7 +19,7 @@ export function AboutSection() {
         <div className="relative min-h-[480px] overflow-hidden border-b border-[#b9812f]/35 lg:min-h-[780px] lg:border-b-0 lg:border-r">
           <Image
             src={atelierImage}
-            alt="Assortiment artisanal Les Jumeaux"
+            alt="Plateau de pâtisseries assorties"
             fill
             className="object-cover"
             sizes="(max-width: 1024px) 100vw, 50vw"
