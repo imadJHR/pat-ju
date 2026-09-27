@@ -81,7 +81,7 @@ export function ProductShowcase({ onAddToCart, onQuickView }: ProductShowcasePro
                   language="fr"
                   onAddToCart={(id, quantity) => onAddToCart(id, quantity)}
                   onQuickView={onQuickView}
-                  isPriority={index < 2}
+                  isPriority={index === 1}
                 />
 
                 {index === 3 && selectedCategory === "all" ? (

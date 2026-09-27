@@ -35,7 +35,7 @@ export function HeroSection() {
 
         <div className="relative mx-auto grid min-h-[390px] w-full max-w-[640px] grid-cols-[1.1fr_.82fr] grid-rows-[1fr_.62fr] gap-3 sm:min-h-[500px] sm:gap-4 lg:min-h-[590px] lg:max-w-none">
           <figure className="relative row-span-2 min-h-0 overflow-hidden bg-[#eadcc8]">
-            <Image src={heroCake} alt="Gâteau de la collection Les Jumeaux" fill priority className="object-cover object-[50%_68%]" sizes="(max-width: 1024px) 62vw, 32vw" />
+            <Image src={heroCake} alt="Gâteau de la collection Les Jumeaux" fill loading="eager" fetchPriority="high" className="object-cover object-[50%_68%]" sizes="(max-width: 767px) 64vw, (max-width: 1024px) 62vw, 32vw" />
             <figcaption className="absolute bottom-3 left-3 border border-white/70 bg-[#fffaf2]/95 px-3 py-2 font-poppins text-[9px] font-semibold uppercase tracking-[0.12em] text-[#34231a] sm:bottom-5 sm:left-5 sm:px-4">Créations Les Jumeaux</figcaption>
           </figure>
           <figure className="relative min-h-0 overflow-hidden bg-[#eadcc8]">
