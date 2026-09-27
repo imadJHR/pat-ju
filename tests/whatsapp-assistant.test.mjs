@@ -68,12 +68,14 @@ test("language cues match Darija, French, Arabic and English, retaining short fo
   assert.equal(detectLanguage("2", "darija"), "darija");
 });
 
-test("business source uses actual fees/hours/contact and leaves unknown coverage unknown", () => {
+test("business source uses actual fees/location hours/contact and leaves unknown coverage unknown", () => {
   assert.equal(BUSINESS_INFO.delivery.fee, 30);
   assert.equal(BUSINESS_INFO.delivery.freeThreshold, 500);
   assert.equal(BUSINESS_INFO.delivery.zones, null);
   assert.equal(BUSINESS_INFO.pickupAvailable, null);
-  assert.equal(BUSINESS_INFO.openingHours.sunday, "10:00 - 18:00");
+  assert.deepEqual(BUSINESS_INFO.locations.map(location => location.number), ["01", "02", "03", "04"]);
+  assert.equal(BUSINESS_INFO.locations[0].openingHours[0].opens, "06:00");
+  assert.equal(BUSINESS_INFO.locations[3].openingHours[1].opens, "07:00");
 });
 
 test("follow-up second item preserves displayed order and server renders real unit prices", async () => {

@@ -161,6 +161,24 @@ const jsonLd = {
       url: SITE_URL,
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
+    ...BUSINESS_INFO.locations.map((location) => ({
+      "@type": "Bakery",
+      "@id": `${SITE_URL}/#location-${location.number}`,
+      name: location.name,
+      telephone: location.phone,
+      address: {
+        "@type": "PostalAddress",
+        ...location.postalAddress,
+      },
+      openingHoursSpecification: location.openingHours.map((hours) => ({
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: hours.days.map((day) => `https://schema.org/${day}`),
+        opens: hours.opens,
+        closes: hours.closes,
+      })),
+      hasMap: location.mapUrl,
+      parentOrganization: { "@id": `${SITE_URL}/#organization` },
+    })),
   ],
 };
 

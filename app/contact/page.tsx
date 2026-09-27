@@ -17,6 +17,7 @@ import {
 import { BUSINESS_INFO } from "@/data/business";
 
 const STORE_LOCATIONS = BUSINESS_INFO.locations;
+const FLORIDA_LOCATION = STORE_LOCATIONS[0];
 
 const InfoItem = ({
   icon: Icon,
@@ -174,6 +175,7 @@ export default function ContactPage() {
                   <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.16em] text-[#95672c]">{location.area}</p>
                   <h3 className="mt-2 font-poppins text-lg font-extrabold leading-tight tracking-[-0.025em] text-[#34231a]">{location.name}</h3>
                   <p className="mt-2 font-poppins text-xs leading-5 text-[#735c4d]">{location.address}</p>
+                  <a href={`tel:${location.phone.replace(/\s/g, "")}`} className="mt-2 inline-flex font-poppins text-xs leading-5 text-[#735c4d] underline underline-offset-2">{location.phone}</a>
                   <a href={location.mapUrl} target="_blank" rel="noopener noreferrer" className="group mt-5 inline-flex items-center gap-2 border-b border-[#8e6228] pb-1 font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-[#5c3d1d] transition-colors hover:text-[#b47720]">
                     Voir sur Google Maps
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -231,21 +233,17 @@ export default function ContactPage() {
 
             <section className="border border-[#b9812f]/45 bg-[#fffaf2]">
               <div className="flex items-center justify-between border-b border-[#b9812f]/30 p-5 sm:p-6">
-                <div><p className="font-poppins text-[9px] font-bold uppercase tracking-[0.18em] text-[#95672c]">Horaires communiqués</p><h2 className="mt-2 font-poppins text-2xl font-extrabold uppercase tracking-[-0.035em] text-[#34231a]">Heures d&apos;ouverture</h2></div>
+                <div><p className="font-poppins text-[9px] font-bold uppercase tracking-[0.18em] text-[#95672c]">Florida · horaires Google Maps</p><h2 className="mt-2 font-poppins text-2xl font-extrabold uppercase tracking-[-0.035em] text-[#34231a]">Heures d&apos;ouverture</h2></div>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#b9812f]/40 text-[#a8742a]"><Clock className="h-4 w-4" /></span>
               </div>
               <div className="px-5 sm:px-6">
-                {[
-                  ["Lundi - Vendredi", BUSINESS_INFO.openingHours.weekdays],
-                  ["Samedi", BUSINESS_INFO.openingHours.saturday],
-                  ["Dimanche", BUSINESS_INFO.openingHours.sunday],
-                ].map(([day, hours]) => (
-                  <div key={day} className="flex flex-col justify-between gap-1 border-b border-[#b9812f]/20 py-4 font-poppins last:border-b-0 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-4">
-                    <span className="text-xs text-[#735c4d] sm:text-sm">{day}</span>
-                    <span className="text-xs font-bold text-[#34231a] sm:text-sm">{hours}</span>
+                {FLORIDA_LOCATION.openingHours.map(({ label, opens, closes }) => (
+                  <div key={label} className="flex flex-col justify-between gap-1 border-b border-[#b9812f]/20 py-4 font-poppins last:border-b-0 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-4">
+                    <span className="text-xs text-[#735c4d] sm:text-sm">{label}</span>
+                    <span className="text-xs font-bold text-[#34231a] sm:text-sm">{opens} - {closes}</span>
                   </div>
                 ))}
-                <p className="border-t border-[#b9812f]/20 py-4 font-poppins text-xs leading-5 text-[#735c4d]">Ces horaires sont indiqués de manière générale; leur application à chaque boutique est à confirmer.</p>
+                <p className="border-t border-[#b9812f]/20 py-4 font-poppins text-xs leading-5 text-[#735c4d]">Horaires de la boutique Florida selon les informations de sa fiche Google Maps.</p>
               </div>
             </section>
 
