@@ -63,6 +63,15 @@ export function LockIcon(props: IconProps) {
 export function BookIcon(props: IconProps) {
   return <IconFrame {...props}><path d="M5 6h9a5 5 0 0 1 5 5v16a5 5 0 0 0-5-5H5z" /><path d="M27 6h-8a5 5 0 0 0-5 5" /><path d="M27 6v16h-8a5 5 0 0 0-5 5" /><path d="M9 12h3m-3 4h3" strokeWidth="1.1" /></IconFrame>;
 }
+export function LocationPinIcon(props: IconProps) {
+  return <IconFrame {...props}><path d="M16 28s9-9 9-16a9 9 0 1 0-18 0c0 7 9 16 9 16Z" /><circle cx="16" cy="12" r="3" /><path d="M11 25h10" strokeWidth="1.1" /></IconFrame>;
+}
+export function PriceTagIcon(props: IconProps) {
+  return <IconFrame {...props}><path d="m5 16 11-12h11v11L15 27 5 17v-1Z" /><circle cx="22" cy="10" r="1.5" /><path d="m11 17 6-6m-5 2 1 1m4 3 1 1" strokeWidth="1.2" /></IconFrame>;
+}
+export function WhatsAppMessageIcon(props: IconProps) {
+  return <IconFrame {...props}><path d="M6 6h20v15H13l-7 5z" /><path d="M12 12c1 3 3 5 6 6l2-2 3 1v2c0 1-1 2-2 2-6-1-11-6-12-12 0-1 1-2 2-2h2l1 3-2 2Z" strokeWidth="1.35" /></IconFrame>;
+}
 export function IdeaIcon(props: IconProps) {
   return <IconFrame {...props}><path d="M10 14a8 8 0 1 1 12 0c-2 2-2 3-2 5h-8c0-2 0-3-2-5Z" /><path d="M12 23h8m-7 3h6m-3-23V1M5 8 2 6m25 2 3-2" strokeWidth="1.25" /></IconFrame>;
 }

@@ -80,7 +80,15 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col gap-3 border-t border-[#b9812f]/35 pt-5 font-poppins text-[10px] uppercase tracking-[0.12em] text-[#826653] sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Pâtisserie Les Jumeaux</p>
-          <p>Les Jumeaux · Casablanca</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p>Les Jumeaux · Casablanca</p>
+            <p className="normal-case tracking-normal">
+              Site développé par{" "}
+              <a href="https://www.nemsimedia.ma/" className="underline decoration-[#b9812f]/45 underline-offset-2 hover:text-[#34231a]">
+                Nemsi Media
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

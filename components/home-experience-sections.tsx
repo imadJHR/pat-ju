@@ -8,13 +8,6 @@ import giftImage from "@/public/a2.jpg";
 import sharingImage from "@/public/a3.jpg";
 import signatureImage from "@/public/a1.jpg";
 
-const landmarks = [
-  ["04", "Adresses à Casablanca"],
-  ["FR", "Catalogue en français"],
-  ["MAD", "Prix affichés en dirhams"],
-  ["WA", "Confirmation WhatsApp"],
-] as const;
-
 const moments: Array<{
   number: string;
   title: string;
@@ -50,30 +43,6 @@ const moments: Array<{
 ];
 
 const stores = BUSINESS_INFO.locations;
-
-export function HeritageStrip() {
-  return (
-    <section className="border-b border-[#d7a34b]/35 bg-[#34231a] text-[#fffaf2]" aria-label="Les Jumeaux en quelques repères">
-      <div className="mx-auto grid w-full max-w-[1600px] grid-cols-2 px-5 sm:px-8 lg:grid-cols-4 lg:px-12 xl:px-16">
-        {landmarks.map(([value, label], index) => (
-          <div
-            key={label}
-            className={`flex min-h-32 flex-col justify-center py-6 sm:min-h-36 sm:py-8 lg:px-8 ${
-              index % 2 === 1 ? "border-l border-[#d7a34b]/30 pl-5 sm:pl-8" : "pr-5 sm:pr-8"
-            } ${index > 1 ? "border-t border-[#d7a34b]/30 lg:border-t-0" : ""} ${
-              index === 2 ? "lg:border-l lg:pl-8" : ""
-            }`}
-          >
-            <strong className="font-poppins text-3xl font-extrabold tracking-[-0.05em] text-[#e1b862] sm:text-4xl">{value}</strong>
-            <span className="mt-2 max-w-44 font-poppins text-[9px] font-semibold uppercase leading-4 tracking-[0.12em] text-[#eadfd4]/80 sm:text-[10px]">
-              {label}
-            </span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function MomentsSection() {
   return (

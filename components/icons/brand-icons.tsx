@@ -36,7 +36,10 @@ import {
   DiamondIcon,
   IdeaIcon,
   LockIcon,
+  LocationPinIcon,
+  PriceTagIcon,
   SendIcon,
+  WhatsAppMessageIcon,
 } from "./commerce-icons";
 import {
   AccountIcon,
@@ -110,7 +113,10 @@ export {
   DiamondIcon,
   IdeaIcon,
   LockIcon,
+  LocationPinIcon,
+  PriceTagIcon,
   SendIcon,
+  WhatsAppMessageIcon,
   InstagramIcon,
   FacebookIcon,
   LinkedinIcon,

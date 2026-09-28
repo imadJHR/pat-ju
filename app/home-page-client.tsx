@@ -5,13 +5,15 @@ import { HeroSection } from "@/components/hero-section";
 import { ProductShowcase } from "@/components/product-showcase";
 import { AboutSection } from "@/components/about-section";
 import { TestimonialsSection } from "@/components/testimonials-section";
-import { BoutiquesSection, HeritageStrip, MomentsSection } from "@/components/home-experience-sections";
+import { BoutiquesSection, MomentsSection } from "@/components/home-experience-sections";
+import { HomeInfoStrip } from "@/components/home-info-strip";
 import { QuickViewModal } from "@/components/quick-view-modal";
 import { useCart } from "@/hooks/use-cart";
 import { publicProducts } from "@/lib/public-catalog";
 import type { Product } from "@/types/product";
 import MaintenancePage from "@/components/mainteance";
 import { HomeSeoSections } from "@/components/home-seo-sections";
+import { HomeProductImagesSection } from "@/components/home-product-images-section";
 
 export default function HomePageClient() {
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
@@ -64,8 +66,9 @@ export default function HomePageClient() {
   return (
     <>
       <HeroSection />
+      <HomeProductImagesSection />
       <HomeSeoSections />
-      <HeritageStrip />
+      <HomeInfoStrip />
       <ProductShowcase onAddToCart={handleAddToCart} onQuickView={handleQuickView} />
       <MomentsSection />
       <AboutSection />
