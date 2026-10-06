@@ -39,7 +39,6 @@ test("corrected display names preserve established product slugs", () => {
     ["59", ["Nems au poulet", "nems-aux-poulet"]],
     ["67", ["Muffin Chocolat", "moffin-chocolat"]],
     ["129", ["Trompe-l'œil Café", "trompe-l-il-cafe"]],
-    ["168", ["Sandwich Sésame", "sandwich-sesame"]],
   ]);
   for (const [id, [name, slug]] of expected) {
     const product = catalog.publicProducts.find(item => item.id === id);
@@ -69,6 +68,10 @@ test("invalid, removed and non-public records are excluded from the shared publi
   assert.equal(products.some(product => product.id === "97"), false);
   assert.equal(catalog.publicProducts.some(product => product.id === "97"), false);
   assert.equal(catalog.getPublicProductsByIds(["97"]).length, 0);
+  for (const id of ["90", "91", "108", "114", "158", "159", "168"]) {
+    assert.equal(products.some(product => product.id === id), false);
+    assert.equal(catalog.publicProducts.some(product => product.id === id), false);
+  }
   assert.equal(catalog.getPublicProductBySlug("cake-double-chocolat"), undefined);
 });
 
@@ -125,7 +128,7 @@ test("sitemap includes every public product once and excludes non-public duplica
   const urls = entries.map(entry => entry.url);
   assert.equal(new Set(urls).size, urls.length);
   assert.equal(entries.length, 7 + categoryPages.PRODUCT_CATEGORY_PAGES.length + catalog.publicProducts.length + blogPosts.length);
-  assert.equal(entries.length, 143);
+  assert.equal(entries.length, 140);
   assert.ok(urls.every(url => url === `${catalog.SITE_URL}/` || url.startsWith(`${catalog.SITE_URL}/`)));
   for (const post of blogPosts) assert.ok(urls.includes(`${catalog.SITE_URL}/blog/${post.slug}`));
   for (const product of catalog.publicProducts) assert.ok(urls.includes(product.url), product.url);
@@ -139,7 +142,7 @@ test("sitemap includes every public product once and excludes non-public duplica
 test("category landing configuration resolves only public products and has distinct metadata", () => {
   const { PRODUCT_CATEGORY_PAGES: categories, getProductsForCategory, getProductCategoryMetadata } = categoryPages;
   assert.deepEqual(categories.map(category => category.slug), ["patisseries", "beldi", "viennoiserie", "boulangerie"]);
-  assert.deepEqual(categories.map(category => getProductsForCategory(category).length), [56, 13, 28, 21]);
+  assert.deepEqual(categories.map(category => getProductsForCategory(category).length), [56, 13, 28, 18]);
   const titles = categories.map(category => getProductCategoryMetadata(category).title.absolute);
   const canonicals = categories.map(category => getProductCategoryMetadata(category).alternates.canonical);
   assert.equal(new Set(titles).size, categories.length);
