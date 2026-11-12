@@ -46,6 +46,12 @@ const antonio = Antonio({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
 
+  verification: {
+    other: {
+      "facebook-domain-verification": "uj08s91yarbdjwq96xjoperpffueod",
+    },
+  },
+
   title: {
     template: "%s | Pâtisserie Les Jumeaux",
     default: "Pâtisserie Les Jumeaux | Casablanca",
