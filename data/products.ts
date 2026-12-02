@@ -263,7 +263,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 180,
+    price: 210,
     originalPrice: 0,
     images: [pat4.src],
     category: {
