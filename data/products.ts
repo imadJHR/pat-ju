@@ -263,7 +263,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 170,
+    price: 180,
     originalPrice: 0,
     images: [pat4.src],
     category: {
@@ -294,7 +294,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 170,
+    price: 180,
     originalPrice: 0,
     images: [pat5.src],
     category: {
@@ -325,7 +325,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 170,
+    price: 180,
     originalPrice: 0,
     images: [pat6.src],
     category: {
@@ -356,7 +356,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 170,
+    price: 180,
     originalPrice: 0,
     images: [pat7.src],
     category: {
@@ -387,7 +387,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 170,
+    price: 180,
     originalPrice: 0,
     images: [pat8.src],
     category: {
@@ -418,7 +418,7 @@ export const products: Product[] = [
       fr: "Pâtisserie délicate en forme de fleur trempée dans le miel et saupoudrée de graines de sésame",
       ar: "",
     },
-    price: 170,
+    price: 180,
     originalPrice: 0,
     images: [pat9.src],
     category: {
