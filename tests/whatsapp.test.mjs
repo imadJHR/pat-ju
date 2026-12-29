@@ -154,7 +154,7 @@ test("signed incoming message runs OpenRouter retrieval and sends catalog reply 
     assert.equal(url, "https://graph.facebook.com/v25.0/123456/messages");
     if (body.type === "image") {
       imageSends++;
-      assert.match(body.image.link, /^https:\/\/www\.lesjumeaux\.ma\//);
+      assert.match(body.image.link, /^https:\/\/lesjumeaux\.ma\//);
       assert.match(body.image.caption, /Royal chocolat/);
     } else {
       sends++;

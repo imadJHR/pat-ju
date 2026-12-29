@@ -123,7 +123,7 @@ test("trusted product images come from catalog media and AI cannot invent image 
   });
   assert.match(result.text, /Royal chocolat/);
   assert.equal(result.media?.length, 1);
-  assert.match(result.media[0].url, /^https:\/\/www\.lesjumeaux\.ma\//);
+  assert.match(result.media[0].url, /^https:\/\/lesjumeaux\.ma\//);
   assert.doesNotMatch(JSON.stringify(result.media), /evil|invented|openrouter/i);
 });
 
