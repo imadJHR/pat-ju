@@ -11,6 +11,7 @@ import {
 } from "@/components/brand-icons";
 
 import { CustomCakeForm } from "@/components/custom-cake-form";
+import { JsonLd } from "@/components/json-ld";
 import { AuthGate } from "./auth-gate";
 import { BUSINESS_INFO } from "@/data/business";
 import customCakeImage from "@/public/a1.jpg";
@@ -45,7 +46,20 @@ const requestSteps = [
 
 export default function CustomCakeRequestPage() {
   return (
-    <AuthGate>
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: "Gâteau Personnalisé",
+          description:
+            "Formulaire de demande de gâteau personnalisé auprès de Pâtisserie Les Jumeaux à Casablanca.",
+          provider: { "@id": `${siteUrl("/")}#organization` },
+          serviceType: "Gâteau Personnalisé",
+          areaServed: { "@type": "City", name: "Casablanca" },
+        }}
+      />
+      <AuthGate>
       <main className="custom-cake-page min-h-screen bg-[#fffaf2] text-[#34231a]">
         <section className="border-b border-[#b9812f]/30 px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-16 xl:px-16">
           <div className="mx-auto grid min-w-0 w-full max-w-[1600px] overflow-hidden border border-[#b9812f]/45 bg-[#fffaf2] lg:grid-cols-[44%_56%]">
@@ -161,22 +175,8 @@ export default function CustomCakeRequestPage() {
           </div>
         </section>
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Service",
-              name: "Gâteau Personnalisé",
-              description:
-                "Formulaire de demande de gâteau personnalisé auprès de Pâtisserie Les Jumeaux à Casablanca.",
-              provider: { "@id": `${siteUrl("/")}#organization` },
-              serviceType: "Gâteau Personnalisé",
-              areaServed: { "@type": "City", name: "Casablanca" },
-            }),
-          }}
-        />
       </main>
-    </AuthGate>
+      </AuthGate>
+    </>
   );
 }

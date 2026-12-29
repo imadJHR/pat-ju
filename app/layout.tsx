@@ -9,6 +9,8 @@ import { NavigationWrapper } from "@/components/navigation-wrapper";
 import { FooterWrapper } from "@/components/footer-wrapper";
 import { BackToTopWrapper } from "@/components/back-to-top-wrapper";
 import { clerkAppearance } from "@/components/clerk-appearance";
+import { JsonLd } from "@/components/json-ld";
+import { buildGlobalJsonLd } from "@/lib/global-json-ld";
 import { SITE_URL } from "@/lib/site";
 import { BUSINESS_INFO } from "@/data/business";
 
@@ -148,45 +150,7 @@ export const metadata: Metadata = {
 // =======================
 // 3. JSON-LD Structured Data
 // =======================
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: BUSINESS_INFO.name,
-      url: SITE_URL,
-      logo: `${SITE_URL}/logo.png`,
-      email: BUSINESS_INFO.contact.email,
-      telephone: BUSINESS_INFO.contact.phone,
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      name: BUSINESS_INFO.name,
-      url: SITE_URL,
-      publisher: { "@id": `${SITE_URL}/#organization` },
-    },
-    ...BUSINESS_INFO.locations.map((location) => ({
-      "@type": "Bakery",
-      "@id": `${SITE_URL}/#location-${location.number}`,
-      name: location.name,
-      telephone: location.phone,
-      address: {
-        "@type": "PostalAddress",
-        ...location.postalAddress,
-      },
-      openingHoursSpecification: location.openingHours.map((hours) => ({
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: hours.days.map((day) => `https://schema.org/${day}`),
-        opens: hours.opens,
-        closes: hours.closes,
-      })),
-      hasMap: location.mapUrl,
-      parentOrganization: { "@id": `${SITE_URL}/#organization` },
-    })),
-  ],
-};
+const jsonLd = buildGlobalJsonLd();
 
 // =======================
 // 4. Root Layout Component
@@ -206,11 +170,7 @@ export default function RootLayout({
       >
         <body suppressHydrationWarning>
         {/* ========= STRUCTURED DATA ========= */}
-        <Script
-          id="json-ld"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd id="json-ld" data={jsonLd} />
 
         {/* ========= GOOGLE ANALYTICS ========= */}
         <Script

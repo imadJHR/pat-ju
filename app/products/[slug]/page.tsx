@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ShoppingBag } from "@/components/brand-icons";
+import { JsonLd } from "@/components/json-ld";
 
 import { ProductDetailActions } from "@/components/product-detail-actions";
 import { getProductCategoryByKey } from "@/lib/product-categories";
@@ -207,8 +208,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </section>
       ) : null}
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <JsonLd data={productJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
     </main>
   );
 }
