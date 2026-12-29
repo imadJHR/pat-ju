@@ -5,12 +5,15 @@ import { load } from "./load-ts.mjs";
 
 const { products } = load("data/products.ts");
 const { blogPosts } = load("data/blog-posts.ts");
+const { BUSINESS_INFO } = load("data/business.ts");
+const site = load("lib/site.ts");
 const catalog = load("lib/public-catalog.ts");
 const categoryPages = load("lib/product-categories.ts");
 const productCopy = load("lib/product-copy.ts");
 const assistantCatalog = load("lib/whatsapp/assistant/catalog.ts");
 const service = load("lib/whatsapp/assistant/service.ts");
 const sitemapModule = load("app/sitemap.ts");
+const robotsModule = load("app/robots.ts");
 
 const duplicate157 = products.filter(product => product.id === "157");
 
@@ -169,7 +172,96 @@ test("chatbot search uses the shared public catalog and server-authoritative URL
   const publicProduct = catalog.publicProducts.find(product => product.id === found[0]?.id);
   assert.equal(found[0]?.url, publicProduct?.url);
   const rendered = service.renderProducts(found, "fr", true);
-  assert.match(rendered, /https:\/\/www\.lesjumeaux\.ma\/products\//);
+  assert.match(rendered, /^https:\/\/lesjumeaux\.ma\/products\//m);
+  assert.doesNotMatch(rendered, /www\.lesjumeaux\.ma/);
+  assert.match(found[0]?.imageUrl ?? "", /^https:\/\/lesjumeaux\.ma\//);
+});
+
+test("official canonical domain is https://lesjumeaux.ma without www", () => {
+  const official = "https://lesjumeaux.ma";
+  assert.equal(site.SITE_URL, official);
+  assert.equal(catalog.SITE_URL, official);
+  assert.equal(site.siteUrl("/"), `${official}/`);
+  assert.equal(site.siteUrl("/products"), `${official}/products`);
+  assert.equal(site.siteUrl("/products/patisseries?page=2"), `${official}/products/patisseries?page=2`);
+  assert.ok(catalog.publicProducts.length > 0);
+  for (const product of catalog.publicProducts) {
+    assert.equal(product.url, `${official}/products/${product.slug}`);
+    assert.equal(new URL(product.url).origin, official);
+    assert.equal(new URL(product.url).hostname, "lesjumeaux.ma");
+    assert.doesNotMatch(product.url, /www\./);
+  }
+  assert.equal(BUSINESS_INFO.website, official);
+  for (const url of Object.values(BUSINESS_INFO.ordering).filter(value => typeof value === "string" && value.startsWith("https://"))) {
+    assert.equal(new URL(url).origin, official);
+    assert.doesNotMatch(url, /www\./);
+  }
+});
+
+test("sitemap, robots, Open Graph, Twitter and structured data sources share the official canonical origin", async () => {
+  const official = "https://lesjumeaux.ma";
+  const entries = await sitemapModule.default();
+  assert.equal(entries.length, 140);
+  for (const entry of entries) {
+    assert.equal(new URL(entry.url).origin, official);
+    assert.doesNotMatch(entry.url, /www\.lesjumeaux\.ma/);
+  }
+
+  const robots = robotsModule.default();
+  assert.equal(robots.sitemap, `${official}/sitemap.xml`);
+  assert.deepEqual(robots.rules, { userAgent: "*", allow: "/", disallow: ["/api/", "/admin/"] });
+
+  for (const category of categoryPages.PRODUCT_CATEGORY_PAGES) {
+    const metadata = categoryPages.getProductCategoryMetadata(category);
+    assert.equal(metadata.alternates.canonical, `${official}/products/${category.slug}`);
+    assert.equal(metadata.openGraph.url, `${official}/products/${category.slug}`);
+    assert.ok(metadata.openGraph.images.every(image => new URL(image.url).origin === official));
+    assert.ok(metadata.twitter.images.every(image => new URL(image).origin === official));
+  }
+  const pageTwo = categoryPages.getProductCategoryMetadata(categoryPages.PRODUCT_CATEGORY_PAGES[0], 2);
+  assert.equal(pageTwo.alternates.canonical, `${official}/products/patisseries?page=2`);
+  assert.equal(pageTwo.openGraph.url, `${official}/products/patisseries?page=2`);
+
+  const seoSources = [
+    "app/layout.tsx",
+    "app/page.tsx",
+    "app/about/page.tsx",
+    "app/contact/layout.tsx",
+    "app/blog/page.tsx",
+    "app/blog/[slug]/page.tsx",
+    "app/products/page.tsx",
+    "app/products/[slug]/page.tsx",
+    "app/products/ProductsClient.tsx",
+    "app/products/_components/category-landing.tsx",
+    "app/demande-gateau-personnalise/page.tsx",
+    "app/politique-de-confidentialite/page.tsx",
+    "app/recrutement/page.tsx",
+    "app/robots.ts",
+    "app/sitemap.ts",
+    "data/business.ts",
+    "lib/public-catalog.ts",
+    "lib/product-categories.ts",
+    "lib/whatsapp/assistant/catalog.ts",
+    "lib/whatsapp/assistant/service.ts",
+  ];
+  for (const file of seoSources) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /https?:\/\/(?:www\.)?lesjumeaux\.ma/i, `${file} must not hard-code the canonical host`);
+    assert.doesNotMatch(source, /www\.lesjumeaux\.ma/i, `${file} must not hard-code www`);
+    assert.match(source, /SITE_URL|siteUrl\(|BUSINESS_INFO/, `${file} must derive absolute URLs from SITE_URL/siteUrl`);
+  }
+
+  const pageSource = readFileSync("app/products/[slug]/page.tsx", "utf8");
+  assert.match(pageSource, /image: product\.images\.map\(image => image\.startsWith\("http"\) \? image : `\$\{SITE_URL\}\$\{image\}`\)/);
+  assert.match(pageSource, /offers:\s*\{[\s\S]*?url: product\.url/);
+  assert.match(pageSource, /\{ name, item: product\.url \}/);
+  const catalogClientSource = readFileSync("app/products/ProductsClient.tsx", "utf8");
+  const catalogJsonLd = catalogClientSource.split("{/* JSON-LD */}")[1] || "";
+  assert.match(catalogJsonLd, /url: product\.url/);
+  assert.match(catalogJsonLd, /image: product\.images\[0\]\.startsWith\("http"\) \? product\.images\[0\] : `\$\{SITE_URL\}\$\{product\.images\[0\]\}`/);
+  const categoryLandingSource = readFileSync("app/products/_components/category-landing.tsx", "utf8");
+  assert.match(categoryLandingSource, /item: SITE_URL/);
+  assert.match(categoryLandingSource, /item: `\$\{SITE_URL\}\/products\/\$\{category\.slug\}`/);
 });
 
 test("product page and product cards expose crawlable product links without fake rating JSON-LD", () => {
