@@ -16,6 +16,8 @@ const service = load("lib/whatsapp/assistant/service.ts");
 const sitemapModule = load("app/sitemap.ts");
 const robotsModule = load("app/robots.ts");
 const routing = load("lib/proxy-routing.ts");
+const jsonLdLib = load("lib/json-ld.ts");
+const globalJsonLdLib = load("lib/global-json-ld.ts");
 
 const duplicate157 = products.filter(product => product.id === "157");
 
@@ -514,6 +516,121 @@ test("proxy falls through to NextResponse.next for unknown and public paths with
   }
   const webhook = await proxy(makeRequest("/api/whatsapp/webhook"), {});
   assert.equal(webhook.headers.get("x-middleware-next"), "1", "webhook bypass");
+});
+
+test("A3 JSON-LD serializer escapes HTML-sensitive characters and round-trips data", () => {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Thing",
+    name: "</script><script>alert(\"x\")</script> & >",
+    note: "line\u2028separator\u2029end",
+  };
+  const raw = jsonLdLib.serializeJsonLd(data);
+  assert.deepEqual(JSON.parse(raw), data);
+  assert.doesNotMatch(raw, /[<>&\u2028\u2029]/);
+  assert.match(raw, /\\u003c\/script\\u003e/);
+  assert.match(raw, /\\u0026/);
+  assert.match(raw, /\\u2028/);
+  assert.match(raw, /\\u2029/);
+  assert.throws(() => jsonLdLib.serializeJsonLd(undefined), /JSON-LD data must be JSON-serializable/);
+});
+
+test("A3 global JSON-LD preserves Organization, WebSite and Bakery data with canonical IDs", () => {
+  const official = "https://lesjumeaux.ma";
+  const data = globalJsonLdLib.buildGlobalJsonLd();
+  assert.equal(data["@context"], "https://schema.org");
+  const graph = data["@graph"];
+  assert.equal(graph.length, 2 + BUSINESS_INFO.locations.length);
+  assert.deepEqual(graph.map((node) => node["@type"]), [
+    "Organization",
+    "WebSite",
+    ...BUSINESS_INFO.locations.map(() => "Bakery"),
+  ]);
+
+  const [organization, website, ...bakeries] = graph;
+  assert.equal(organization["@id"], `${site.SITE_URL}/#organization`);
+  assert.equal(organization.name, BUSINESS_INFO.name);
+  assert.equal(organization.url, official);
+  assert.equal(organization.logo, `${official}/logo.png`);
+  assert.equal(organization.email, BUSINESS_INFO.contact.email);
+  assert.equal(organization.telephone, BUSINESS_INFO.contact.phone);
+  assert.equal(website["@id"], `${site.SITE_URL}/#website`);
+  assert.deepEqual(website.publisher, { "@id": `${site.SITE_URL}/#organization` });
+  assert.equal(website.url, official);
+
+  for (const [index, location] of BUSINESS_INFO.locations.entries()) {
+    const bakery = bakeries[index];
+    assert.equal(bakery["@id"], `${site.SITE_URL}/#location-${location.number}`);
+    assert.equal(bakery.name, location.name);
+    assert.equal(bakery.telephone, location.phone);
+    assert.deepEqual(bakery.address, { "@type": "PostalAddress", ...location.postalAddress });
+    assert.equal(bakery.openingHoursSpecification.length, location.openingHours.length);
+    assert.equal(bakery.hasMap, location.mapUrl);
+    assert.deepEqual(bakery.parentOrganization, { "@id": `${site.SITE_URL}/#organization` });
+  }
+
+  const serialized = jsonLdLib.serializeJsonLd(data);
+  assert.deepEqual(JSON.parse(serialized), data);
+  assert.match(serialized, /https:\/\/lesjumeaux\.ma\/#organization/);
+  assert.doesNotMatch(serialized, /www\.lesjumeaux\.ma/);
+});
+
+test("A3 root layout renders global JSON-LD through the server JsonLd component", () => {
+  const layoutSource = readFileSync("app/layout.tsx", "utf8");
+  assert.match(layoutSource, /import \{ JsonLd \} from "@\/components\/json-ld"/);
+  assert.match(layoutSource, /import \{ buildGlobalJsonLd \} from "@\/lib\/global-json-ld"/);
+  assert.match(layoutSource, /const jsonLd = buildGlobalJsonLd\(\)/);
+  assert.equal((layoutSource.match(/<JsonLd id="json-ld" data=\{jsonLd\} \/>/g) || []).length, 1);
+  assert.doesNotMatch(layoutSource, /<Script[^>]*id="json-ld"/);
+  assert.doesNotMatch(layoutSource, /<Script[\s\S]{0,200}application\/ld\+json/);
+  assert.doesNotMatch(layoutSource, /JSON\.stringify\(jsonLd\)/);
+
+  const componentSource = readFileSync("components/json-ld.tsx", "utf8");
+  assert.match(componentSource, /<script/);
+  assert.match(componentSource, /type="application\/ld\+json"/);
+  assert.match(componentSource, /serializeJsonLd\(data\)/);
+  assert.doesNotMatch(componentSource, /"use client"|next\/script|useEffect|useState/);
+});
+
+test("A3 page-specific JSON-LD uses the shared safe renderer and preserves schema types", () => {
+  const expectedSchemas = new Map([
+    ["app/products/ProductsClient.tsx", ["ItemList", "Product", "Offer"]],
+    ["app/products/_components/category-landing.tsx", ["BreadcrumbList", "ItemList"]],
+    ["app/products/[slug]/page.tsx", ["Product", "Offer", "BreadcrumbList"]],
+    ["app/blog/[slug]/page.tsx", ["BlogPosting", "WebPage", "Organization"]],
+    ["app/demande-gateau-personnalise/page.tsx", ["Service", "City"]],
+    ["app/recrutement/page.tsx", ["@graph", "WebPage", "Organization", "BreadcrumbList"]],
+  ]);
+  for (const [file, tokens] of expectedSchemas) {
+    const source = readFileSync(file, "utf8");
+    assert.match(source, /import \{ JsonLd \} from "@\/components\/json-ld"/, file);
+    assert.match(source, /<JsonLd\b/, file);
+    assert.doesNotMatch(source, /dangerouslySetInnerHTML=\{\{\s*__html:\s*JSON\.stringify/, file);
+    for (const token of tokens) assert.ok(source.includes(token), `${file} must preserve schema token ${token}`);
+  }
+
+  const demandeSource = readFileSync("app/demande-gateau-personnalise/page.tsx", "utf8");
+  assert.ok(demandeSource.indexOf("<JsonLd") < demandeSource.indexOf("<AuthGate"), "Service JSON-LD must stay outside the client auth gate");
+  const recrutementSource = readFileSync("app/recrutement/page.tsx", "utf8");
+  assert.ok(recrutementSource.indexOf("<JsonLd") < recrutementSource.indexOf("<AuthGate"), "Recruitment JSON-LD must stay outside the client auth gate");
+});
+
+test("A3 JSON-LD is only rendered by the server JsonLd component", () => {
+  const hits = [];
+  function scan(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (!entry.name.startsWith(".")) scan(full);
+      } else if (/\.(tsx?|jsx?)$/.test(entry.name)) {
+        const source = readFileSync(full, "utf8");
+        if (source.includes("application/ld+json")) hits.push(full.split(path.sep).join("/"));
+      }
+    }
+  }
+  scan("app");
+  scan("components");
+  assert.deepEqual(hits.sort(), ["components/json-ld.tsx"]);
 });
 
 test("source route inventory matches the built Next.js route manifest when available", () => {

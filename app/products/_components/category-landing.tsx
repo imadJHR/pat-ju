@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
 import { PRODUCT_CATEGORY_PAGES, getProductsForCategory, type ProductCategorySeo } from "@/lib/product-categories";
 import { SITE_URL } from "@/lib/site";
 
@@ -106,8 +107,8 @@ export function CategoryLanding({ category, requestedPage }: CategoryLandingProp
         </div>
       </section>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={itemListJsonLd} />
     </main>
   );
 }

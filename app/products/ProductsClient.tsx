@@ -1,6 +1,7 @@
 "use client";
 
 import { QuickViewModal } from "@/components/quick-view-modal";
+import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -615,32 +616,29 @@ export default function ProductsClient({ initialPage, initialCategory, initialQu
       )}
 
       {/* JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: "Liste de Produits",
-            numberOfItems: filteredAndSortedProducts.length,
-            itemListElement: currentProducts.map((product, index) => ({
-              "@type": "ListItem",
-              position: (activePage - 1) * PRODUCTS_PER_PAGE + index + 1,
-              item: {
-                "@type": "Product",
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Liste de Produits",
+          numberOfItems: filteredAndSortedProducts.length,
+          itemListElement: currentProducts.map((product, index) => ({
+            "@type": "ListItem",
+            position: (activePage - 1) * PRODUCTS_PER_PAGE + index + 1,
+            item: {
+              "@type": "Product",
+              url: product.url,
+              name: product.name.fr,
+              category: product.category.fr,
+              image: product.images[0].startsWith("http") ? product.images[0] : `${SITE_URL}${product.images[0]}`,
+              offers: {
+                "@type": "Offer",
                 url: product.url,
-                name: product.name.fr,
-                category: product.category.fr,
-                image: product.images[0].startsWith("http") ? product.images[0] : `${SITE_URL}${product.images[0]}`,
-                offers: {
-                  "@type": "Offer",
-                  url: product.url,
-                  price: product.price,
-                  priceCurrency: "MAD",
-                },
+                price: product.price,
+                priceCurrency: "MAD",
               },
-            })),
-          }),
+            },
+          })),
         }}
       />
     </div>

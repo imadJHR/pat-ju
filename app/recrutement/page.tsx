@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, ChefHat, Croissant, ShoppingBag } from "@/components/brand-icons";
+import { JsonLd } from "@/components/json-ld";
 import RecruitmentForm from "./recruitment-form";
 import { RECRUITMENT_EMAIL } from "@/lib/recruitment-options";
 import { AuthGate } from "@/app/demande-gateau-personnalise/auth-gate";
@@ -33,9 +34,10 @@ export default function RecruitmentPage() {
     ],
   };
   return (
+    <>
+    <JsonLd data={structuredData} />
     <AuthGate variant="recruitment">
     <div className="overflow-hidden bg-[#fffaf2] font-poppins text-[#34231a]">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <nav aria-label="Fil d’Ariane" className="border-b border-[#b9812f]/30 px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.14em] sm:px-8 lg:px-16"><div className="mx-auto flex max-w-[1472px] gap-3"><Link href="/" className="text-[#806b5e] hover:text-[#34231a]">Accueil</Link><span aria-hidden="true">/</span><span aria-current="page">Recrutement</span></div></nav>
       <section className="border-b border-[#b9812f]/30 px-5 py-10 sm:px-8 sm:py-16 lg:px-16">
         <div className="mx-auto grid max-w-[1472px] border border-[#b9812f]/40 lg:grid-cols-[1.3fr_1fr]">
@@ -79,5 +81,6 @@ export default function RecruitmentPage() {
       <section className="px-5 py-14 sm:px-8 sm:py-20 lg:px-16"><div className="mx-auto grid max-w-[1472px] gap-10 lg:grid-cols-[.8fr_1.5fr]"><div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#94621c]">Avant de postuler</p><h2 className="mt-4 text-3xl font-extrabold uppercase leading-tight tracking-[-0.04em]">Vos questions,<br />nos réponses.</h2><Link href="/contact" className="mt-6 inline-flex items-center gap-3 border-b border-[#b9812f] pb-2 text-xs font-bold uppercase tracking-wider">Nos boutiques <ArrowUpRight size={14} /></Link></div><div className="divide-y divide-[#b9812f]/30 border-y border-[#b9812f]/30">{faqs.map(([question, answer]) => <details key={question} className="group py-5"><summary className="cursor-pointer text-sm font-semibold leading-6 marker:text-[#94621c]">{question}</summary><p className="mt-4 max-w-2xl text-sm leading-7 text-[#735c4d]">{answer}</p></details>)}</div></div></section>
     </div>
     </AuthGate>
+    </>
   );
 }

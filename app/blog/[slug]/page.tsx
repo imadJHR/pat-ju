@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { blogPosts, getBlogPostBySlug } from "@/data/blog-posts";
+import { JsonLd } from "@/components/json-ld";
 import BlogPostClient from "./BlogPostClient";
 import { SITE_URL, siteUrl } from "@/lib/site";
 import { BUSINESS_INFO } from "@/data/business";
@@ -89,10 +90,7 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       <BlogPostClient post={post} />
     </>
   );
