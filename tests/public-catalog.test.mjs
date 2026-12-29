@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { load } from "./load-ts.mjs";
 
@@ -14,6 +15,7 @@ const assistantCatalog = load("lib/whatsapp/assistant/catalog.ts");
 const service = load("lib/whatsapp/assistant/service.ts");
 const sitemapModule = load("app/sitemap.ts");
 const robotsModule = load("app/robots.ts");
+const routing = load("lib/proxy-routing.ts");
 
 const duplicate157 = products.filter(product => product.id === "157");
 
@@ -114,6 +116,7 @@ test("catalog pagination and category navigation remain crawlable server-rendere
 test("robots and social metadata use public routes and existing image assets", () => {
   const robotsSource = readFileSync("app/robots.ts", "utf8");
   const proxySource = readFileSync("proxy.ts", "utf8");
+  const routingSource = readFileSync("lib/proxy-routing.ts", "utf8");
   const metadataSources = [
     readFileSync("app/layout.tsx", "utf8"),
     readFileSync("app/page.tsx", "utf8"),
@@ -121,7 +124,10 @@ test("robots and social metadata use public routes and existing image assets", (
     readFileSync("app/about/page.tsx", "utf8"),
   ].join("\n");
   assert.match(robotsSource, /siteUrl\("\/sitemap\.xml"\)/);
-  assert.match(proxySource, /robots/);
+  assert.match(routingSource, /robots/);
+  assert.match(proxySource, /classifyProxyPath/);
+  assert.equal(routing.classifyProxyPath("/robots.txt"), "public");
+  assert.equal(routing.classifyProxyPath("/sitemap.xml"), "public");
   assert.doesNotMatch(metadataSources, /og-image\.png|images\/og-image|images\/twitter-card|ADD_YOUR_BING_CODE/);
   for (const asset of ["public/a1.jpg", "public/a2.jpg"]) assert.ok(readFileSync(asset).byteLength > 0);
 });
@@ -291,4 +297,253 @@ test("product page and product cards expose crawlable product links without fake
   assert.doesNotMatch(legacyProductsClientSource, /yoursite\.com/);
   assert.doesNotMatch(rootLayoutSource, /SearchAction/);
   assert.match(cardSource, /<Link href=\{`\/products\/\$\{product\.slug\}`\}/);
+});
+
+const APP_DIR = "app";
+const ROUTE_FILE = /^(page|route)\.(?:tsx?|jsx?)$/;
+const METADATA_ROUTE = /^(opengraph-image|twitter-image|icon|apple-icon|manifest)\.(?:tsx?|jsx?)$/;
+const SPECIAL_ROUTES = new Map([
+  ["robots.ts", "/robots.txt"],
+  ["robots.js", "/robots.txt"],
+  ["sitemap.ts", "/sitemap.xml"],
+  ["sitemap.js", "/sitemap.xml"],
+]);
+const STATIC_METADATA_FILES = new Set(["favicon.ico"]);
+
+function scanAppRouteFiles(dir = APP_DIR) {
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith("_") || entry.name.startsWith("@")) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...scanAppRouteFiles(full));
+    else files.push(full);
+  }
+  return files;
+}
+
+function samplePathsForSegments(segments) {
+  const optionalCatchAll = segments.some((segment) => /^\[\[\.\.\..+\]\]$/.test(segment));
+  const materialize = (includeOptionalCatchAll) => {
+    const parts = [];
+    for (const segment of segments) {
+      if (/^\[\[\.\.\..+\]\]$/.test(segment)) {
+        if (includeOptionalCatchAll) parts.push("coverage", "nested");
+      } else if (/^\[\.\.\..+\]$/.test(segment)) {
+        parts.push("coverage", "nested");
+      } else if (/^\[[^/]+\]$/.test(segment)) {
+        parts.push("sample");
+      } else {
+        parts.push(segment);
+      }
+    }
+    return `/${parts.join("/")}`;
+  };
+  const samples = [materialize(false)];
+  if (optionalCatchAll) {
+    const nested = materialize(true);
+    if (!samples.includes(nested)) samples.push(nested);
+  }
+  return {
+    samples,
+    urlPattern: `/${segments.join("/")}`,
+    dynamic: segments.some((segment) => /^\[/.test(segment)),
+    catchAll: segments.some((segment) => /^\[\[?\.\.\./.test(segment)),
+  };
+}
+
+function discoverAppRoutes() {
+  const routes = [];
+  for (const file of scanAppRouteFiles()) {
+    const relative = path.relative(APP_DIR, file).split(path.sep);
+    const basename = relative[relative.length - 1];
+    const segments = relative.slice(0, -1).filter((segment) => !/^\(.+\)$/.test(segment));
+    const displayFile = `app/${relative.join("/")}`;
+    if (STATIC_METADATA_FILES.has(basename)) {
+      routes.push({ file: displayFile, kind: "static", samples: [`/${basename}`], urlPattern: `/${basename}`, dynamic: false, catchAll: false });
+      continue;
+    }
+    if (SPECIAL_ROUTES.has(basename)) {
+      const url = SPECIAL_ROUTES.get(basename);
+      routes.push({ file: displayFile, kind: "metadata", samples: [url], urlPattern: url, dynamic: false, catchAll: false });
+      continue;
+    }
+    const routeMatch = basename.match(ROUTE_FILE);
+    if (routeMatch) {
+      routes.push({ file: displayFile, kind: routeMatch[1], ...samplePathsForSegments(segments) });
+      continue;
+    }
+    const metadataMatch = basename.match(METADATA_ROUTE);
+    if (metadataMatch) {
+      const metadataSegment = metadataMatch[1] === "manifest" ? "manifest.webmanifest" : metadataMatch[1];
+      routes.push({ file: displayFile, kind: "metadata", ...samplePathsForSegments([...segments, metadataSegment]) });
+    }
+  }
+  return routes.sort((a, b) => a.urlPattern.localeCompare(b.urlPattern) || a.file.localeCompare(b.file));
+}
+
+function assertRoutesClassified(routes) {
+  for (const route of routes) {
+    if (route.kind === "static") {
+      assert.equal(route.samples.length, 1);
+      assert.equal(routing.isKnownNonPublicRoute(route.samples[0]), false);
+      continue;
+    }
+    for (const sample of route.samples) {
+      const classification = routing.classifyProxyPath(sample);
+      assert.ok(
+        classification === "public" || classification === "clerk",
+        `unclassified application route ${route.file} (${route.urlPattern}) sample ${sample} -> ${classification}`,
+      );
+    }
+  }
+}
+
+test("every application route is explicitly classified public or Clerk-delegated", () => {
+  const routes = discoverAppRoutes();
+  assert.ok(routes.length >= 33, `expected the full app route inventory, got ${routes.length}`);
+  assertRoutesClassified(routes);
+
+  const dynamicPatterns = routes.filter((route) => route.dynamic).map((route) => route.urlPattern);
+  for (const expected of ["/blog/[slug]", "/products/[slug]", "/api/admin/users/[id]"]) {
+    assert.ok(dynamicPatterns.includes(expected), `${expected} dynamic route must be discovered`);
+  }
+  const catchAllPatterns = routes.filter((route) => route.catchAll).map((route) => route.urlPattern);
+  for (const expected of ["/sign-in/[[...sign-in]]", "/sign-up/[[...sign-up]]"]) {
+    assert.ok(catchAllPatterns.includes(expected), `${expected} catch-all route must be discovered`);
+    const route = routes.find((item) => item.urlPattern === expected);
+    assert.equal(route.samples.length, 2, `${expected} must test both the base and nested paths`);
+  }
+  assert.ok(routes.some((route) => route.urlPattern === "/recrutement/opengraph-image"));
+  assert.ok(routes.some((route) => route.urlPattern === "/api/whatsapp/webhook"));
+});
+
+test("proxy classification preserves public, Clerk, webhook and unknown paths", () => {
+  const publicPaths = [
+    "/", "/about", "/contact", "/blog", "/blog/sample", "/checkout", "/politique-de-confidentialite",
+    "/demande-gateau-personnalise", "/maintenance", "/products", "/products/sample",
+    "/products/patisseries", "/products/beldi", "/products/boulangerie", "/products/viennoiserie",
+    "/recrutement", "/recrutement/opengraph-image", "/robots.txt", "/sitemap.xml", "/api/whatsapp/webhook",
+  ];
+  for (const pathname of publicPaths) {
+    assert.equal(routing.classifyProxyPath(pathname), "public", pathname);
+  }
+
+  const clerkPaths = [
+    "/sign-in", "/sign-in/foo", "/sign-in/foo/bar", "/sign-up", "/sign-up/foo",
+    "/admin/users", "/admin/users/", "/explore-sitemap", "/explore-sitemap/results",
+    "/api/auth/me", "/api/auth/me/", "/api/checkout-order", "/api/admin/users",
+    "/api/admin/users/sample", "/api/custom-cake", "/api/recruitment", "/api/sitemap",
+  ];
+  for (const pathname of clerkPaths) {
+    assert.equal(routing.classifyProxyPath(pathname), "clerk", pathname);
+  }
+
+  const unknownPaths = [
+    "/foo", "/foo/bar", "/menu", "/produits", "/gateaux", "/product", "/collections/all",
+    "/wp-login.php", "/sitemap_index.xml", "/products/a/b", "/products/beldi/extra",
+    "/blog/a/b", "/blog/art-making-perfect-chebakia/extra", "/admin", "/admin/foo",
+    "/admin/users/extra", "/whatsapp-operator", "/api/whatsapp/coexistence/status", "/business",
+    "/api/foo-unknown", "/api/auth/me/extra", "/api/admin/users/x/y", "/api/whatsapp/webhook/extra",
+    "/api/whatsapp/unknown", "/API/auth/me", "/Admin/users", "//foo", "/foo/../bar",
+    "/recrutement/opengraph-image/extra", "/api/whatsapp/webhook/",
+  ];
+  for (const pathname of unknownPaths) {
+    assert.equal(routing.classifyProxyPath(pathname), "not-found", pathname);
+  }
+
+  // Normalization differences: encoded variants of existing non-public routes must
+  // still be delegated to Clerk, never treated as unknown.
+  for (const pathname of ["/%61pi/auth/me", "/api/%61uth/me", "/api/auth/%6de", "/admin%2Fusers", "/api%2Fauth%2Fme", "/api//auth/me"]) {
+    assert.equal(routing.classifyProxyPath(pathname), "clerk", pathname);
+  }
+  assert.equal(routing.classifyProxyPath("/products%2Fpatisseries"), "public");
+  assert.equal(routing.classifyProxyPath("/products//patisseries"), "public");
+});
+
+test("proxy routing rejects unhandled rewrites, aliases and normalization settings", () => {
+  const config = load("next.config.ts").default;
+  assert.equal(config.rewrites, undefined, "new rewrites must be classified in lib/proxy-routing.ts");
+  assert.equal(config.redirects, undefined);
+  assert.equal(config.basePath, undefined);
+  assert.equal(config.i18n, undefined);
+  assert.ok(!config.trailingSlash, "trailingSlash must stay disabled or be classified");
+  assert.ok(!config.skipTrailingSlashRedirect, "skipTrailingSlashRedirect must stay disabled or be classified");
+  const proxySource = readFileSync("proxy.ts", "utf8");
+  assert.match(proxySource, /classifyProxyPath\(pathname\) === "clerk"/);
+  assert.equal((proxySource.match(/NextResponse\.rewrite\(/g) || []).length, 1);
+  assert.match(proxySource, /maintenanceUrl/);
+});
+
+test("recrutement Open Graph image is static, public and contains no private data source", () => {
+  const source = readFileSync("app/recrutement/opengraph-image.tsx", "utf8");
+  assert.match(source, /ImageResponse/);
+  assert.doesNotMatch(source, /process\.env|fetch\(|@clerk|readFile|node:fs|database|redis/i);
+  assert.equal(routing.classifyProxyPath("/recrutement/opengraph-image"), "public");
+});
+
+test("Clerk-protected API handler fails closed when called without Clerk middleware context", async () => {
+  const { GET } = load("app/api/auth/me/route.ts");
+  await assert.rejects(
+    async () => {
+      await GET(new Request("http://localhost/api/auth/me"));
+    },
+    /Clerk: getAuth\(\) was called but Clerk can't detect usage of clerkMiddleware\(\)/,
+  );
+});
+
+test("route coverage test fails for a new unclassified application route", () => {
+  assert.throws(
+    () => assertRoutesClassified([
+      { file: "app/future-unclassified/page.tsx", kind: "page", urlPattern: "/future-unclassified", samples: ["/future-unclassified"], dynamic: false, catchAll: false },
+    ]),
+    /unclassified application route app\/future-unclassified\/page\.tsx/,
+  );
+});
+
+test("proxy falls through to NextResponse.next for unknown and public paths without Clerk", async () => {
+  const proxy = load("proxy.ts").default;
+  const makeRequest = (pathname) => {
+    const url = new URL(`http://localhost${pathname}`);
+    const request = new Request(url);
+    request.nextUrl = url;
+    return request;
+  };
+  for (const pathname of ["/foo", "/foo/bar", "/wp-login.php", "/sitemap_index.xml", "/recrutement/opengraph-image", "/politique-de-confidentialite"]) {
+    const response = await proxy(makeRequest(pathname), {});
+    assert.equal(response.headers.get("x-middleware-next"), "1", pathname);
+  }
+  const webhook = await proxy(makeRequest("/api/whatsapp/webhook"), {});
+  assert.equal(webhook.headers.get("x-middleware-next"), "1", "webhook bypass");
+});
+
+test("source route inventory matches the built Next.js route manifest when available", () => {
+  const manifestFile = ".next/app-path-routes-manifest.json";
+  if (!existsSync(manifestFile)) return;
+  const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
+  const manifestRoutes = Object.values(manifest).filter((route) => !route.startsWith("/_"));
+  assert.deepEqual(
+    [...new Set(manifestRoutes)].sort(),
+    discoverAppRoutes().map((route) => route.urlPattern).sort(),
+    "every built Next.js application route must be present in the source route inventory",
+  );
+
+  for (const route of manifestRoutes) {
+    if (route === "/favicon.ico") continue;
+    let samples = [route];
+    if (route.includes("[[...")) {
+      const base = route.replace(/\/\[\[\.\.\.[^\]]+\]\]$/, "");
+      samples = [base, `${base}/coverage/nested`];
+    } else if (route.includes("[...")) {
+      samples = [route.replace(/\[\.\.\.[^\]]+\]/, "coverage/nested")];
+    } else if (route.includes("[")) {
+      samples = [route.replace(/\[[^\]]+\]/g, "sample")];
+    }
+    for (const sample of samples) {
+      const classification = routing.classifyProxyPath(sample);
+      assert.ok(
+        classification === "public" || classification === "clerk",
+        `built route ${route} sample ${sample} is not explicitly classified (${classification})`,
+      );
+    }
+  }
 });

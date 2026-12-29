@@ -1,35 +1,20 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
+import { classifyProxyPath, isWhatsAppWebhookPath } from "@/lib/proxy-routing";
 
 const clerk = clerkMiddleware();
-
-const PUBLIC_PAGE_PATTERNS = [
-  /^\/$/,
-  /^\/about\/?$/,
-  /^\/blog(?:\/[^/]+)?\/?$/,
-  /^\/checkout\/?$/,
-  /^\/contact\/?$/,
-  /^\/politique-de-confidentialite\/?$/,
-  /^\/demande-gateau-personnalise\/?$/,
-  /^\/maintenance\/?$/,
-  /^\/products(?:\/[^/]+)?\/?$/,
-  /^\/recrutement\/?$/,
-  /^\/robots\.txt$/,
-  /^\/sitemap\.xml$/,
-] as const;
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   const pathname = request.nextUrl.pathname;
 
   // Meta authenticates this public endpoint using the verify token / signature.
   // Keep it independent of Clerk session handling and authentication redirects.
-  if (pathname === "/api/whatsapp/webhook") {
+  if (isWhatsAppWebhookPath(pathname)) {
     return NextResponse.next();
   }
 
   const maintenanceEnabled = process.env.MAINTENANCE_MODE === "true";
   const isApiRoute = pathname.startsWith("/api/");
-  const isPublicPage = PUBLIC_PAGE_PATTERNS.some((pattern) => pattern.test(pathname));
 
   // Maintenance applies only to visitor-facing pages. APIs stay available so
   // WhatsApp, order processing, and authenticated server operations keep working.
@@ -40,13 +25,13 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
     return NextResponse.rewrite(maintenanceUrl);
   }
 
-  if (isPublicPage) {
-    return NextResponse.next();
+  if (classifyProxyPath(pathname) === "clerk") {
+    return clerk(request, event);
   }
 
-  // Other APIs still need Clerk context (for example /api/auth/me).
-  // No application-level hostname redirect applies to any API route.
-  return clerk(request, event);
+  // Public pages and unknown paths fall through to Next.js; unknown paths get
+  // a real 404 response without invoking Clerk.
+  return NextResponse.next();
 }
 
 export const config = {
