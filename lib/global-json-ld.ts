@@ -30,6 +30,11 @@ export function buildGlobalJsonLd() {
           "@type": "PostalAddress",
           ...location.postalAddress,
         },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: location.geo.latitude,
+          longitude: location.geo.longitude,
+        },
         openingHoursSpecification: location.openingHours.map((hours) => ({
           "@type": "OpeningHoursSpecification",
           dayOfWeek: hours.days.map((day) => `https://schema.org/${day}`),
