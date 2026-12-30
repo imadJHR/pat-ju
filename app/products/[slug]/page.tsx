@@ -21,6 +21,8 @@ function productName(product: { name: { fr: string; en: string; ar: string } }) 
   return (product.name.fr || product.name.en || product.name.ar || "Produit").trim();
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return publicProducts.map(product => ({ slug: product.slug }));
 }

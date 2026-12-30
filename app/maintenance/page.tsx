@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import MaintenancePage from "@/components/mainteance";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Site en maintenance | Pâtisserie Les Jumeaux",
   description: "Notre site revient très bientôt.",
@@ -12,5 +14,11 @@ export const metadata: Metadata = {
 };
 
 export default function MaintenanceRoute() {
-  return <MaintenancePage />;
+  const maintenanceEnabled = process.env.MAINTENANCE_MODE === "true";
+  return (
+    <>
+      {maintenanceEnabled ? <style>{`[data-site-chrome]{display:none!important}`}</style> : null}
+      <MaintenancePage />
+    </>
+  );
 }

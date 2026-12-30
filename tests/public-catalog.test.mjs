@@ -732,6 +732,90 @@ test("A4.1 contact page displays shared business hours, tel links and map links 
   assert.doesNotMatch(globalBuilderSource, /33\.538198|-7\.6503913|33\.5284211|-7\.536432/);
 });
 
+test("A5.1 root layout renders chrome unconditionally without global force-dynamic or force-static", () => {
+  const layoutSource = readFileSync("app/layout.tsx", "utf8");
+  assert.doesNotMatch(layoutSource, /export const dynamic\s*=\s*["']force-dynamic["']/);
+  assert.doesNotMatch(layoutSource, /force-static/);
+  assert.doesNotMatch(layoutSource, /MAINTENANCE_MODE/);
+  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\}>/);
+  assert.equal((layoutSource.match(/data-site-chrome="navigation"/g) || []).length, 1);
+  assert.equal((layoutSource.match(/data-site-chrome="footer"/g) || []).length, 1);
+  assert.equal((layoutSource.match(/data-site-chrome="back-to-top"/g) || []).length, 1);
+  assert.doesNotMatch(layoutSource, /maintenanceEnabled/);
+});
+
+test("A5.1 sensitive and runtime routes stay explicitly dynamic and maintenance remains runtime", () => {
+  const dynamicFiles = [
+    "app/checkout/layout.tsx",
+    "app/admin/layout.tsx",
+    "app/explore-sitemap/layout.tsx",
+    "app/sign-in/layout.tsx",
+    "app/sign-up/layout.tsx",
+    "app/maintenance/page.tsx",
+  ];
+  for (const file of dynamicFiles) {
+    const source = readFileSync(file, "utf8");
+    assert.match(source, /export const dynamic\s*=\s*["']force-dynamic["']/, `${file} must stay force-dynamic`);
+  }
+  const maintenancePage = readFileSync("app/maintenance/page.tsx", "utf8");
+  assert.match(maintenancePage, /process\.env\.MAINTENANCE_MODE === "true"/);
+  assert.match(maintenancePage, /\[data-site-chrome\]\{display:none!important\}/);
+
+  const proxySource = readFileSync("proxy.ts", "utf8");
+  assert.match(proxySource, /process\.env\.MAINTENANCE_MODE === "true"/);
+  assert.match(proxySource, /maintenanceUrl\.pathname = "\/maintenance"/);
+  assert.match(proxySource, /NextResponse\.rewrite\(maintenanceUrl\)/);
+
+  const appFiles = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(ts|tsx)$/.test(entry.name)) appFiles.push(full.replaceAll("\\", "/"));
+    }
+  };
+  walk("app");
+  for (const file of appFiles) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /export const dynamic\s*=\s*["']force-static["']/, `${file} must not use force-static`);
+  }
+});
+
+test("A5.1 static-safe pages have no server dynamic APIs and catalog prices stay build-time static", () => {
+  const staticPageFiles = [
+    "app/page.tsx",
+    "app/about/page.tsx",
+    "app/contact/page.tsx",
+    "app/politique-de-confidentialite/page.tsx",
+    "app/blog/page.tsx",
+    "app/blog/[slug]/page.tsx",
+    "app/products/[slug]/page.tsx",
+    "app/demande-gateau-personnalise/page.tsx",
+    "app/recrutement/page.tsx",
+  ];
+  for (const file of staticPageFiles) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /\b(cookies|headers|connection)\s*\(/, `${file} must not call dynamic Next APIs`);
+    assert.doesNotMatch(source, /\b(auth|currentUser)\s*\(/, `${file} must not require server session APIs`);
+    assert.doesNotMatch(source, /\bunstable_noStore\b|\bnoStore\s*\(/, `${file} must not opt out to dynamic no-store`);
+    assert.doesNotMatch(source, /from ["']@\/lib\/user-store["']|readUsers\(|writeUsers\(/, `${file} must not read private user storage`);
+  }
+  const blogPageSource = readFileSync("app/blog/[slug]/page.tsx", "utf8");
+  const productPageSource = readFileSync("app/products/[slug]/page.tsx", "utf8");
+  assert.match(blogPageSource, /export function generateStaticParams\(\)/);
+  assert.match(productPageSource, /export function generateStaticParams\(\)/);
+  assert.match(blogPageSource, /export const dynamicParams = false;/);
+  assert.match(productPageSource, /export const dynamicParams = false;/);
+  const catalogSource = readFileSync("lib/public-catalog.ts", "utf8");
+  assert.match(catalogSource, /import \{ products \} from "@\/data\/products"/);
+  assert.doesNotMatch(catalogSource, /\bfetch\s*\(|\baxios\b|prisma|postgres|redis/i);
+  assert.match(productPageSource, /product\.price/);
+  assert.doesNotMatch(productPageSource, /\bfetch\s*\(|from ["']@\/lib\/sanity["']/);
+  const gateau = catalog.getPublicProductBySlug("gateau-trian");
+  assert.ok(gateau);
+  assert.equal(typeof gateau.price, "number");
+  assert.equal(typeof gateau.inStock, "boolean");
+});
+
 test("source route inventory matches the built Next.js route manifest when available", () => {
   const manifestFile = ".next/app-path-routes-manifest.json";
   if (!existsSync(manifestFile)) return;

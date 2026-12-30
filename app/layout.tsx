@@ -14,10 +14,6 @@ import { buildGlobalJsonLd } from "@/lib/global-json-ld";
 import { SITE_URL } from "@/lib/site";
 import { BUSINESS_INFO } from "@/data/business";
 
-// Read MAINTENANCE_MODE at request time so Vercel environment changes do not
-// leave the regular site chrome inside a statically generated layout.
-export const dynamic = "force-dynamic";
-
 // =======================
 // 1. Load Google Fonts
 // =======================
@@ -160,8 +156,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const maintenanceEnabled = process.env.MAINTENANCE_MODE === "true";
-
   return (
     <ClerkProvider appearance={clerkAppearance}>
       <html
@@ -187,22 +181,16 @@ export default function RootLayout({
           `}
         </Script>
         {/* ========= LAYOUT STRUCTURE ========= */}
-        {!maintenanceEnabled ? (
-          <div data-site-chrome="navigation">
-            <NavigationWrapper />
-          </div>
-        ) : null}
+        <div data-site-chrome="navigation">
+          <NavigationWrapper />
+        </div>
         <main>{children}</main>
-        {!maintenanceEnabled ? (
-          <div data-site-chrome="footer">
-            <FooterWrapper />
-          </div>
-        ) : null}
-        {!maintenanceEnabled ? (
-          <div data-site-chrome="back-to-top">
-            <BackToTopWrapper />
-          </div>
-        ) : null}
+        <div data-site-chrome="footer">
+          <FooterWrapper />
+        </div>
+        <div data-site-chrome="back-to-top">
+          <BackToTopWrapper />
+        </div>
         </body>
       </html>
     </ClerkProvider>
