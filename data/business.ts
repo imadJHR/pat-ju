@@ -4,6 +4,17 @@ import { SITE_URL } from "@/lib/site";
 
 export const SHIPPING_CONFIG = { fee: 30, freeThreshold: 500, currency: "MAD" } as const;
 
+const LOCATION_GEO = {
+  florida: { latitude: 33.538198, longitude: -7.6503913 },
+  p3007: { latitude: 33.5284211, longitude: -7.6492765 },
+  ainSeba: { latitude: 33.6131528, longitude: -7.539925 },
+  khaled: { latitude: 33.6027549, longitude: -7.536432 },
+} as const;
+
+function staticMapUrl({ latitude, longitude }: { latitude: number; longitude: number }) {
+  return `https://static-maps.yandex.ru/1.x/?ll=${longitude},${latitude}&z=14&l=map&size=600,300&pt=${longitude},${latitude},pm2rdm`;
+}
+
 const locations = [
   {
     number: "01",
@@ -15,12 +26,13 @@ const locations = [
       addressLocality: "Casablanca",
       addressCountry: "MA",
     },
+    geo: LOCATION_GEO.florida,
     phone: "+212 522 581 023",
     openingHours: [
       { label: "Lundi - dimanche", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "06:00", closes: "21:30" },
     ],
     mapUrl: "https://maps.app.goo.gl/BjBgJdZ1BNc6FM1V7",
-    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.6503913,33.538198&z=14&l=map&size=600,300&pt=-7.6503913,33.538198,pm2rdm",
+    staticMapUrl: staticMapUrl(LOCATION_GEO.florida),
   },
   {
     number: "02",
@@ -33,12 +45,13 @@ const locations = [
       addressCountry: "MA",
     },
     plusCode: "G9H2+979",
+    geo: LOCATION_GEO.p3007,
     phone: "+212 600 370 500",
     openingHours: [
       { label: "Lundi - dimanche", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "06:30", closes: "21:30" },
     ],
     mapUrl: "https://maps.app.goo.gl/BDEUUKjzfTjRXV3j9",
-    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.6492765,33.5284211&z=14&l=map&size=600,300&pt=-7.6492765,33.5284211,pm2rdm",
+    staticMapUrl: staticMapUrl(LOCATION_GEO.p3007),
   },
   {
     number: "03",
@@ -51,12 +64,13 @@ const locations = [
       addressCountry: "MA",
     },
     plusCode: "JF76+728",
+    geo: LOCATION_GEO.ainSeba,
     phone: "+212 522 352 157",
     openingHours: [
       { label: "Lundi - dimanche", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "06:00", closes: "22:00" },
     ],
     mapUrl: "https://maps.app.goo.gl/UcyLTACgq87Qssu18",
-    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.539925,33.6131528&z=14&l=map&size=600,300&pt=-7.539925,33.6131528,pm2rdm",
+    staticMapUrl: staticMapUrl(LOCATION_GEO.ainSeba),
   },
   {
     number: "04",
@@ -69,13 +83,14 @@ const locations = [
       postalCode: "20250",
       addressCountry: "MA",
     },
+    geo: LOCATION_GEO.khaled,
     phone: "+212 522 359 990",
     openingHours: [
       { label: "Lundi - samedi", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "06:00", closes: "22:00" },
       { label: "Dimanche", days: ["Sunday"], opens: "07:00", closes: "22:00" },
     ],
     mapUrl: "https://maps.app.goo.gl/Dv9FfkAxo4EF3UjY7",
-    staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.536432,33.6027549&z=14&l=map&size=600,300&pt=-7.536432,33.6027549,pm2rdm",
+    staticMapUrl: staticMapUrl(LOCATION_GEO.khaled),
   },
 ] as const;
 

@@ -633,6 +633,105 @@ test("A3 JSON-LD is only rendered by the server JsonLd component", () => {
   assert.deepEqual(hits.sort(), ["components/json-ld.tsx"]);
 });
 
+test("A4.1 verified Bakery geo coordinates are numeric, exact and preserve existing data", () => {
+  const expected = [
+    {
+      id: `${site.SITE_URL}/#location-01`,
+      name: "Pâtisserie Les Jumeaux — Florida",
+      telephone: "+212 522 581 023",
+      hasMap: "https://maps.app.goo.gl/BjBgJdZ1BNc6FM1V7",
+      staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.6503913,33.538198&z=14&l=map&size=600,300&pt=-7.6503913,33.538198,pm2rdm",
+      latitude: 33.538198,
+      longitude: -7.6503913,
+      address: { "@type": "PostalAddress", streetAddress: "Lot. Elfath 2 - N° 115 - Florida Sidi Maarouf", addressLocality: "Casablanca", addressCountry: "MA" },
+      hours: [{ days: 7, opens: "06:00", closes: "21:30" }],
+    },
+    {
+      id: `${site.SITE_URL}/#location-02`,
+      name: "Boulangerie Pâtisserie Les Jumeaux",
+      telephone: "+212 600 370 500",
+      hasMap: "https://maps.app.goo.gl/BDEUUKjzfTjRXV3j9",
+      staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.6492765,33.5284211&z=14&l=map&size=600,300&pt=-7.6492765,33.5284211,pm2rdm",
+      latitude: 33.5284211,
+      longitude: -7.6492765,
+      address: { "@type": "PostalAddress", streetAddress: "P3007", addressLocality: "Casablanca", addressCountry: "MA" },
+      hours: [{ days: 7, opens: "06:30", closes: "21:30" }],
+    },
+    {
+      id: `${site.SITE_URL}/#location-03`,
+      name: "Pâtisserie Les Jumeaux — Aïn Sebaâ",
+      telephone: "+212 522 352 157",
+      hasMap: "https://maps.app.goo.gl/UcyLTACgq87Qssu18",
+      staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.539925,33.6131528&z=14&l=map&size=600,300&pt=-7.539925,33.6131528,pm2rdm",
+      latitude: 33.6131528,
+      longitude: -7.539925,
+      address: { "@type": "PostalAddress", addressLocality: "Casablanca", postalCode: "20250", addressCountry: "MA" },
+      hours: [{ days: 7, opens: "06:00", closes: "22:00" }],
+    },
+    {
+      id: `${site.SITE_URL}/#location-04`,
+      name: "Les Jumeaux — Boulangerie & Pâtisserie",
+      telephone: "+212 522 359 990",
+      hasMap: "https://maps.app.goo.gl/Dv9FfkAxo4EF3UjY7",
+      staticMapUrl: "https://static-maps.yandex.ru/1.x/?ll=-7.536432,33.6027549&z=14&l=map&size=600,300&pt=-7.536432,33.6027549,pm2rdm",
+      latitude: 33.6027549,
+      longitude: -7.536432,
+      address: { "@type": "PostalAddress", streetAddress: "63 Av. Khaled Ibnou Al Oualid", addressLocality: "Casablanca", postalCode: "20250", addressCountry: "MA" },
+      hours: [{ days: 6, opens: "06:00", closes: "22:00" }, { days: 1, opens: "07:00", closes: "22:00" }],
+    },
+  ];
+  const data = globalJsonLdLib.buildGlobalJsonLd();
+  const bakeries = data["@graph"].filter((node) => node["@type"] === "Bakery");
+  assert.equal(bakeries.length, 4);
+  assert.equal(BUSINESS_INFO.locations.length, 4);
+  const expectedKeys = ["@id", "@type", "address", "geo", "hasMap", "name", "openingHoursSpecification", "parentOrganization", "telephone"];
+
+  for (const [index, shop] of expected.entries()) {
+    const bakery = bakeries.find((node) => node["@id"] === shop.id);
+    assert.ok(bakery, shop.id);
+    assert.deepEqual(Object.keys(bakery).sort(), expectedKeys);
+    for (const forbidden of ["url", "image", "sameAs", "review", "aggregateRating", "priceRange", "menu", "servesCuisine"]) {
+      assert.equal(Object.hasOwn(bakery, forbidden), false, `${shop.id} must not add unconfirmed ${forbidden}`);
+    }
+    assert.equal(bakery.name, shop.name);
+    assert.equal(bakery.telephone, shop.telephone);
+    assert.equal(bakery.hasMap, shop.hasMap);
+    assert.deepEqual(bakery.parentOrganization, { "@id": `${site.SITE_URL}/#organization` });
+    assert.deepEqual(bakery.address, shop.address);
+    assert.deepEqual(bakery.geo, { "@type": "GeoCoordinates", latitude: shop.latitude, longitude: shop.longitude });
+    assert.equal(typeof bakery.geo.latitude, "number");
+    assert.equal(typeof bakery.geo.longitude, "number");
+    assert.ok(Number.isFinite(bakery.geo.latitude) && Number.isFinite(bakery.geo.longitude));
+    assert.equal(bakery.geo.latitude, shop.latitude);
+    assert.equal(bakery.geo.longitude, shop.longitude);
+    assert.deepEqual(bakery.openingHoursSpecification.map((hours) => ({ days: hours.dayOfWeek.length, opens: hours.opens, closes: hours.closes })), shop.hours);
+
+    const location = BUSINESS_INFO.locations[index];
+    assert.deepEqual(location.geo, { latitude: shop.latitude, longitude: shop.longitude });
+    assert.equal(location.staticMapUrl, shop.staticMapUrl);
+    assert.equal(location.mapUrl, shop.hasMap);
+  }
+
+  assert.equal(Object.hasOwn(bakeries.find((node) => node["@id"] === `${site.SITE_URL}/#location-03`).address, "streetAddress"), false, "03 streetAddress must remain unmodified/uninvented");
+  const serialized = jsonLdLib.serializeJsonLd(data);
+  assert.deepEqual(JSON.parse(serialized), data);
+});
+
+test("A4.1 contact page displays shared business hours, tel links and map links without hardcoding", () => {
+  const contactSource = readFileSync("app/contact/page.tsx", "utf8");
+  assert.match(contactSource, /import \{ BUSINESS_INFO \} from "@\/data\/business"/);
+  assert.match(contactSource, /location\.openingHours\.map\(/);
+  assert.match(contactSource, /href=\{`tel:\$\{location\.phone\.replace\(\/\\s\/g, ""\)\}`\}/);
+  assert.match(contactSource, /href=\{location\.mapUrl\}/);
+  assert.match(contactSource, /aria-label=\{`Voir \$\{location\.name\} sur Google Maps`\}/);
+  assert.doesNotMatch(contactSource, /33\.538198|-7\.6503913|33\.5284211|-7\.536432|Lot\. Elfath|P3007|Ibno Badis|63 Av\. Khaled/);
+  assert.match(contactSource, /location\.staticMapUrl/);
+
+  const globalBuilderSource = readFileSync("lib/global-json-ld.ts", "utf8");
+  assert.match(globalBuilderSource, /geo:\s*\{[\s\S]*?"@type": "GeoCoordinates"[\s\S]*?latitude: location\.geo\.latitude[\s\S]*?longitude: location\.geo\.longitude/);
+  assert.doesNotMatch(globalBuilderSource, /33\.538198|-7\.6503913|33\.5284211|-7\.536432/);
+});
+
 test("source route inventory matches the built Next.js route manifest when available", () => {
   const manifestFile = ".next/app-path-routes-manifest.json";
   if (!existsSync(manifestFile)) return;

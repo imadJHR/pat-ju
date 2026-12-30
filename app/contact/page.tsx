@@ -175,8 +175,19 @@ export default function ContactPage() {
                   <p className="font-poppins text-[9px] font-bold uppercase tracking-[0.16em] text-[#95672c]">{location.area}</p>
                   <h3 className="mt-2 font-poppins text-lg font-extrabold leading-tight tracking-[-0.025em] text-[#34231a]">{location.name}</h3>
                   <p className="mt-2 font-poppins text-xs leading-5 text-[#735c4d]">{location.address}</p>
-                  <a href={`tel:${location.phone.replace(/\s/g, "")}`} className="mt-2 inline-flex font-poppins text-xs leading-5 text-[#735c4d] underline underline-offset-2">{location.phone}</a>
-                  <a href={location.mapUrl} target="_blank" rel="noopener noreferrer" className="group mt-5 inline-flex items-center gap-2 border-b border-[#8e6228] pb-1 font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-[#5c3d1d] transition-colors hover:text-[#b47720]">
+                  <a href={`tel:${location.phone.replace(/\s/g, "")}`} aria-label={`Appeler ${location.name} au ${location.phone}`} className="mt-2 inline-flex font-poppins text-xs leading-5 text-[#735c4d] underline underline-offset-2">{location.phone}</a>
+                  <div className="mt-4 border-t border-[#b9812f]/20 pt-3">
+                    <h4 className="font-poppins text-[9px] font-bold uppercase tracking-[0.14em] text-[#95672c]">Horaires</h4>
+                    <ul className="mt-1 space-y-0.5">
+                      {location.openingHours.map(({ label, opens, closes }) => (
+                        <li key={label} className="flex flex-wrap justify-between gap-x-2 font-poppins text-xs leading-5 text-[#735c4d]">
+                          <span>{label}</span>
+                          <span className="font-semibold text-[#34231a]">{opens} - {closes}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <a href={location.mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`Voir ${location.name} sur Google Maps`} className="group mt-5 inline-flex items-center gap-2 border-b border-[#8e6228] pb-1 font-poppins text-[10px] font-bold uppercase tracking-[0.1em] text-[#5c3d1d] transition-colors hover:text-[#b47720]">
                     Voir sur Google Maps
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
