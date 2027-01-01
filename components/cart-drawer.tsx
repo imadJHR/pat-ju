@@ -72,7 +72,7 @@ export function CartDrawer({ language }: CartDrawerProps) {
       <SheetContent
         side={isRTL ? "left" : "right"}
         aria-label={t.cart}
-        className={`flex h-dvh w-full flex-col overflow-hidden border-[#a8742a]/45 bg-[#fffaf2] p-0 shadow-2xl sm:max-w-[500px] ${isRTL ? "rtl" : "ltr"} [&>button]:right-5 [&>button]:top-5 [&>button]:rounded-none [&>button]:border [&>button]:border-[#a8742a]/40 [&>button]:p-2.5`}
+        className={`flex h-dvh w-full flex-col overflow-y-auto border-[#a8742a]/45 bg-[#fffaf2] p-0 shadow-2xl sm:max-w-[500px] ${isRTL ? "rtl" : "ltr"} [&>button]:right-5 [&>button]:top-5 [&>button]:rounded-none [&>button]:border [&>button]:border-[#a8742a]/40 [&>button]:p-2.5`}
       >
         <SheetHeader className="border-b border-[#a8742a]/35 px-5 py-5 pr-16 sm:px-7 sm:py-6">
           <SheetTitle className="flex items-end justify-between gap-4 text-left">
@@ -96,7 +96,7 @@ export function CartDrawer({ language }: CartDrawerProps) {
           </div>
         ) : (
           <>
-            <div className="flex-1 divide-y divide-[#a8742a]/30 overflow-y-auto" role="list">
+            <div className="min-h-32 flex-1 divide-y divide-[#a8742a]/30 overflow-y-auto" role="list">
               {safeItems.map((item) => {
                 const name = translate(item.name, "Produit");
                 const category = translate(item.category, "");
@@ -143,7 +143,10 @@ export function CartDrawer({ language }: CartDrawerProps) {
                 <strong className="font-poppins text-3xl font-extrabold text-[#34231a]">{formatPrice(total)} <span className="text-xs">{SHIPPING_CONFIG.currency}</span></strong>
               </div>
 
-              <Link href="/checkout" onClick={closeCart} className="mt-5 flex min-h-14 w-full items-center justify-center gap-3 bg-[#34231a] px-5 font-poppins text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#b47720]">
+              <Link href="/checkout/whatsapp" onClick={closeCart} className="mt-4 flex min-h-12 items-center justify-center bg-emerald-800 px-3 text-center font-poppins text-sm font-semibold text-white hover:bg-emerald-900">
+                {language === "ar" ? "الطلب عبر واتساب" : language === "en" ? "Order via WhatsApp" : "Commander sur WhatsApp"}
+              </Link>
+              <Link href="/checkout" onClick={closeCart} className="mt-2 flex min-h-14 w-full items-center justify-center gap-3 bg-[#34231a] px-5 font-poppins text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#b47720]">
                 <ShoppingBag className="h-4 w-4" />
                 {t.checkout}
               </Link>

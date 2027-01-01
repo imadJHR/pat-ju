@@ -10,6 +10,7 @@ const PUBLIC_PAGE_PATTERNS = [
   /^\/about\/?$/,
   /^\/blog(?:\/[^/]+)?\/?$/,
   /^\/checkout\/?$/,
+  /^\/checkout\/whatsapp\/?$/,
   /^\/contact\/?$/,
   /^\/politique-de-confidentialite\/?$/,
   /^\/demande-gateau-personnalise\/?$/,

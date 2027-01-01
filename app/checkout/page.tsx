@@ -66,11 +66,12 @@ export default function CheckoutPage() {
             <div className="p-7 sm:p-12 lg:p-16">
               <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.18em] text-[#a36c23]">Dernière étape</p>
       <h1 className="lj-display-heading mt-4 max-w-3xl text-wrap font-poppins text-[clamp(2.05rem,10vw,5.8rem)] font-extrabold uppercase text-[#34231a]">
-                Connectez-vous pour commander
+                Choisissez comment commander
               </h1>
               <p className="mt-6 max-w-xl font-poppins text-sm leading-6 text-[#70574a]">
-                Un compte vérifié protège votre commande. Votre panier reste enregistré pendant la connexion.
+                Commandez sur WhatsApp sans compte ou connectez-vous pour utiliser le formulaire en ligne.
               </p>
+              {getItemCount() > 0 && <Link href="/checkout/whatsapp" className="mt-6 flex min-h-14 items-center justify-center bg-emerald-800 px-4 text-center font-poppins text-sm font-semibold text-white">Commander sur WhatsApp</Link>}
               <SignInButton mode="modal">
                 <button type="button" className="mt-8 min-h-14 bg-[#34231a] px-7 font-poppins text-xs font-bold uppercase tracking-[0.1em] text-white hover:bg-[#b47720]">
                   Se connecter

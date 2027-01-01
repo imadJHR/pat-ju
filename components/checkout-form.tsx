@@ -68,6 +68,7 @@ const labelClass = "font-poppins text-[10px] font-bold uppercase tracking-[0.12e
 const errorClass = "mt-1 font-poppins text-xs text-red-700";
 
 export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
+  const [pendingRef, setPendingRef] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const { items, getSubtotal, clearCart } = useCart();
   const { register, handleSubmit, formState: { errors } } = useForm<CheckoutFormData>({
@@ -90,9 +91,10 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
       return;
     }
 
+    if (isProcessing || pendingRef) return;
+    const orderId = "ORD-" + Date.now();
     setIsProcessing(true);
     try {
-      const orderId = `ORD-${Date.now()}`;
       const orderData: OrderData = {
         id: orderId,
         items: [...items],
@@ -118,15 +120,15 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
       });
       if (!result.ok) {
         console.error("Checkout error:", result.kind, result.status);
-        alert(result.message);
+        if (result.kind === "validation" || result.kind === "auth") alert(result.message);
+        else setPendingRef(orderId);
         return;
       }
       if (result.whatsappUrl) window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
       onOrderComplete(orderData);
       clearCart();
-    } catch (error) {
-      console.error("Checkout error:", error instanceof Error ? error.name : "unknown");
-      alert("Erreur lors de la commande. Veuillez réessayer.");
+    } catch {
+      setPendingRef(orderId);
     } finally {
       setIsProcessing(false);
     }
@@ -232,7 +234,9 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
             Confirmation via WhatsApp après validation de la commande.
           </div>
 
-          <button type="submit" disabled={isProcessing || items.length === 0} className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#d7a34b] px-4 font-poppins text-xs font-bold uppercase tracking-[0.1em] text-[#34231a] transition-colors hover:bg-[#efd49b] disabled:cursor-not-allowed disabled:opacity-50">
+          {pendingRef && <p role="alert" className="border border-[#d7a34b] p-3 text-sm text-white">Envoi non confirmé ({pendingRef}). Vérifiez avec notre équipe sur WhatsApp avant de recommander.</p>}
+          {!isProcessing && <a href={"/checkout/whatsapp" + (pendingRef ? "#" + pendingRef : "")} className="flex min-h-12 items-center justify-center bg-emerald-800 px-3 text-center text-sm font-semibold text-white">{pendingRef ? "Vérifier sur WhatsApp" : "Commander sur WhatsApp"}</a>}
+          <button type="submit" disabled={!!pendingRef || isProcessing || items.length === 0} className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#d7a34b] px-4 font-poppins text-xs font-bold uppercase tracking-[0.1em] text-[#34231a] transition-colors hover:bg-[#efd49b] disabled:cursor-not-allowed disabled:opacity-50">
             {isProcessing ? <><Loader2 className="h-4 w-4 animate-pulse" />Traitement...</> : <><ShoppingBag className="h-4 w-4" />Confirmer la commande</>}
           </button>
 
