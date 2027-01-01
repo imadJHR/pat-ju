@@ -393,35 +393,32 @@ function assertRoutesClassified(routes) {
     for (const sample of route.samples) {
       const classification = routing.classifyProxyPath(sample);
       assert.ok(
-        classification === "public" || classification === "clerk",
+        classification === "public" || classification === "handler",
         `unclassified application route ${route.file} (${route.urlPattern}) sample ${sample} -> ${classification}`,
       );
     }
   }
 }
 
-test("every application route is explicitly classified public or Clerk-delegated", () => {
+test("every application route is explicitly classified public or handler-managed", () => {
   const routes = discoverAppRoutes();
-  assert.ok(routes.length >= 33, `expected the full app route inventory, got ${routes.length}`);
+  assert.ok(routes.length === 29, `expected the full app route inventory, got ${routes.length}`);
   assertRoutesClassified(routes);
 
   const dynamicPatterns = routes.filter((route) => route.dynamic).map((route) => route.urlPattern);
   for (const expected of ["/blog/[slug]", "/products/[slug]", "/api/admin/users/[id]"]) {
     assert.ok(dynamicPatterns.includes(expected), `${expected} dynamic route must be discovered`);
   }
-  const catchAllPatterns = routes.filter((route) => route.catchAll).map((route) => route.urlPattern);
-  for (const expected of ["/sign-in/[[...sign-in]]", "/sign-up/[[...sign-up]]"]) {
-    assert.ok(catchAllPatterns.includes(expected), `${expected} catch-all route must be discovered`);
-    const route = routes.find((item) => item.urlPattern === expected);
-    assert.equal(route.samples.length, 2, `${expected} must test both the base and nested paths`);
-  }
+  assert.deepEqual(routes.filter(route => route.catchAll), []);
+  assert.deepEqual(samplePathsForSegments(["test", "[[...slug]]"]).samples, ["/test", "/test/coverage/nested"]);
+  assert.ok(routes.some(route => route.urlPattern === "/checkout/whatsapp"));
   assert.ok(routes.some((route) => route.urlPattern === "/recrutement/opengraph-image"));
   assert.ok(routes.some((route) => route.urlPattern === "/api/whatsapp/webhook"));
 });
 
-test("proxy classification preserves public, Clerk, webhook and unknown paths", () => {
+test("proxy classification preserves public, handler, webhook and unknown paths", () => {
   const publicPaths = [
-    "/", "/about", "/contact", "/blog", "/blog/sample", "/checkout", "/politique-de-confidentialite",
+    "/", "/about", "/contact", "/blog", "/blog/sample", "/checkout", "/checkout/whatsapp", "/politique-de-confidentialite",
     "/demande-gateau-personnalise", "/maintenance", "/products", "/products/sample",
     "/products/patisseries", "/products/beldi", "/products/boulangerie", "/products/viennoiserie",
     "/recrutement", "/recrutement/opengraph-image", "/robots.txt", "/sitemap.xml", "/api/whatsapp/webhook",
@@ -430,17 +427,13 @@ test("proxy classification preserves public, Clerk, webhook and unknown paths", 
     assert.equal(routing.classifyProxyPath(pathname), "public", pathname);
   }
 
-  const clerkPaths = [
-    "/sign-in", "/sign-in/foo", "/sign-in/foo/bar", "/sign-up", "/sign-up/foo",
-    "/admin/users", "/admin/users/", "/explore-sitemap", "/explore-sitemap/results",
-    "/api/auth/me", "/api/auth/me/", "/api/checkout-order", "/api/admin/users",
-    "/api/admin/users/sample", "/api/custom-cake", "/api/recruitment", "/api/sitemap",
-  ];
-  for (const pathname of clerkPaths) {
-    assert.equal(routing.classifyProxyPath(pathname), "clerk", pathname);
+  for (const pathname of ["/admin/users", "/admin/users/", "/explore-sitemap", "/explore-sitemap/results", "/api/admin/users", "/api/admin/users/sample", "/api/recruitment", "/api/sitemap"]) {
+    assert.equal(routing.classifyProxyPath(pathname), "handler", pathname);
   }
 
   const unknownPaths = [
+    "/sign-in", "/sign-in/foo", "/sign-in/foo/bar", "/sign-up", "/sign-up/foo",
+    "/api/auth/me", "/api/auth/me/", "/api/checkout-order", "/api/custom-cake",
     "/foo", "/foo/bar", "/menu", "/produits", "/gateaux", "/product", "/collections/all",
     "/wp-login.php", "/sitemap_index.xml", "/products/a/b", "/products/beldi/extra",
     "/blog/a/b", "/blog/art-making-perfect-chebakia/extra", "/admin", "/admin/foo",
@@ -453,10 +446,11 @@ test("proxy classification preserves public, Clerk, webhook and unknown paths", 
     assert.equal(routing.classifyProxyPath(pathname), "not-found", pathname);
   }
 
-  // Normalization differences: encoded variants of existing non-public routes must
-  // still be delegated to Clerk, never treated as unknown.
-  for (const pathname of ["/%61pi/auth/me", "/api/%61uth/me", "/api/auth/%6de", "/admin%2Fusers", "/api%2Fauth%2Fme", "/api//auth/me"]) {
-    assert.equal(routing.classifyProxyPath(pathname), "clerk", pathname);
+  for (const pathname of ["/%61pi/auth/me", "/api/%61uth/me", "/api/auth/%6de", "/api%2Fauth%2Fme", "/api//auth/me"]) {
+    assert.equal(routing.classifyProxyPath(pathname), "not-found", pathname);
+  }
+  for (const pathname of ["/admin%2Fusers", "/%61pi/admin/users", "/api//admin/users"]) {
+    assert.equal(routing.classifyProxyPath(pathname), "handler", pathname);
   }
   assert.equal(routing.classifyProxyPath("/products%2Fpatisseries"), "public");
   assert.equal(routing.classifyProxyPath("/products//patisseries"), "public");
@@ -471,7 +465,7 @@ test("proxy routing rejects unhandled rewrites, aliases and normalization settin
   assert.ok(!config.trailingSlash, "trailingSlash must stay disabled or be classified");
   assert.ok(!config.skipTrailingSlashRedirect, "skipTrailingSlashRedirect must stay disabled or be classified");
   const proxySource = readFileSync("proxy.ts", "utf8");
-  assert.match(proxySource, /classifyProxyPath\(pathname\) === "clerk"/);
+  assert.match(proxySource, /classifyProxyPath\(pathname\) === "handler"/);
   assert.equal((proxySource.match(/NextResponse\.rewrite\(/g) || []).length, 1);
   assert.match(proxySource, /maintenanceUrl/);
 });
@@ -483,14 +477,16 @@ test("recrutement Open Graph image is static, public and contains no private dat
   assert.equal(routing.classifyProxyPath("/recrutement/opengraph-image"), "public");
 });
 
-test("Clerk-protected API handler fails closed when called without Clerk middleware context", async () => {
-  const { GET } = load("app/api/auth/me/route.ts");
-  await assert.rejects(
-    async () => {
-      await GET(new Request("http://localhost/api/auth/me"));
-    },
-    /Clerk: getAuth\(\) was called but Clerk can't detect usage of clerkMiddleware\(\)/,
-  );
+test("retired session and order endpoints are absent and admin APIs still reject anonymous access", async () => {
+  for (const file of ["app/api/auth/me/route.ts", "app/api/checkout-order/route.ts", "app/api/custom-cake/route.ts"]) assert.equal(existsSync(file), false);
+  for (const file of ["app/api/admin/users/route.ts", "app/api/admin/users/[id]/route.ts"]) {
+    const handlers = load(file);
+    assert.equal(typeof handlers.GET, "function");
+    for (const handler of Object.values(handlers)) {
+      const response = await handler(new Request("http://localhost/api/admin/users"), { params: Promise.resolve({ id: "fixture" }) });
+      assert.equal(response.status, process.env.ADMIN_SECRET ? 401 : 500);
+    }
+  }
 });
 
 test("route coverage test fails for a new unclassified application route", () => {
@@ -610,9 +606,9 @@ test("A3 page-specific JSON-LD uses the shared safe renderer and preserves schem
   }
 
   const demandeSource = readFileSync("app/demande-gateau-personnalise/page.tsx", "utf8");
-  assert.ok(demandeSource.indexOf("<JsonLd") < demandeSource.indexOf("<AuthGate"), "Service JSON-LD must stay outside the client auth gate");
+  assert.ok(demandeSource.indexOf("<JsonLd") < demandeSource.indexOf("<CustomCakeForm"), "Service JSON-LD must stay outside the client form");
   const recrutementSource = readFileSync("app/recrutement/page.tsx", "utf8");
-  assert.ok(recrutementSource.indexOf("<JsonLd") < recrutementSource.indexOf("<AuthGate"), "Recruitment JSON-LD must stay outside the client auth gate");
+  assert.ok(recrutementSource.indexOf("<JsonLd") < recrutementSource.indexOf("<RecruitmentForm"), "Recruitment JSON-LD must stay outside the client form");
 });
 
 test("A3 JSON-LD is only rendered by the server JsonLd component", () => {
@@ -737,8 +733,7 @@ test("A5.1 root layout renders chrome unconditionally without global force-dynam
   assert.doesNotMatch(layoutSource, /export const dynamic\s*=\s*["']force-dynamic["']/);
   assert.doesNotMatch(layoutSource, /force-static/);
   assert.doesNotMatch(layoutSource, /MAINTENANCE_MODE/);
-  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\}>/);
-  assert.doesNotMatch(layoutSource, /prefetchUI=\{false\}/, "Clerk UI components must remain loadable for sign-in modals");
+  assert.doesNotMatch(layoutSource, /ClerkProvider|@clerk|prefetchUI/);
   assert.equal((layoutSource.match(/data-site-chrome="navigation"/g) || []).length, 1);
   assert.equal((layoutSource.match(/data-site-chrome="footer"/g) || []).length, 1);
   assert.equal((layoutSource.match(/data-site-chrome="back-to-top"/g) || []).length, 1);
@@ -750,8 +745,6 @@ test("A5.1 sensitive and runtime routes stay explicitly dynamic and maintenance 
     "app/checkout/layout.tsx",
     "app/admin/layout.tsx",
     "app/explore-sitemap/layout.tsx",
-    "app/sign-in/layout.tsx",
-    "app/sign-up/layout.tsx",
     "app/maintenance/page.tsx",
   ];
   for (const file of dynamicFiles) {
@@ -842,7 +835,7 @@ test("source route inventory matches the built Next.js route manifest when avail
     for (const sample of samples) {
       const classification = routing.classifyProxyPath(sample);
       assert.ok(
-        classification === "public" || classification === "clerk",
+        classification === "public" || classification === "handler",
         `built route ${route} sample ${sample} is not explicitly classified (${classification})`,
       );
     }
@@ -892,65 +885,20 @@ test("Radix dialogs and sheets provide an accessible description", () => {
   assert.match(cartDrawer, /<SheetDescription className="sr-only">/);
 });
 
-test("ClerkProvider keeps UI components loadable for sign-in without changing auth", () => {
-  const layoutSource = readFileSync("app/layout.tsx", "utf8");
-  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\}>/);
-  assert.doesNotMatch(layoutSource, /prefetchUI=\{false\}/, "prefetchUI=false prevents Clerk UI loading and breaks sign-in modals");
-  assert.match(layoutSource, /<JsonLd id="json-ld" data=\{jsonLd\} \/>/);
+test("site loads without Clerk and keeps structured data", () => {
+  const layout = readFileSync("app/layout.tsx", "utf8");
+  assert.ok(layout.includes('<JsonLd id="json-ld" data={jsonLd} />'));
+  for (const file of ["package.json", "package-lock.json", "app/layout.tsx", "app/globals.css", "components/navigation.tsx", "proxy.ts", "app/recrutement/page.tsx", "app/demande-gateau-personnalise/page.tsx"])
+    assert.doesNotMatch(readFileSync(file, "utf8"), /@clerk|ClerkProvider|AuthGate|SignInButton|UserButton|useAuth/);
 });
 
-test("checkout response parsing handles JSON, auth, validation and non-JSON 500 safely", () => {
-  const checkout = load("lib/checkout-response.ts");
-  const ok = checkout.parseCheckoutResponse({
-    ok: true, status: 200, contentType: "application/json; charset=utf-8",
-    body: JSON.stringify({ success: true, whatsappUrl: "https://wa.me/212603160046?text=ok" }),
-  });
-  assert.deepEqual(ok, { ok: true, whatsappUrl: "https://wa.me/212603160046?text=ok" });
-
-  const unsafeUrl = checkout.parseCheckoutResponse({
-    ok: true, status: 200, contentType: "application/json",
-    body: JSON.stringify({ success: true, whatsappUrl: "javascript:alert(1)" }),
-  });
-  assert.deepEqual(unsafeUrl, { ok: true, whatsappUrl: null });
-
-  const nonJson500 = checkout.parseCheckoutResponse({
-    ok: false, status: 500, contentType: "text/plain; charset=utf-8",
-    body: "@clerk/nextjs: Missing secretKey. npx clerk@latest init",
-  });
-  assert.equal(nonJson500.ok, false);
-  assert.equal(nonJson500.kind, "unavailable");
-  assert.equal(nonJson500.message, checkout.CHECKOUT_UNAVAILABLE_MESSAGE);
-  assert.doesNotMatch(nonJson500.message, /clerk|secretKey|npx/i);
-
-  const auth = checkout.parseCheckoutResponse({
-    ok: false, status: 401, contentType: "application/json",
-    body: JSON.stringify({ error: "Connexion requise pour commander" }),
-  });
-  assert.equal(auth.ok, false);
-  assert.equal(auth.kind, "auth");
-  assert.equal(auth.message, checkout.CHECKOUT_SESSION_MESSAGE);
-
-  const validation = checkout.parseCheckoutResponse({
-    ok: false, status: 400, contentType: "application/json",
-    body: JSON.stringify({ error: "Informations client incomplètes" }),
-  });
-  assert.equal(validation.ok, false);
-  assert.equal(validation.kind, "validation");
-  assert.equal(validation.message, "Informations client incomplètes");
-
-  const internal = checkout.parseCheckoutResponse({
-    ok: false, status: 400, contentType: "application/json",
-    body: JSON.stringify({ error: "Missing secretKey" }),
-  });
-  assert.equal(internal.message, checkout.CHECKOUT_GENERIC_VALIDATION_MESSAGE);
-
-  const invalid = checkout.parseCheckoutResponse({
-    ok: true, status: 200, contentType: "application/json", body: "not json",
-  });
-  assert.equal(invalid.ok, false);
-  assert.equal(invalid.message, checkout.CHECKOUT_INVALID_RESPONSE_MESSAGE);
-
-  const formSource = readFileSync("components/checkout-form.tsx", "utf8");
-  assert.match(formSource, /parseCheckoutResponse\(/);
-  assert.doesNotMatch(formSource, /response\.json\(/);
+test("WhatsApp replaces both order submissions without server errors or false acknowledgements", () => {
+  for (const file of ["components/custom-cake-form.tsx","app/checkout/whatsapp/page.tsx"]) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /fetch\s*\(|response\.json|clearCart|isSubmitted|Demande envoyée|window\.open|localStorage/);
+    assert.match(source, /Ouvrir WhatsApp/);
+    assert.match(source, /rel="noopener noreferrer"/);
+  }
+  assert.equal(existsSync("components/checkout-form.tsx"), false);
+  assert.equal(existsSync("lib/checkout-response.ts"), false);
 });

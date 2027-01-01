@@ -1,20 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useMemo, useState, useEffect } from "react";
+import { localSlot, messageDraft, orderChat } from "@/lib/checkout-draft";
 import {
   ArrowRight,
   CalendarIcon,
-  Check,
   ChefHat,
   Crown,
   IceCream,
-  Loader2,
-  Mail,
   MapPin,
-  Phone,
-  Upload,
-  User,
 } from "@/components/brand-icons";
 
 import { Button } from "@/components/ui/button";
@@ -72,11 +66,11 @@ function StepHeader({ number, title, description }: { number: string; title: str
 }
 
 export function CustomCakeForm() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [today, setToday] = useState("");
+  useEffect(() => setToday(localSlot(new Date()).slice(0, 10)), []);
+  const [preview, setPreview] = useState<ReturnType<typeof messageDraft>>();
   const [selectedType, setSelectedType] = useState<string>(CAKE_TYPES[0].id);
   const [guestCount, setGuestCount] = useState<number>(10);
-  const [selectedFileName, setSelectedFileName] = useState("");
 
   const selectedTypeData = useMemo(
     () => CAKE_TYPES.find((type) => type.id === selectedType),
@@ -88,73 +82,32 @@ export function CustomCakeForm() {
     [selectedTypeData, guestCount]
   );
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      const formData = new FormData(event.currentTarget);
-      formData.set("eventType", selectedType);
-      formData.set("guests", String(guestCount));
-      formData.set("totalPrice", String(estimatedPrice));
-
-      const response = await fetch("/api/custom-cake", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Erreur lors de l'envoi.");
-      }
-
-      setIsSubmitted(true);
-      if (data?.whatsappUrl) window.open(data.whatsappUrl, "_blank");
-    } catch (error) {
-      console.error("Custom cake submit error:", error);
-      alert("Une erreur est survenue lors de l'envoi de votre demande.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    const data = new FormData(event.currentTarget);
+    const field = (key: string) => String(data.get(key) || "").trim();
+    const message = [
+      "Bonjour Les Jumeaux, je souhaite un devis pour un gâteau personnalisé.",
+      selectedTypeData?.label + " • " + guestCount + " personnes",
+      "Date souhaitée • " + field("eventDate").split("-").reverse().join("/"),
+      field("city") && "Ville • " + field("city"),
+      "Parfum • " + field("flavor"),
+      "Décor • " + field("design"),
+      field("cakeMessage") && "Inscription • " + field("cakeMessage"),
+      field("notes") && "Notes • " + field("notes"),
+      "Estimation à confirmer • " + estimatedPrice + " MAD",
+    ].filter(Boolean).join("\n");
+    setPreview(messageDraft(message));
   };
 
-  if (isSubmitted) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex min-h-[500px] flex-col items-center justify-center border border-[#b9812f]/45 bg-[#fffaf2] px-6 py-12 text-center"
-      >
-        <div className="flex h-20 w-20 items-center justify-center border border-[#34231a] bg-[#34231a] text-white">
-          <Check className="h-10 w-10" />
-        </div>
-        <p className="mt-7 font-poppins text-[10px] font-semibold uppercase tracking-[0.2em] text-[#95672c]">Demande envoyée</p>
-        <h2 className="mt-3 font-poppins text-3xl font-extrabold uppercase tracking-[-0.04em] text-[#34231a] sm:text-4xl">Merci !</h2>
-        <p className="mt-4 max-w-md font-poppins text-sm leading-7 text-[#6f5546] sm:text-base">
-          Notre chef pâtissier étudie votre demande et vous contactera par téléphone ou WhatsApp pour confirmer les détails.
-        </p>
-        <Button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="mt-8 h-12 rounded-none border border-[#34231a] bg-[#34231a] px-7 font-poppins text-xs font-bold uppercase tracking-[0.1em] text-white shadow-none hover:border-[#b47720] hover:bg-[#b47720]"
-        >
-          Créer un autre gâteau
-        </Button>
-      </motion.div>
-    );
-  }
-
   return (
-    <form onSubmit={handleSubmit} className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
-      <input type="hidden" name="eventType" value={selectedType} />
-      <input type="hidden" name="guests" value={guestCount} />
-      <input type="hidden" name="totalPrice" value={estimatedPrice} />
+    <form onChange={() => setPreview(undefined)} onSubmit={handleSubmit} className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
 
       <div className="min-w-0 space-y-5">
         <section className={sectionClassName}>
           <StepHeader number="01" title="Choisissez votre style" description="Sélectionnez le type de gâteau souhaité." />
           <div className="p-4 sm:p-6">
-            <RadioGroup value={selectedType} onValueChange={setSelectedType} className="grid gap-3 md:grid-cols-3">
+            <RadioGroup value={selectedType} onValueChange={value => { setSelectedType(value); setPreview(undefined); }} className="grid gap-3 md:grid-cols-3">
               {CAKE_TYPES.map((type) => {
                 const Icon = type.icon;
                 const isSelected = selectedType === type.id;
@@ -218,47 +171,17 @@ export function CustomCakeForm() {
               <Label htmlFor="notes" className={labelClassName}>Notes supplémentaires</Label>
               <Textarea id="notes" name="notes" rows={3} placeholder="Toute précision utile pour votre commande..." className={textareaClassName} />
             </div>
-            <div className="sm:col-span-2">
-              <label className="flex min-h-36 w-full cursor-pointer flex-col items-center justify-center border border-dashed border-[#b9812f]/50 bg-white px-5 py-6 text-center transition-colors hover:border-[#8e6228] hover:bg-[#fffdf8]">
-                <Upload className="h-6 w-6 text-[#a8742a]" />
-                <span className="mt-3 font-poppins text-xs font-bold uppercase tracking-[0.08em] text-[#704717]">Image d’inspiration <span className="font-normal text-[#967b68]">(optionnel)</span></span>
-                <span className="mt-2 max-w-md font-poppins text-[11px] leading-5 text-[#806b5e]">Ajoutez une photo de référence afin de préciser le style souhaité.</span>
-                {selectedFileName ? (
-                  <span className="mt-3 max-w-full truncate border border-[#b9812f]/25 bg-[#ead4af]/25 px-3 py-1.5 font-poppins text-[11px] font-semibold text-[#704717]">{selectedFileName}</span>
-                ) : null}
-                <input
-                  id="referenceImage"
-                  name="referenceImage"
-                  type="file"
-                  className="hidden"
-                  accept="image/*"
-                  onChange={(event) => setSelectedFileName(event.target.files?.[0]?.name || "")}
-                />
-              </label>
-            </div>
           </div>
         </section>
 
         <section className={sectionClassName}>
-          <StepHeader number="03" title="Vos coordonnées" description="Notre atelier vous contactera pour confirmer la demande." />
+          <StepHeader number="03" title="Votre événement" description="Ajoutez vos coordonnées et votre photo de référence directement dans WhatsApp." />
           <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
-            <FormField id="name" label="Nom complet" icon={User} className="sm:col-span-2">
-              <Input id="name" name="name" required placeholder="Votre nom complet" className={iconInputClassName} />
-            </FormField>
-            <FormField id="phone" label="Téléphone" icon={Phone}>
-              <Input id="phone" name="phone" required placeholder="Votre numéro" className={iconInputClassName} />
-            </FormField>
-            <FormField id="email" label="Adresse email" icon={Mail}>
-              <Input id="email" name="email" type="email" required placeholder="nom@exemple.com" className={iconInputClassName} />
-            </FormField>
             <FormField id="eventDate" label="Date de l’événement" icon={CalendarIcon}>
-              <Input id="eventDate" name="eventDate" required type="date" className={iconInputClassName} />
+              <Input id="eventDate" name="eventDate" required type="date" min={today} className={iconInputClassName} />
             </FormField>
             <FormField id="city" label="Ville" icon={MapPin}>
               <Input id="city" name="city" placeholder="Ex : Casablanca" className={iconInputClassName} />
-            </FormField>
-            <FormField id="address" label="Adresse complète (optionnel)" icon={MapPin} className="sm:col-span-2">
-              <Input id="address" name="address" placeholder="Votre adresse" className={iconInputClassName} />
             </FormField>
           </div>
         </section>
@@ -286,16 +209,18 @@ export function CustomCakeForm() {
 
             <Button
               type="submit"
-              disabled={isSubmitting}
               className="mt-5 h-13 w-full rounded-none border border-[#34231a] bg-[#34231a] px-4 font-poppins text-[11px] font-bold uppercase tracking-[0.08em] text-white shadow-none transition-colors hover:border-[#b47720] hover:bg-[#b47720] disabled:opacity-60"
             >
-              {isSubmitting ? (
-                <><Loader2 className="mr-2 h-4 w-4 animate-pulse" />Envoi en cours...</>
-              ) : (
-                <>Envoyer ma demande<ArrowRight className="ml-2 h-4 w-4" /></>
-              )}
+              Préparer ma demande <ArrowRight className="h-4 w-4" />
             </Button>
-            <p className="mt-4 text-center font-poppins text-[10px] leading-5 text-[#806b5e]">Aucun paiement n’est demandé à cette étape.</p>
+            {preview && <div aria-live="polite" className="mt-4 space-y-4 bg-white p-4 text-sm text-[#34231a]">
+              <p className="whitespace-pre-wrap break-words">{preview.message}</p>
+              {!preview.link && <label>Message long. Copiez-le et collez-le dans WhatsApp.
+                <textarea className="w-full" readOnly value={preview.message} onFocus={e => e.target.select()} />
+              </label>}
+              <p>Envoyez le message dans WhatsApp pour recevoir une réponse de notre équipe.</p>
+              <a className="flex min-h-12 items-center justify-center bg-emerald-800 px-3 font-bold text-white" href={preview.link ?? orderChat} target="_blank" rel="noopener noreferrer">Ouvrir WhatsApp</a>
+            </div>}
           </div>
         </div>
       </aside>

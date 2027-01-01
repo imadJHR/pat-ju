@@ -4,11 +4,9 @@ import "./globals.css";
 
 import { Antonio, Great_Vibes, Manrope } from "next/font/google";
 
-import { ClerkProvider } from "@clerk/nextjs";
 import { NavigationWrapper } from "@/components/navigation-wrapper";
 import { FooterWrapper } from "@/components/footer-wrapper";
 import { BackToTopWrapper } from "@/components/back-to-top-wrapper";
-import { clerkAppearance } from "@/components/clerk-appearance";
 import { JsonLd } from "@/components/json-ld";
 import { buildGlobalJsonLd } from "@/lib/global-json-ld";
 import { SITE_URL } from "@/lib/site";
@@ -157,7 +155,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider appearance={clerkAppearance}>
       <html
         lang="fr"
         className={`${manrope.variable} ${greatVibes.variable} ${antonio.variable} antialiased`}
@@ -193,6 +190,5 @@ export default function RootLayout({
         </div>
         </body>
       </html>
-    </ClerkProvider>
   );
 }

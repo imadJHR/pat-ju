@@ -118,7 +118,7 @@ export const BUSINESS_INFO = {
     checkoutUrl: `${SITE_URL}/checkout`,
     customCakeUrl: `${SITE_URL}/demande-gateau-personnalise`,
     recruitmentUrl: `${SITE_URL}/recrutement`,
-    process: "Choisir les produits, ajouter au panier, se connecter avec un compte vérifié, renseigner la livraison, envoyer la commande. Confirmation finale par l’équipe sur WhatsApp.",
+    process: "Choisir les produits, la livraison ou le retrait et le créneau souhaité. Envoyer la demande dans WhatsApp et attendre la confirmation de l’équipe.",
     whatsappDraftOnly: true,
   },
 } as const;

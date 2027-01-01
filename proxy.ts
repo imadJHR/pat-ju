@@ -1,14 +1,10 @@
-import { clerkMiddleware } from "@clerk/nextjs/server";
-import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { classifyProxyPath, isWhatsAppWebhookPath } from "@/lib/proxy-routing";
 
-const clerk = clerkMiddleware();
-
-export default function proxy(request: NextRequest, event: NextFetchEvent) {
+export default function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Meta authenticates this public endpoint using the verify token / signature.
-  // Keep it independent of Clerk session handling and authentication redirects.
   if (isWhatsAppWebhookPath(pathname)) {
     return NextResponse.next();
   }
@@ -25,13 +21,12 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
     return NextResponse.rewrite(maintenanceUrl);
   }
 
-  if (classifyProxyPath(pathname) === "clerk") {
-    return clerk(request, event);
+  // Never cache administrative pages or responses handled by private APIs.
+  const response = NextResponse.next();
+  if (classifyProxyPath(pathname) === "handler") {
+    response.headers.set("Cache-Control", "private, no-store");
   }
-
-  // Public pages and unknown paths fall through to Next.js; unknown paths get
-  // a real 404 response without invoking Clerk.
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {

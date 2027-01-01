@@ -21,11 +21,10 @@ export default function PrivacyPolicyPage() {
 
       <div className="mt-10 space-y-9 leading-relaxed [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_a]:underline">
         <section>
-          <h2>Compte, commandes et demandes</h2>
+          <h2>Commandes et demandes</h2>
           <ul className="list-disc space-y-3 pl-5">
-            <li>Clerk gère la connexion, le compte et la vérification de l’adresse e-mail. Le site utilise les informations du compte pour reconnaître votre session et permettre la commande.</li>
-            <li>Pour traiter une commande, le site reçoit vos coordonnées, les articles choisis et les informations de livraison. Ces éléments servent à transmettre la demande à l’équipe et à vous adresser une confirmation par e-mail. Le paiement prévu par le formulaire de commande est le paiement à la livraison.</li>
-            <li>Pour un gâteau personnalisé, vos coordonnées, les détails de l’événement et la photo de référence si vous en joignez une sont transmis par e-mail à l’équipe pour étudier votre demande et vous répondre.</li>
+              <li>Vous pouvez commander sans compte. Un brouillon est préparé dans votre navigateur. En ouvrant WhatsApp, vous transmettez le texte prérempli à WhatsApp. Envoyez le message dans la discussion pour que notre équipe puisse confirmer la demande.</li>
+              <li>Ajoutez vos coordonnées, votre adresse ou une photo de référence directement dans la discussion si nécessaire. Pour un gâteau personnalisé, vérifiez le texte du brouillon avant d’ouvrir WhatsApp.</li>
             <li>Les coordonnées, les informations professionnelles et le CV d’une candidature sont envoyés par e-mail à l’équipe recrutement pour l’étudier et, le cas échéant, vous recontacter.</li>
           </ul>
         </section>
@@ -58,8 +57,8 @@ export default function PrivacyPolicyPage() {
           <p>
             Vercel héberge le site et ses routes serveur. Les prestataires de messagerie électronique
             acheminent les demandes, candidatures et confirmations. Google Analytics mesure l’audience des
-            pages publiques où il est chargé. Votre navigateur peut conserver votre choix de langue,
-            le panier et des informations de confirmation de commande. Vous pouvez effacer ces éléments
+            pages publiques où il est chargé. Votre navigateur peut conserver votre choix de langue
+            ainsi que le panier. Vous pouvez effacer ces éléments
             depuis les paramètres de votre navigateur.
           </p>
         </section>
@@ -67,8 +66,7 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2>Conservation</h2>
           <p>
-            Le besoin de conserver les données dépend de leur usage. Pour un compte, il s’agit de permettre
-            l’accès au service. Pour une commande, une demande, une candidature ou un échange WhatsApp, il
+            Le besoin de conserver les données dépend de leur usage. Pour une commande, une demande, une candidature ou un échange WhatsApp, il
             s’agit du temps nécessaire pour traiter le dossier et en assurer le suivi. Les obligations légales
             applicables peuvent aussi déterminer la conservation de certaines données. Vous pouvez nous
             écrire pour demander la durée qui s’applique à vos données.

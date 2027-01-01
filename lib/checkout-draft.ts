@@ -15,6 +15,12 @@ type DraftItem = Pick<CartItem, "quantity" | "unit" | "price"> & {
   name: string | { fr?: string; ar?: string; en?: string };
 };
 
+
+export function messageDraft(message: string) {
+  const link = orderChat + "?text=" + encodeURIComponent(message);
+  return { message, link: link.length <= 1900 ? link : null };
+}
+
 export function draftOrder(items: DraftItem[],
   mode: string, slot: string, reference: string, now: Date) {
   const shop = BUSINESS_INFO.locations.find(location => location.number === mode);
@@ -48,6 +54,5 @@ export function draftOrder(items: DraftItem[],
     "Total estimé • " + (subtotal + fee).toFixed(2) + " MAD",
     "Pouvez-vous confirmer la disponibilité, le créneau et le montant ?",
   ].join("\n");
-  const link = orderChat + "?text=" + encodeURIComponent(message);
-  return { message, link: link.length <= 1900 ? link : null };
+  return messageDraft(message);
 }

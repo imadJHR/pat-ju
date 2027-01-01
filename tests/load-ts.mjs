@@ -13,11 +13,11 @@ export function load(file) {
   const module = { exports: {} };
   cache.set(file, module);
   const code = ts.transpileModule(readFileSync(file, "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    compilerOptions: { esModuleInterop: true, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   const localRequire = name => {
     if (name === "server-only") return {};
-    if (/\.(jpg|jpeg|png|webp)$/.test(name)) return { default: { src: name.replace("@/public", "") } };
+    if (/\.(jpg|jpeg|png|webp)$/.test(name)) return { __esModule: true, default: { src: name.replace("@/public", "") } };
     if (name.startsWith("@/")) return load(`${name.slice(2)}.ts`);
     if (name.startsWith(".")) return load(path.resolve(path.dirname(file), `${name}.ts`));
     return require(name);

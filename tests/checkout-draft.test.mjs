@@ -52,6 +52,14 @@ test("preserve ambiguous order reference and keep long drafts available for manu
 test("draft flow does not submit online orders, clear carts or require login", () => {
   const page = readFileSync("app/checkout/whatsapp/page.tsx", "utf8");
   assert.doesNotMatch(page, /fetch\(|clearCart|onOrderComplete|useAuth|localStorage/);
-  for (const file of ["components/cart-drawer.tsx", "app/checkout/page.tsx", "components/checkout-form.tsx"])
-    assert.match(readFileSync(file, "utf8"), /\/checkout\/whatsapp/);
+  const drawer = readFileSync("components/cart-drawer.tsx", "utf8");
+  assert.match(drawer, /href="\/checkout\/whatsapp"/);
+  assert.doesNotMatch(drawer, /href="\/checkout"/);
+  assert.match(readFileSync("app/checkout/page.tsx", "utf8"), /from "\.\/whatsapp\/page"/);
+});
+
+test("custom cake draft uses the same official recipient, including long-message fallback", () => {
+  const { messageDraft } = load("lib/checkout-draft.ts");
+  assert.equal(messageDraft("Prix & date").link, "https://wa.me/212603160046?text=Prix%20%26%20date");
+  assert.equal(messageDraft("x".repeat(2000)).link, null);
 });

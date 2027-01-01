@@ -5,13 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Search, ShoppingBag, UserCircle2, X } from "@/components/brand-icons";
-import { SignInButton, UserButton } from "@clerk/nextjs";
+import { Menu, Search, ShoppingBag, X } from "@/components/brand-icons";
 
-import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-cart";
 import { CartDrawer } from "./cart-drawer";
-import { clerkUserButtonAppearance } from "@/components/clerk-appearance";
 
 const navItems = [
   { label: "Accueil", href: "/" },
@@ -102,7 +99,6 @@ export function Navigation() {
             style={{ right: 20 }}
           >
             <div className="hidden sm:block">
-              <AccountAction />
             </div>
             <CartAction />
             <Link
@@ -191,24 +187,6 @@ export function Navigation() {
 
       <CartDrawer language="fr" />
     </>
-  );
-}
-
-function AccountAction() {
-  const { user, loading } = useAuth();
-
-  if (loading) return <div aria-hidden="true" className="grid h-10 w-10 place-items-center border border-[#a8742a]/35 bg-white text-[#806b5e]"><UserCircle2 className="h-5 w-5" /></div>;
-
-  if (user) {
-    return <UserButton appearance={clerkUserButtonAppearance} />;
-  }
-
-  return (
-    <SignInButton mode="modal">
-      <button type="button" aria-label="Mon compte" className="grid h-10 w-10 place-items-center border border-[#a8742a]/40 bg-transparent text-[#34231a] transition-colors hover:bg-[#ead4af]">
-        <UserCircle2 className="h-5 w-5" />
-      </button>
-    </SignInButton>
   );
 }
 

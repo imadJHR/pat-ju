@@ -1,9 +1,7 @@
 // Central route classification for proxy.ts.
 //
 // PUBLIC_PAGE_PATTERNS lists routes intentionally served publicly.
-// NON_PUBLIC_ROUTE_PATTERNS lists every existing non-public route that keeps
-// its current Clerk middleware delegation. Any other path falls through to
-// the Next.js router, which returns a real 404 when no route matches.
+// Remaining API handlers enforce their own access controls.
 
 const PUBLIC_PAGE_PATTERNS = [
   /^\/$/,
@@ -23,21 +21,16 @@ const PUBLIC_PAGE_PATTERNS = [
 ] as const;
 
 const NON_PUBLIC_ROUTE_PATTERNS = [
-  /^\/sign-in(?:\/.*)?$/,
-  /^\/sign-up(?:\/.*)?$/,
   /^\/admin\/users\/?$/,
   /^\/explore-sitemap(?:\/results)?\/?$/,
-  /^\/api\/auth\/me\/?$/,
-  /^\/api\/checkout-order\/?$/,
   /^\/api\/admin\/users(?:\/[^/]+)?\/?$/,
-  /^\/api\/custom-cake\/?$/,
   /^\/api\/recruitment\/?$/,
   /^\/api\/sitemap\/?$/,
 ] as const;
 
 const DIRECT_PUBLIC_PATHS = new Set(["/api/whatsapp/webhook"]);
 
-export type ProxyPathClass = "public" | "clerk" | "not-found";
+export type ProxyPathClass = "public" | "handler" | "not-found";
 
 function normalizationCandidates(pathname: string): string[] {
   const candidates = new Set<string>();
@@ -90,8 +83,8 @@ export function isPublicPage(pathname: string): boolean {
 
 export function classifyProxyPath(pathname: string): ProxyPathClass {
   if (isWhatsAppWebhookPath(pathname)) return "public";
-  // Prefer Clerk when a normalized variant matches a non-public route.
-  if (isKnownNonPublicRoute(pathname)) return "clerk";
+  // Prefer handler classification when a normalized variant matches a non-public route.
+  if (isKnownNonPublicRoute(pathname)) return "handler";
   if (isPublicPage(pathname)) return "public";
   return "not-found";
 }

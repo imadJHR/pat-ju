@@ -25,9 +25,9 @@ interface CartDrawerProps {
 }
 
 const translations = {
-  en: { cart: "Cart", empty: "Your cart is empty", emptyDescription: "Add your favorite pastries to get started.", continueShopping: "Continue shopping", subtotal: "Subtotal", shipping: "Shipping", total: "Total", checkout: "Proceed to checkout", free: "Free", items: "items", item: "item", totalWeight: "Total weight", totalPieces: "Total pieces", freeShippingThreshold: "Add {amount} {currency} more for free shipping", decreaseQuantity: "Decrease quantity", increaseQuantity: "Increase quantity", removeItem: "Remove item" },
-  fr: { cart: "Panier", empty: "Votre panier est vide", emptyDescription: "Ajoutez vos pâtisseries préférées pour commencer.", continueShopping: "Continuer mes achats", subtotal: "Sous-total", shipping: "Livraison", total: "Total", checkout: "Finaliser la commande", free: "Gratuit", items: "articles", item: "article", totalWeight: "Poids total", totalPieces: "Total pièces", freeShippingThreshold: "Ajoutez {amount} {currency} pour la livraison gratuite", decreaseQuantity: "Diminuer la quantité", increaseQuantity: "Augmenter la quantité", removeItem: "Supprimer l’article" },
-  ar: { cart: "السلة", empty: "سلتك فارغة", emptyDescription: "أضف حلوياتك المفضلة للبدء.", continueShopping: "متابعة التسوق", subtotal: "المجموع الفرعي", shipping: "التوصيل", total: "المجموع", checkout: "إتمام الطلب", free: "مجاني", items: "عناصر", item: "عنصر", totalWeight: "الوزن الإجمالي", totalPieces: "مجموع القطع", freeShippingThreshold: "أضف {amount} {currency} للحصول على توصيل مجاني", decreaseQuantity: "تقليل الكمية", increaseQuantity: "زيادة الكمية", removeItem: "حذف المنتج" },
+  en: { cart: "Cart", empty: "Your cart is empty", emptyDescription: "Add your favorite pastries to get started.", continueShopping: "Continue shopping", subtotal: "Subtotal", shipping: "Shipping", total: "Total", free: "Free", items: "items", item: "item", totalWeight: "Total weight", totalPieces: "Total pieces", freeShippingThreshold: "Add {amount} {currency} more for free shipping", decreaseQuantity: "Decrease quantity", increaseQuantity: "Increase quantity", removeItem: "Remove item" },
+  fr: { cart: "Panier", empty: "Votre panier est vide", emptyDescription: "Ajoutez vos pâtisseries préférées pour commencer.", continueShopping: "Continuer mes achats", subtotal: "Sous-total", shipping: "Livraison", total: "Total", free: "Gratuit", items: "articles", item: "article", totalWeight: "Poids total", totalPieces: "Total pièces", freeShippingThreshold: "Ajoutez {amount} {currency} pour la livraison gratuite", decreaseQuantity: "Diminuer la quantité", increaseQuantity: "Augmenter la quantité", removeItem: "Supprimer l’article" },
+  ar: { cart: "السلة", empty: "سلتك فارغة", emptyDescription: "أضف حلوياتك المفضلة للبدء.", continueShopping: "متابعة التسوق", subtotal: "المجموع الفرعي", shipping: "التوصيل", total: "المجموع", free: "مجاني", items: "عناصر", item: "عنصر", totalWeight: "الوزن الإجمالي", totalPieces: "مجموع القطع", freeShippingThreshold: "أضف {amount} {currency} للحصول على توصيل مجاني", decreaseQuantity: "تقليل الكمية", increaseQuantity: "زيادة الكمية", removeItem: "حذف المنتج" },
 };
 
 export function CartDrawer({ language }: CartDrawerProps) {
@@ -145,10 +145,6 @@ export function CartDrawer({ language }: CartDrawerProps) {
 
               <Link href="/checkout/whatsapp" onClick={closeCart} className="mt-4 flex min-h-12 items-center justify-center bg-emerald-800 px-3 text-center font-poppins text-sm font-semibold text-white hover:bg-emerald-900">
                 {language === "ar" ? "الطلب عبر واتساب" : language === "en" ? "Order via WhatsApp" : "Commander sur WhatsApp"}
-              </Link>
-              <Link href="/checkout" onClick={closeCart} className="mt-2 flex min-h-14 w-full items-center justify-center gap-3 bg-[#34231a] px-5 font-poppins text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#b47720]">
-                <ShoppingBag className="h-4 w-4" />
-                {t.checkout}
               </Link>
             </div>
           </>
