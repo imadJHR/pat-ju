@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BUSINESS_INFO } from "@/data/business";
+import { CustomerFields } from "@/components/customer-fields";
 import { useCart } from "@/hooks/use-cart";
-import { draftOrder, localSlot, orderChat } from "@/lib/checkout-draft";
+import { customerDetails, draftOrder, localSlot, orderChat } from "@/lib/checkout-draft";
 
 export default function WhatsAppCheckout() {
   const items = useCart(state => state.items);
-  const [mode, setMode] = useState("delivery");
-  const [slot, setSlot] = useState("");
   const [reference, setReference] = useState("");
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<ReturnType<typeof draftOrder> & { items: typeof items }>();
@@ -34,22 +32,16 @@ export default function WhatsAppCheckout() {
             onSubmit={event => {
               event.preventDefault();
               try {
-                setPreview({ ...draftOrder(items, mode, slot, reference, new Date()), items });
+                const now = new Date();
+                const client = customerDetails(new FormData(event.currentTarget), now);
+                setPreview({ ...draftOrder(items, client.mode, client.slot, reference, now, client.lines), items });
                 setError("");
               } catch (failure) {
                 setPreview(undefined);
                 setError(failure instanceof Error ? failure.message : "Vérifiez le panier.");
               }
             }}>
-            <label className="block">Livraison ou retrait
-              <select className={field} value={mode} onChange={event => setMode(event.target.value)}>
-                <option value="delivery">Livraison à domicile</option>
-                {BUSINESS_INFO.locations.map(shop => <option key={shop.number} value={shop.number}>Retrait • {shop.address}</option>)}
-              </select>
-            </label>
-            <label className="block">Date et heure souhaitées au Maroc
-              <input className={field} type="datetime-local" required min={localSlot(new Date())} value={slot} onChange={event => setSlot(event.target.value)} />
-            </label>
+            <CustomerFields />
             {error && <p role="alert" className="text-red-800">{error}</p>}
             {!draft && <button className={action} type="submit">Vérifier ma demande</button>}
           </form>
@@ -58,8 +50,13 @@ export default function WhatsAppCheckout() {
             {!draft.link && <label className="block">Panier volumineux. Copiez ce texte et collez-le dans WhatsApp.
               <textarea className={field} readOnly value={draft.message} onFocus={event => event.target.select()} />
             </label>}
-            <p className="text-sm">Ajoutez votre nom{mode === "delivery" ? " et votre adresse" : ""} dans la discussion avant d’envoyer. Votre panier reste disponible.</p>
-            <a className={action + " bg-emerald-800"} target="_blank" rel="noopener noreferrer" href={draft.link ?? orderChat}>Ouvrir WhatsApp</a>
+            <p className="text-sm">Votre panier reste disponible.</p>
+            <a className={action + " bg-emerald-800"} href={orderChat} target="_blank" rel="noopener noreferrer"
+                onClick={event => {
+                  const anchor = event.currentTarget;
+                  anchor.href = draft.link ?? orderChat;
+                  setTimeout(() => { anchor.href = orderChat; }, 0);
+                }}>Ouvrir WhatsApp</a>
           </div>}
         </>}
       </section>

@@ -7,7 +7,7 @@ const { draftOrder, localSlot } = load("lib/checkout-draft.ts");
 const now = new Date("2027-01-01T12:00:00Z");
 const line = { name: "Test & اختبار", unit: "kg", quantity: 0.25, price: 210 };
 const make = (items = [line], mode = "delivery", ref = "LJ-20270101-ABC123", slot = "2027-01-02T15:30") =>
-  draftOrder(items, mode, slot, ref, now);
+  draftOrder(items, mode, slot, ref, now, "Client • Test");
 
 test("draft uses the official number, proper URL encoding and fractional kg", () => {
   const { link, message } = make();
@@ -62,4 +62,50 @@ test("custom cake draft uses the same official recipient, including long-message
   const { messageDraft } = load("lib/checkout-draft.ts");
   assert.equal(messageDraft("Prix & date").link, "https://wa.me/212603160046?text=Prix%20%26%20date");
   assert.equal(messageDraft("x".repeat(2000)).link, null);
+});
+
+const { customerDetails } = load("lib/checkout-draft.ts");
+function details(changes = {}) {
+  const data = new FormData();
+  const values = { firstName: "Test", lastName: "Client", phone: "06 00 00 00 00",
+    mode: "delivery", address: "12 rue Exemple", city: "Ville test", slot: "2027-01-02T15:30", ...changes };
+  for (const [key, value] of Object.entries(values)) data.set(key, value);
+  return customerDetails(data, now);
+}
+
+test("delivery includes contact details and notes exactly once", () => {
+  const client = details({notes:"Sans sucre & cacao"});
+  const draft = draftOrder([line], client.mode, client.slot, "LJ-20270101-ABC123", now, client.lines);
+  const message = new URL(draft.link).searchParams.get("text");
+  assert.match(message, /Test Client/);
+  assert.match(message, /0600000000/);
+  assert.match(message, /12 rue Exemple, Ville test/);
+  assert.equal(message.split("Sans sucre & cacao").length, 2);
+  assert.doesNotMatch(message, /préciser dans la discussion/);
+});
+
+test("pickup ignores previous address and accepts international phone formats", () => {
+  for (const mode of ["01","02","03","04"]) {
+    const client = details({mode, phone:"00212 600000000"});
+    assert.match(client.lines, /\+212600000000/);
+    assert.doesNotMatch(client.lines, /Exemple|Ville test|Adresse|Notes/);
+    assert.match(client.fulfillment, /Retrait/);
+  }
+  assert.match(details({phone:"+33 6 00 00 00 00"}).lines, /\+33600000000/);
+});
+
+test("invalid or missing customer details cannot generate a preview", () => {
+  for (const change of [{firstName:"   "},{lastName:"123"},{phone:"06"},{phone:"+2121"},{city:""},{address:"  "},{mode:"XX"},{slot:"2001-01-01T10:00"}]) {
+    assert.throws(() => details(change));
+  }
+});
+
+test("both forms validate contacts, invalidate stale previews and avoid storing customer data", () => {
+  for (const file of ["components/custom-cake-form.tsx","app/checkout/whatsapp/page.tsx"]) {
+    const source = readFileSync(file,"utf8");
+    assert.match(source, /<CustomerFields/);
+    assert.match(source, /customerDetails\(/);
+    assert.match(source, /setPreview\(undefined\)/);
+    assert.doesNotMatch(source, /localStorage|sessionStorage|fetch\(|href=\{(?:draft|preview)\.link/);
+  }
 });

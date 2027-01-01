@@ -1,14 +1,13 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
-import { localSlot, messageDraft, orderChat } from "@/lib/checkout-draft";
+import { useMemo, useState } from "react";
+import { CustomerFields } from "@/components/customer-fields";
+import { customerDetails, messageDraft, orderChat } from "@/lib/checkout-draft";
 import {
   ArrowRight,
-  CalendarIcon,
   ChefHat,
   Crown,
   IceCream,
-  MapPin,
 } from "@/components/brand-icons";
 
 import { Button } from "@/components/ui/button";
@@ -44,7 +43,6 @@ const CAKE_TYPES = [
 
 const inputClassName =
   "h-12 rounded-none border-[#b9812f]/35 bg-white px-4 font-poppins text-sm text-[#34231a] shadow-none placeholder:text-[#9a8271] focus-visible:border-[#8e6228] focus-visible:ring-1 focus-visible:ring-[#b9812f]/30";
-const iconInputClassName = cn(inputClassName, "pl-11");
 const textareaClassName =
   "min-h-[132px] resize-y rounded-none border-[#b9812f]/35 bg-white px-4 py-3 font-poppins text-sm leading-6 text-[#34231a] shadow-none placeholder:text-[#9a8271] focus-visible:border-[#8e6228] focus-visible:ring-1 focus-visible:ring-[#b9812f]/30";
 const labelClassName =
@@ -66,8 +64,7 @@ function StepHeader({ number, title, description }: { number: string; title: str
 }
 
 export function CustomCakeForm() {
-  const [today, setToday] = useState("");
-  useEffect(() => setToday(localSlot(new Date()).slice(0, 10)), []);
+  const [error, setError] = useState("");
   const [preview, setPreview] = useState<ReturnType<typeof messageDraft>>();
   const [selectedType, setSelectedType] = useState<string>(CAKE_TYPES[0].id);
   const [guestCount, setGuestCount] = useState<number>(10);
@@ -86,22 +83,30 @@ export function CustomCakeForm() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const field = (key: string) => String(data.get(key) || "").trim();
+    let client;
+    try {
+      client = customerDetails(data, new Date());
+    } catch (failure) {
+      setPreview(undefined);
+      setError(failure instanceof Error ? failure.message : "Vérifiez vos coordonnées.");
+      return;
+    }
+    setError("");
     const message = [
       "Bonjour Les Jumeaux, je souhaite un devis pour un gâteau personnalisé.",
       selectedTypeData?.label + " • " + guestCount + " personnes",
-      "Date souhaitée • " + field("eventDate").split("-").reverse().join("/"),
-      field("city") && "Ville • " + field("city"),
+      client.lines, client.fulfillment,
+      "Créneau souhaité • " + client.timeLabel,
       "Parfum • " + field("flavor"),
       "Décor • " + field("design"),
       field("cakeMessage") && "Inscription • " + field("cakeMessage"),
-      field("notes") && "Notes • " + field("notes"),
       "Estimation à confirmer • " + estimatedPrice + " MAD",
     ].filter(Boolean).join("\n");
     setPreview(messageDraft(message));
   };
 
   return (
-    <form onChange={() => setPreview(undefined)} onSubmit={handleSubmit} className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
+    <form onChange={() => { setPreview(undefined); setError(""); }} onSubmit={handleSubmit} className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
 
       <div className="min-w-0 space-y-5">
         <section className={sectionClassName}>
@@ -169,21 +174,14 @@ export function CustomCakeForm() {
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="notes" className={labelClassName}>Notes supplémentaires</Label>
-              <Textarea id="notes" name="notes" rows={3} placeholder="Toute précision utile pour votre commande..." className={textareaClassName} />
+              <Textarea id="notes" name="notes" maxLength={300} rows={3} placeholder="Toute précision utile pour votre commande..." className={textareaClassName} />
             </div>
           </div>
         </section>
 
         <section className={sectionClassName}>
-          <StepHeader number="03" title="Votre événement" description="Ajoutez vos coordonnées et votre photo de référence directement dans WhatsApp." />
-          <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
-            <FormField id="eventDate" label="Date de l’événement" icon={CalendarIcon}>
-              <Input id="eventDate" name="eventDate" required type="date" min={today} className={iconInputClassName} />
-            </FormField>
-            <FormField id="city" label="Ville" icon={MapPin}>
-              <Input id="city" name="city" placeholder="Ex : Casablanca" className={iconInputClassName} />
-            </FormField>
-          </div>
+          <StepHeader number="03" title="Livraison ou retrait" description="Vous pourrez joindre une photo de référence dans WhatsApp." />
+          <div className="p-4 sm:p-6"><CustomerFields cake /></div>
         </section>
       </div>
 
@@ -207,6 +205,7 @@ export function CustomCakeForm() {
               <p className="mt-2 font-poppins text-[10px] leading-4 text-[#806b5e]">Le prix final sera confirmé après étude de votre demande.</p>
             </div>
 
+            {error && <p role="alert" className="mt-4 text-sm text-red-800">{error}</p>}
             <Button
               type="submit"
               className="mt-5 h-13 w-full rounded-none border border-[#34231a] bg-[#34231a] px-4 font-poppins text-[11px] font-bold uppercase tracking-[0.08em] text-white shadow-none transition-colors hover:border-[#b47720] hover:bg-[#b47720] disabled:opacity-60"
@@ -219,36 +218,17 @@ export function CustomCakeForm() {
                 <textarea className="w-full" readOnly value={preview.message} onFocus={e => e.target.select()} />
               </label>}
               <p>Envoyez le message dans WhatsApp pour recevoir une réponse de notre équipe.</p>
-              <a className="flex min-h-12 items-center justify-center bg-emerald-800 px-3 font-bold text-white" href={preview.link ?? orderChat} target="_blank" rel="noopener noreferrer">Ouvrir WhatsApp</a>
+              <a className="flex min-h-12 items-center justify-center bg-emerald-800 px-3 font-bold text-white" href={orderChat} target="_blank" rel="noopener noreferrer"
+                onClick={event => {
+                  const anchor = event.currentTarget;
+                  anchor.href = preview.link ?? orderChat;
+                  setTimeout(() => { anchor.href = orderChat; }, 0);
+                }}>Ouvrir WhatsApp</a>
             </div>}
           </div>
         </div>
       </aside>
     </form>
-  );
-}
-
-function FormField({
-  id,
-  label,
-  icon: Icon,
-  className,
-  children,
-}: {
-  id: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={cn("space-y-2", className)}>
-      <Label htmlFor={id} className={labelClassName}>{label}</Label>
-      <div className="relative">
-        <Icon className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[#a8742a]" />
-        {children}
-      </div>
-    </div>
   );
 }
 

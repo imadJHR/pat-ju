@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
           <h2>Commandes et demandes</h2>
           <ul className="list-disc space-y-3 pl-5">
               <li>Vous pouvez commander sans compte. Un brouillon est préparé dans votre navigateur. En ouvrant WhatsApp, vous transmettez le texte prérempli à WhatsApp. Envoyez le message dans la discussion pour que notre équipe puisse confirmer la demande.</li>
-              <li>Ajoutez vos coordonnées, votre adresse ou une photo de référence directement dans la discussion si nécessaire. Pour un gâteau personnalisé, vérifiez le texte du brouillon avant d’ouvrir WhatsApp.</li>
+              <li>Le brouillon comprend votre nom, votre téléphone, le créneau, vos notes et, en cas de livraison, votre adresse. Pour un gâteau personnalisé, vous pouvez joindre une photo directement dans WhatsApp.</li>
             <li>Les coordonnées, les informations professionnelles et le CV d’une candidature sont envoyés par e-mail à l’équipe recrutement pour l’étudier et, le cas échéant, vous recontacter.</li>
           </ul>
         </section>
