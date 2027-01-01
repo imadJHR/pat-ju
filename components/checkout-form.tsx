@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SHIPPING_CONFIG } from "@/data/business";
 import { useCart } from "@/hooks/use-cart";
+import { parseCheckoutResponse } from "@/lib/checkout-response";
 
 type Translatable = { fr?: string; en?: string; ar?: string };
 
@@ -109,13 +110,22 @@ export function CheckoutForm({ onOrderComplete }: CheckoutFormProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderId, customer: data, items, subtotal, shipping, total, paymentMethod: "cod" }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result?.error || "Erreur lors du traitement de la commande");
-      if (result?.whatsappUrl) window.open(result.whatsappUrl, "_blank");
+      const result = parseCheckoutResponse({
+        ok: response.ok,
+        status: response.status,
+        contentType: response.headers.get("content-type"),
+        body: await response.text(),
+      });
+      if (!result.ok) {
+        console.error("Checkout error:", result.kind, result.status);
+        alert(result.message);
+        return;
+      }
+      if (result.whatsappUrl) window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
       onOrderComplete(orderData);
       clearCart();
     } catch (error) {
-      console.error("Checkout error:", error);
+      console.error("Checkout error:", error instanceof Error ? error.name : "unknown");
       alert("Erreur lors de la commande. Veuillez réessayer.");
     } finally {
       setIsProcessing(false);

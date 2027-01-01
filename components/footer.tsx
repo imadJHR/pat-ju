@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Facebook, Instagram, Mail, MapPin, Phone } from "@/components/brand-icons";
 
 import { BUSINESS_INFO } from "@/data/business";
+import { CopyrightYear } from "@/components/copyright-year";
 
 const links = [
   { label: "Produits", href: "/products" },
@@ -79,7 +80,7 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-[#b9812f]/35 pt-5 font-poppins text-[10px] uppercase tracking-[0.12em] text-[#826653] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Pâtisserie Les Jumeaux</p>
+          <p><CopyrightYear /> Pâtisserie Les Jumeaux</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <p>Les Jumeaux · Casablanca</p>
             <p className="normal-case tracking-normal">

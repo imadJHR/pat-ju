@@ -737,7 +737,7 @@ test("A5.1 root layout renders chrome unconditionally without global force-dynam
   assert.doesNotMatch(layoutSource, /export const dynamic\s*=\s*["']force-dynamic["']/);
   assert.doesNotMatch(layoutSource, /force-static/);
   assert.doesNotMatch(layoutSource, /MAINTENANCE_MODE/);
-  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\}>/);
+  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\} prefetchUI=\{false\}>/);
   assert.equal((layoutSource.match(/data-site-chrome="navigation"/g) || []).length, 1);
   assert.equal((layoutSource.match(/data-site-chrome="footer"/g) || []).length, 1);
   assert.equal((layoutSource.match(/data-site-chrome="back-to-top"/g) || []).length, 1);
@@ -846,4 +846,109 @@ test("source route inventory matches the built Next.js route manifest when avail
       );
     }
   }
+});
+
+test("public manifest is valid and references existing icon assets", () => {
+  const manifestPath = "public/site.webmanifest";
+  assert.ok(existsSync(manifestPath), "site.webmanifest must exist in public/");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  assert.equal(manifest.name, "Pâtisserie Les Jumeaux");
+  assert.equal(manifest.short_name, "Les Jumeaux");
+  assert.equal(manifest.start_url, "/");
+  assert.equal(manifest.scope, "/");
+  assert.equal(manifest.display, "standalone");
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
+  for (const icon of manifest.icons) {
+    assert.match(icon.src, /^\/icons\/[a-z0-9-]+\.png$/);
+    assert.match(icon.sizes, /^\d+x\d+$/);
+    assert.ok(existsSync(`public${icon.src}`), `${icon.src} must exist`);
+    assert.ok(readFileSync(`public${icon.src}`).byteLength > 0, `${icon.src} must not be empty`);
+  }
+  const layoutSource = readFileSync("app/layout.tsx", "utf8");
+  assert.match(layoutSource, /manifest:\s*"\/site\.webmanifest"/);
+  assert.match(readFileSync("proxy.ts", "utf8"), /webmanifest/);
+});
+
+test("footer and maintenance copyright year are hydration-safe after static prerender", () => {
+  const yearComponent = readFileSync("components/copyright-year.tsx", "utf8");
+  assert.match(yearComponent, /"use client"/);
+  assert.match(yearComponent, /useEffect/);
+  assert.match(yearComponent, /new Date\(\)\.getFullYear\(\)/);
+  assert.match(yearComponent, /year === null \? "©" : `© \$\{year\}`/);
+  for (const file of ["components/footer.tsx", "components/mainteance.tsx"]) {
+    const source = readFileSync(file, "utf8");
+    assert.match(source, /<CopyrightYear \/>/);
+    assert.doesNotMatch(source, /new Date\(\)\.getFullYear\(\)/);
+  }
+});
+
+test("Radix dialogs and sheets provide an accessible description", () => {
+  const quickView = readFileSync("components/quick-view-modal.tsx", "utf8");
+  assert.match(quickView, /import \{[^}]*DialogDescription[^}]*\} from "@\/components\/ui\/dialog"/);
+  assert.match(quickView, /<DialogDescription>/);
+  const cartDrawer = readFileSync("components/cart-drawer.tsx", "utf8");
+  assert.match(cartDrawer, /import \{[^}]*SheetDescription[^}]*\} from "@\/components\/ui\/sheet"/);
+  assert.match(cartDrawer, /<SheetDescription className="sr-only">/);
+});
+
+test("ClerkProvider disables unused UI preload without changing auth", () => {
+  const layoutSource = readFileSync("app/layout.tsx", "utf8");
+  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\} prefetchUI=\{false\}>/);
+  assert.match(layoutSource, /<JsonLd id="json-ld" data=\{jsonLd\} \/>/);
+});
+
+test("checkout response parsing handles JSON, auth, validation and non-JSON 500 safely", () => {
+  const checkout = load("lib/checkout-response.ts");
+  const ok = checkout.parseCheckoutResponse({
+    ok: true, status: 200, contentType: "application/json; charset=utf-8",
+    body: JSON.stringify({ success: true, whatsappUrl: "https://wa.me/212603160046?text=ok" }),
+  });
+  assert.deepEqual(ok, { ok: true, whatsappUrl: "https://wa.me/212603160046?text=ok" });
+
+  const unsafeUrl = checkout.parseCheckoutResponse({
+    ok: true, status: 200, contentType: "application/json",
+    body: JSON.stringify({ success: true, whatsappUrl: "javascript:alert(1)" }),
+  });
+  assert.deepEqual(unsafeUrl, { ok: true, whatsappUrl: null });
+
+  const nonJson500 = checkout.parseCheckoutResponse({
+    ok: false, status: 500, contentType: "text/plain; charset=utf-8",
+    body: "@clerk/nextjs: Missing secretKey. npx clerk@latest init",
+  });
+  assert.equal(nonJson500.ok, false);
+  assert.equal(nonJson500.kind, "unavailable");
+  assert.equal(nonJson500.message, checkout.CHECKOUT_UNAVAILABLE_MESSAGE);
+  assert.doesNotMatch(nonJson500.message, /clerk|secretKey|npx/i);
+
+  const auth = checkout.parseCheckoutResponse({
+    ok: false, status: 401, contentType: "application/json",
+    body: JSON.stringify({ error: "Connexion requise pour commander" }),
+  });
+  assert.equal(auth.ok, false);
+  assert.equal(auth.kind, "auth");
+  assert.equal(auth.message, checkout.CHECKOUT_SESSION_MESSAGE);
+
+  const validation = checkout.parseCheckoutResponse({
+    ok: false, status: 400, contentType: "application/json",
+    body: JSON.stringify({ error: "Informations client incomplètes" }),
+  });
+  assert.equal(validation.ok, false);
+  assert.equal(validation.kind, "validation");
+  assert.equal(validation.message, "Informations client incomplètes");
+
+  const internal = checkout.parseCheckoutResponse({
+    ok: false, status: 400, contentType: "application/json",
+    body: JSON.stringify({ error: "Missing secretKey" }),
+  });
+  assert.equal(internal.message, checkout.CHECKOUT_GENERIC_VALIDATION_MESSAGE);
+
+  const invalid = checkout.parseCheckoutResponse({
+    ok: true, status: 200, contentType: "application/json", body: "not json",
+  });
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.message, checkout.CHECKOUT_INVALID_RESPONSE_MESSAGE);
+
+  const formSource = readFileSync("components/checkout-form.tsx", "utf8");
+  assert.match(formSource, /parseCheckoutResponse\(/);
+  assert.doesNotMatch(formSource, /response\.json\(/);
 });

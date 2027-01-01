@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "@/components/brand-icons";
 
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SHIPPING_CONFIG } from "@/data/business";
 import { useCart } from "@/hooks/use-cart";
 
@@ -84,6 +84,7 @@ export function CartDrawer({ language }: CartDrawerProps) {
               {itemCount} {itemCount === 1 ? t.item : t.items}
             </span>
           </SheetTitle>
+          <SheetDescription className="sr-only">{t.emptyDescription}</SheetDescription>
         </SheetHeader>
 
         {safeItems.length === 0 ? (

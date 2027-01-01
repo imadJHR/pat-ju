@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Minus, Plus, ShoppingBag, X } from "@/components/brand-icons";
 import { getPublicProductDescription } from "@/lib/product-copy";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Product } from "@/types/product";
 
 interface QuickViewModalProps {
@@ -53,6 +53,7 @@ export function QuickViewModal({ product, isOpen, onClose, onAddToCart }: QuickV
       <DialogContent className="max-h-[94dvh] w-[calc(100%-1rem)] max-w-6xl overflow-y-auto rounded-none border border-[#a8742a]/45 bg-[#fffaf2] p-0 shadow-[0_28px_90px_rgba(35,20,12,.3)] [&>[data-slot=dialog-close]]:hidden [&>button:last-child]:hidden">
         <DialogHeader className="sr-only">
           <DialogTitle>{name}</DialogTitle>
+          <DialogDescription>{description || `Détails et options d’achat pour ${name}.`}</DialogDescription>
         </DialogHeader>
 
         <button
