@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Instagram } from "@/components/brand-icons";
 import { motion } from "framer-motion";
+import { CopyrightYear } from "@/components/copyright-year";
 
 import heroCake from "@/public/pat (1).jpg";
 import heroTart from "@/public/pat (20).jpg";
@@ -155,7 +156,7 @@ export default function MaintenancePage() {
         </div>
 
         <div className="flex flex-col gap-4 border-t border-[#b9812f]/25 pt-5 font-poppins text-[9px] uppercase tracking-[0.14em] text-[#826653] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Pâtisserie Les Jumeaux</p>
+          <p><CopyrightYear /> Pâtisserie Les Jumeaux</p>
           <a
             href="https://www.instagram.com/patisserielesjumeaux/"
             target="_blank"
