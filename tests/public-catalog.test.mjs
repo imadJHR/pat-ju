@@ -737,7 +737,8 @@ test("A5.1 root layout renders chrome unconditionally without global force-dynam
   assert.doesNotMatch(layoutSource, /export const dynamic\s*=\s*["']force-dynamic["']/);
   assert.doesNotMatch(layoutSource, /force-static/);
   assert.doesNotMatch(layoutSource, /MAINTENANCE_MODE/);
-  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\} prefetchUI=\{false\}>/);
+  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\}>/);
+  assert.doesNotMatch(layoutSource, /prefetchUI=\{false\}/, "Clerk UI components must remain loadable for sign-in modals");
   assert.equal((layoutSource.match(/data-site-chrome="navigation"/g) || []).length, 1);
   assert.equal((layoutSource.match(/data-site-chrome="footer"/g) || []).length, 1);
   assert.equal((layoutSource.match(/data-site-chrome="back-to-top"/g) || []).length, 1);
@@ -891,9 +892,10 @@ test("Radix dialogs and sheets provide an accessible description", () => {
   assert.match(cartDrawer, /<SheetDescription className="sr-only">/);
 });
 
-test("ClerkProvider disables unused UI preload without changing auth", () => {
+test("ClerkProvider keeps UI components loadable for sign-in without changing auth", () => {
   const layoutSource = readFileSync("app/layout.tsx", "utf8");
-  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\} prefetchUI=\{false\}>/);
+  assert.match(layoutSource, /<ClerkProvider appearance=\{clerkAppearance\}>/);
+  assert.doesNotMatch(layoutSource, /prefetchUI=\{false\}/, "prefetchUI=false prevents Clerk UI loading and breaks sign-in modals");
   assert.match(layoutSource, /<JsonLd id="json-ld" data=\{jsonLd\} \/>/);
 });
 

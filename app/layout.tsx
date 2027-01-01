@@ -157,7 +157,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider appearance={clerkAppearance} prefetchUI={false}>
+    <ClerkProvider appearance={clerkAppearance}>
       <html
         lang="fr"
         className={`${manrope.variable} ${greatVibes.variable} ${antonio.variable} antialiased`}
